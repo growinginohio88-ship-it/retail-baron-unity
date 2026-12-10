@@ -1,8 +1,10 @@
+using System;
 using System.Collections.Generic;
 using RetailBaron.Core;
 using RetailBaron.Data;
 using RetailBaron.Simulation;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
 namespace RetailBaron.Store
@@ -30,8 +32,22 @@ namespace RetailBaron.Store
         readonly Dictionary<Shelf, ShelfView> _shelves = new Dictionary<Shelf, ShelfView>();
         readonly Dictionary<Customer, PersonView> _customers = new Dictionary<Customer, PersonView>();
         readonly Dictionary<Stocker, PersonView> _stockers = new Dictionary<Stocker, PersonView>();
-        readonly Stack<PersonView> _shopperPool = new Stack<PersonView>();
+        readonly Dictionary<int, Stack<PersonView>> _shopperPool = new Dictionary<int, Stack<PersonView>>();
         int _builtTier;
+        Transform _dressing;
+        PersonAnimator _baronAnim;
+
+        // ---- for the juice layer, HUD and town view ----
+        public event Action<Shelf, int> ShelfTapped;     // shelf, units added (0 = couldn't afford or full)
+        public event Action<bool> RegisterTapped;        // true if someone was scanned
+        public PersonAnimator Baron => _baronAnim;
+        public Transform Register => _register;
+        public Transform Root => _root;
+        public bool InputEnabled = true;
+        public Vector3 World(Vec2 p) => (_root != null ? _root.position : Vector3.zero) + new Vector3(p.x, 0, p.z);
+        public Transform ShelfTransform(Shelf s) => _shelves.TryGetValue(s, out var v) ? v.root.transform : null;
+        public IReadOnlyList<GameObject> ShelfUnits(Shelf s) => _shelves.TryGetValue(s, out var v) ? v.units : null;
+        public Transform CustomerTransform(Customer c) => _customers.TryGetValue(c, out var v) ? v.root.transform : null;
 
         class ShelfView
         {
@@ -49,6 +65,7 @@ namespace RetailBaron.Store
             public GameObject moodGreen, moodYellow, moodRed; // art bubbles (swapped)
             public PersonAnimator anim;
             public float bob;
+            public int lookKey;
         }
 
         // ------------------------------------------------------------------ lifecycle
@@ -90,13 +107,14 @@ namespace RetailBaron.Store
 
             BuildFloor();
             BuildRegister();
+            BuildDressing();
             foreach (var s in _sim.Shelves) AddShelf(s);
             foreach (var c in _sim.Customers) AddCustomer(c);
             foreach (var a in _sim.Stockers) AddStocker(a);
             FitCamera();
         }
 
-        void OnTierUp(int tier) { BuildFloor(); FitCamera(); }
+        void OnTierUp(int tier) { BuildFloor(); BuildDressing(); FitCamera(); }
 
         // ------------------------------------------------------------------ building
         static Color Hex(string hex, Color fallback) => ColorUtility.TryParseHtmlString(hex, out var c) ? c : fallback;
@@ -162,12 +180,13 @@ namespace RetailBaron.Store
                 ? Spawn(art.baron, _root, baronPos, "Baron")
                 : MakeGreyboxPerson(_root, baronPos, new Color(0.5f, 0.11f, 0.11f), "Baron").root;
             baron.transform.localRotation = Quaternion.Euler(0, 200, 0);
-            var ba = baron.AddComponent<PersonAnimator>();
-            ba.Play("BaronIdle");
+            _baronAnim = baron.AddComponent<PersonAnimator>();
+            _baronAnim.Play("BaronIdle");
 
-            for (int i = 0; i < 3; i++)
+            int cashiers = Mathf.Max(1, _sim.E.Upgrade(UpgradeId.Cashier).max);
+            for (int i = 0; i < cashiers; i++)
             {
-                var fp = pos + new Vector3(i * 0.6f - 0.6f, 0, -0.8f); // behind the counter, facing the line
+                var fp = pos + new Vector3(i * 0.6f - 0.3f * (cashiers - 1), 0, -0.8f); // behind the counter, facing the line
                 var fig = (art != null && art.cashier != null)
                     ? Spawn(art.cashier, _root, fp, "Cashier" + i)
                     : MakeGreyboxPerson(_root, fp, new Color(0.15f, 0.39f, 0.92f), "Cashier" + i).root;
@@ -176,6 +195,60 @@ namespace RetailBaron.Store
                 fig.SetActive(false);
                 _cashierFigures.Add(fig);
             }
+        }
+
+        /// <summary>Department signs, floor decals, the entrance and decor. Rebuilt when the store grows.</summary>
+        void BuildDressing()
+        {
+            if (_dressing != null) Destroy(_dressing.gameObject);
+            _dressing = new GameObject("Dressing").transform;
+            _dressing.SetParent(_root, false);
+            if (art == null) return;
+            var tier = _sim.TierDef;
+            float half = tier.floorSize / 2f;
+            float centreZ = -tier.floorSize * 0.25f + 1.5f;
+            float backZ = centreZ - half, frontZ = centreZ + half;
+
+            // Signs behind each row; the next department to open shows its padlocked sign as a promise.
+            foreach (var d in _sim.E.departments)
+            {
+                if (d.row < 0 || d.row >= _sim.E.shelfRows.Length) continue;
+                bool open = _sim.Tier >= d.tier;
+                bool next = d.tier == _sim.Tier + 1;
+                if (!open && !next) continue;
+                float rz = _sim.E.shelfRows[d.row];
+                if (rz < backZ + 0.3f) continue; // the row isn't on this floor yet
+                var sign = art.DeptSign(d.row, !open);
+                if (sign != null) Spawn(sign, _dressing, new Vector3(0, 0, rz - 0.55f), "Sign_" + d.name);
+                var decal = open ? art.FloorDecal(d.row) : null;
+                if (decal != null) Spawn(decal, _dressing, new Vector3(0, 0.005f, _sim.Layout.CorridorZ(d.row)), "Decal_" + d.name);
+            }
+
+            var door = _sim.Layout.DoorPos(tier);
+            var doorPos = new Vector3(door.x, 0, frontZ - 0.05f);
+            if (art.entranceFrame != null) Spawn(art.entranceFrame, _dressing, doorPos, "EntranceFrame");
+            if (art.entranceDoorL != null) Spawn(art.entranceDoorL, _dressing, doorPos + Vector3.left * 0.45f, "DoorL");
+            if (art.entranceDoorR != null) Spawn(art.entranceDoorR, _dressing, doorPos + Vector3.right * 0.45f, "DoorR");
+
+            float wallX = half - 0.55f;
+            Put("PlantTall", new Vector3(-wallX, 0, backZ + 0.6f), 0);
+            Put("PlantRound", new Vector3(wallX, 0, backZ + 0.6f), 0);
+            Put("DrinksFridge", new Vector3(wallX, 0, centreZ - 1.0f), -90);
+            Put("PlantFlowering", new Vector3(door.x - 1.1f, 0, frontZ - 0.5f), 0);
+            Put("PromoStandee", new Vector3(door.x + 1.2f, 0, frontZ - 0.7f), 180);
+            Put("Bench", new Vector3(-wallX, 0, frontZ - 1.6f), 90);
+            Put("TrashBin", new Vector3(-wallX, 0, frontZ - 0.6f), 90);
+            Put("ATM", new Vector3(wallX, 0, frontZ - 0.8f), -90);
+            if (_sim.Tier >= 3) Put("WallLamp", new Vector3(-wallX - 0.4f, 0, centreZ), 90);
+        }
+
+        void Put(string part, Vector3 at, float yaw)
+        {
+            var p = art.DecorNamed(part);
+            if (p == null) return;
+            var go = Spawn(p, _dressing, at, part);
+            go.transform.localRotation = Quaternion.Euler(0, yaw, 0);
+            foreach (var col in go.GetComponentsInChildren<Collider>()) Destroy(col);
         }
 
         static Collider EnsureCollider(GameObject go)
@@ -220,11 +293,12 @@ namespace RetailBaron.Store
             for (int i = 0; i < s.MaxStock; i++)
             {
                 int row = i / perRow, col = i % perRow;
-                var up = new Vector3(-width / 2f + col * (width / Mathf.Max(1, perRow - 1)), boards[Mathf.Min(row, boards.Length - 1)], frontZ);
+                float x = perRow <= 1 ? 0 : -width / 2f + col * (width / (perRow - 1));
+                var up = new Vector3(x, boards[Mathf.Min(row, boards.Length - 1)], frontZ);
                 var unit = prefab != null
                     ? Spawn(prefab, v.root.transform, up, "Unit")
                     : Prim(PrimitiveType.Cube, v.root.transform, up, new Vector3(0.2f, 0.24f, 0.2f), color, "Unit");
-                var col2 = unit.GetComponent<Collider>(); if (col2 != null) Destroy(col2);
+                foreach (var col2 in unit.GetComponentsInChildren<Collider>()) Destroy(col2);
                 v.units.Add(unit);
             }
             if (art != null && art.lowStockMarker != null) v.lowStockMarker = Spawn(art.lowStockMarker, v.root.transform, new Vector3(0, 1.85f, 0), "LowStock");
@@ -268,16 +342,20 @@ namespace RetailBaron.Store
 
         void AddCustomer(Customer c)
         {
+            int variants = art != null && art.shoppers != null && art.shoppers.Length > 0 ? art.shoppers.Length : ShirtColors.Length;
+            int look = c.Look % variants;
             PersonView v;
-            if (_shopperPool.Count > 0) { v = _shopperPool.Pop(); v.root.SetActive(true); }
+            if (_shopperPool.TryGetValue(look, out var pool) && pool.Count > 0) { v = pool.Pop(); v.root.SetActive(true); }
             else
             {
                 GameObject prefab = null;
-                if (art != null && art.shoppers != null && art.shoppers.Length > 0) prefab = art.shoppers[c.Look % art.shoppers.Length];
-                v = MakePerson(_root, Vector3.zero, prefab, ShirtColors[c.Look % ShirtColors.Length], "Shopper");
+                if (art != null && art.shoppers != null && art.shoppers.Length > 0) prefab = art.shoppers[look];
+                v = MakePerson(_root, Vector3.zero, prefab, ShirtColors[look % ShirtColors.Length], "Shopper");
+                v.lookKey = look;
                 v.basket = art != null && art.basketProp != null
                     ? Spawn(art.basketProp, v.root.transform, new Vector3(0.3f, 0.36f, 0.05f), "Basket")
                     : Prim(PrimitiveType.Cube, v.root.transform, new Vector3(0.3f, 0.36f, 0.05f), Vector3.one * 0.18f, new Color(0.98f, 0.8f, 0.08f), "Basket");
+                foreach (var col in v.basket.GetComponentsInChildren<Collider>()) Destroy(col);
                 if (art != null && art.patienceGreen != null && art.patienceYellow != null && art.patienceRed != null)
                 {
                     var at = new Vector3(0, 1.75f, 0);
@@ -293,6 +371,8 @@ namespace RetailBaron.Store
                 }
             }
             v.root.transform.localPosition = new Vector3(c.Position.x, 0, c.Position.z);
+            v.root.transform.localRotation = Quaternion.Euler(0, c.Heading * Mathf.Rad2Deg, 0);
+            v.root.transform.localScale = Vector3.one;
             v.bob = (c.Look % 100) * 0.06f;
             _customers[c] = v;
         }
@@ -302,7 +382,8 @@ namespace RetailBaron.Store
             if (!_customers.TryGetValue(c, out var v)) return;
             _customers.Remove(c);
             v.root.SetActive(false);
-            _shopperPool.Push(v);
+            if (!_shopperPool.TryGetValue(v.lookKey, out var pool)) _shopperPool[v.lookKey] = pool = new Stack<PersonView>();
+            pool.Push(v);
         }
 
         void AddStocker(Stocker a)
@@ -317,7 +398,7 @@ namespace RetailBaron.Store
         void Update()
         {
             if (_sim == null) return;
-            if (_builtTier != _sim.Tier) { BuildFloor(); FitCamera(); }
+            if (_builtTier != _sim.Tier) { BuildFloor(); BuildDressing(); FitCamera(); }
             float dt = Time.deltaTime;
 
             foreach (var kv in _shelves)
@@ -336,7 +417,7 @@ namespace RetailBaron.Store
                 bool queued = c.Phase == CustomerPhase.Queued || c.Phase == CustomerPhase.Scanning;
                 if (v.anim != null)
                     v.anim.Play(c.Angry ? "Walkout"
-                        : moving ? (c.Items > 0 ? "WalkWithBasket" : "Walk")
+                        : moving ? (_sim.Rushing ? "Hurry" : c.Items > 0 ? "WalkWithBasket" : "Walk")
                         : c.Phase == CustomerPhase.Pick ? "BrowseAndPick"
                         : c.Phase == CustomerPhase.Scanning ? "PayAndLeaveHappy"
                         : queued ? (c.PatienceFrac < 0.35f ? "Impatient" : "WaitInLine") : "Idle");
@@ -394,24 +475,32 @@ namespace RetailBaron.Store
         // ------------------------------------------------------------------ input
         void HandleTaps()
         {
+            if (!InputEnabled) return;
             var pointer = Pointer.current;
             if (pointer == null || cam == null || !pointer.press.wasPressedThisFrame) return;
-            if (DebugHudBlocks(pointer.position.ReadValue())) return;
-            var ray = cam.ScreenPointToRay(pointer.position.ReadValue());
+            var screen = pointer.position.ReadValue();
+            if (UiBlocks(screen)) return;
+            if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) return;
+            var ray = cam.ScreenPointToRay(screen);
             if (!Physics.Raycast(ray, out var hit, 200f)) return;
             var tap = hit.collider.GetComponentInParent<TapTarget>();
             if (tap == null) return;
-            if (tap.kind == TapTarget.Kind.Shelf && tap.shelf != null) _sim.RestockShelf(tap.shelf);
-            else if (tap.kind == TapTarget.Kind.Register) _sim.ManualScan();
+            if (tap.kind == TapTarget.Kind.Shelf && tap.shelf != null) ShelfTapped?.Invoke(tap.shelf, _sim.RestockShelf(tap.shelf));
+            else if (tap.kind == TapTarget.Kind.Register) RegisterTapped?.Invoke(_sim.ManualScan());
         }
 
-        /// <summary>Set by the HUD so taps on buttons don't also hit the store.</summary>
-        public static System.Func<Vector2, bool> DebugHudBlocks = _ => false;
+        /// <summary>Extra check the HUD can set so taps on its panels don't also hit the store.</summary>
+        public static Func<Vector2, bool> UiBlocks = _ => false;
 
         // ------------------------------------------------------------------ camera
+        /// <summary>Set while another view (the Town) owns the camera.</summary>
+        public bool CameraLocked;
+        [Tooltip("Share of the screen height the store gets between the HUD's top bar and bottom dock.")]
+        [Range(0.4f, 1f)] public float hudVerticalShare = 0.62f;
+
         public void FitCamera()
         {
-            if (cam == null) return;
+            if (cam == null || CameraLocked || _sim == null) return;
             float size = _sim.TierDef.floorSize;
             bool portrait = cam.aspect < 0.9f;
             cam.fieldOfView = 38f;
@@ -419,7 +508,9 @@ namespace RetailBaron.Store
             var dir = (portrait ? new Vector3(0, 1.8f, 0.85f) : new Vector3(0, 1.05f, 0.95f)).normalized;
             float vf = cam.fieldOfView * Mathf.Deg2Rad;
             float hf = 2 * Mathf.Atan(Mathf.Tan(vf / 2) * cam.aspect);
-            float d = Mathf.Max(size * (portrait ? 0.56f : 0.51f) / Mathf.Tan(hf / 2), size * (portrait ? 0.5f : 0.53f) / Mathf.Tan(vf / 2));
+            // The HUD covers roughly the top fifth (cash, goal) and bottom fifth (dock) of the screen, so the
+            // floor has to fit in the middle ~60% vertically. Tune hudVerticalShare on a device if needed.
+            float d = Mathf.Max(size * (portrait ? 0.56f : 0.51f) / Mathf.Tan(hf / 2), size * (portrait ? 0.5f : 0.53f) / hudVerticalShare / Mathf.Tan(vf / 2));
             cam.transform.position = target + dir * d;
             cam.transform.LookAt(target);
         }

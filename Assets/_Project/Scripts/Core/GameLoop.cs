@@ -87,11 +87,13 @@ namespace RetailBaron.Core
 
         void OnApplicationPause(bool paused)
         {
-            if (paused) { _pausedAtUtc = DateTime.UtcNow; Save(); }
+            // An uncollected Welcome Back card would be lost by the save below (the save restarts the
+            // away clock), so bank it first.
+            if (paused) { CollectOffline(); _pausedAtUtc = DateTime.UtcNow; Save(); }
             else if (_pausedAtUtc != default) OfferOffline((DateTime.UtcNow - _pausedAtUtc).TotalSeconds);
         }
 
-        void OnApplicationQuit() => Save();
+        void OnApplicationQuit() { CollectOffline(); Save(); }
 
         public bool OpenFranchise()
         {
@@ -105,6 +107,7 @@ namespace RetailBaron.Core
         [ContextMenu("Delete save and restart")]
         public void ResetGame()
         {
+            PendingOffline = null;
             SaveService.Delete();
             SetSim(StoreSimulation.NewGame(Economy));
         }

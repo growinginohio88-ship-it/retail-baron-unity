@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using NUnit.Framework;
 using RetailBaron.Simulation;
 
@@ -126,6 +127,44 @@ namespace RetailBaron.Tests
             var tenHours = s.ComputeOffline(10 * 3600).Total;
             Assert.Greater(twoHours, 0);
             Assert.AreEqual(twoHours, tenHours, "offline time is capped at maxOfflineMins");
+        }
+
+        [Test]
+        public void RestockAllFillsEmptiestShelvesFirstWhenCashIsShort()
+        {
+            var s = StoreSimulation.NewGame(E, new SystemRandom(21));
+            s.Shelves[0].Stock = 0;
+            s.Shelves[1].Stock = s.Shelves[1].MaxStock - 1;
+            int unit0 = s.Shelves[0].Product.unitCost;
+            s.Cash = unit0 * 2;                       // enough for two units, not the whole store
+            Assert.IsTrue(s.CanRestockAny);
+            Assert.IsTrue(s.TryRestockAll(), "a short wallet still restocks what it can");
+            Assert.AreEqual(2, s.Shelves[0].Stock, "the empty shelf is served first");
+            Assert.Less(s.Cash, unit0);
+            s.Cash = 0;
+            Assert.IsFalse(s.CanRestockAny);
+            Assert.IsFalse(s.TryRestockAll());
+        }
+
+        [Test]
+        public void ShortOfflineTripWithoutStockerOnlySellsSomeStock()
+        {
+            var s = StoreSimulation.NewGame(E, new SystemRandom(22));
+            s.Cash = 10000;
+            s.TryBuyUpgrade(UpgradeId.Cashier);
+            int before = s.Shelves.Sum(x => x.Stock);
+            var r = s.ComputeOffline(75);
+            Assert.IsTrue(r.EmptiesShelves);
+            Assert.IsFalse(r.ShelvesRanDry, "75 seconds can't sell the whole store");
+            s.CollectOffline(r);
+            int after = s.Shelves.Sum(x => x.Stock);
+            Assert.Less(after, before);
+            Assert.Greater(after, 0, "a short trip leaves stock on the shelves");
+
+            var longTrip = s.ComputeOffline(4 * 3600);
+            Assert.IsTrue(longTrip.ShelvesRanDry);
+            s.CollectOffline(longTrip);
+            Assert.AreEqual(0, s.Shelves.Sum(x => x.Stock));
         }
 
         [Test]
