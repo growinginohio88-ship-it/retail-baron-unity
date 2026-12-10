@@ -59,7 +59,9 @@ namespace RetailBaron.Simulation
             var savedLevels = ownedRivalLevels ?? new int[0];
             var s = new StoreSimulation(e, rng)
             {
-                Cash = Math.Max(0, cash), Rep = Math.Max(0, Math.Min(100, rep)), Served = Math.Max(0, served), Earned = Math.Max(0, earned),
+                Cash = double.IsNaN(cash) || double.IsInfinity(cash) ? e.startingCash : Math.Max(0, cash),
+                Rep = float.IsNaN(rep) ? e.startingRep : Math.Max(0, Math.Min(100, rep)),
+                Served = Math.Max(0, served), Earned = double.IsNaN(earned) || double.IsInfinity(earned) ? 0 : Math.Max(0, earned),
                 Tier = Math.Max(1, Math.Min(e.tiers.Count, tier)),
                 GoalIdx = Math.Max(0, Math.Min(e.goals.Count, goalIdx)),
                 Franchises = Math.Max(0, franchises), RushNext = rushNext > 0 && !float.IsInfinity(rushNext) ? rushNext : e.rush.firstDelay,
@@ -81,7 +83,7 @@ namespace RetailBaron.Simulation
             for (int i = 0; i < stockers; i++) { s.Upg[UpgradeId.Stocker]++; s.RebuildStocker(); }
 
             for (int i = 0; i < savedIds.Length && i < savedLevels.Length; i++)
-                if (savedIds[i] != null && e.rivals.Exists(r => r.id == savedIds[i]))
+                if (savedIds[i] != null && savedLevels[i] > 0 && e.rivals.Exists(r => r.id == savedIds[i]))
                     s.OwnedRivals[savedIds[i]] = Math.Max(1, Math.Min(e.rivalMaxLevel, savedLevels[i]));
             return s;
         }
