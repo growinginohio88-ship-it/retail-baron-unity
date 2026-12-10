@@ -7,6 +7,8 @@ using RetailBaron.UI;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 namespace RetailBaron.EditorTools
 {
@@ -22,7 +24,37 @@ namespace RetailBaron.EditorTools
             Directory.CreateDirectory(DataDir);
             CreateIfMissing<EconomyAsset>(DataDir + "/Economy.asset");
             CreateIfMissing<ArtCatalog>(DataDir + "/ArtCatalog.asset");
+            EnsureUrpAsset();
             AssetDatabase.SaveAssets();
+        }
+
+        /// <summary>Creates and assigns a URP pipeline asset if the project has none (the Universal 3D template normally does this).</summary>
+        static void EnsureUrpAsset()
+        {
+            if (GraphicsSettings.defaultRenderPipeline != null) return;
+            const string dir = "Assets/_Project/Settings";
+            Directory.CreateDirectory(dir);
+            var rendererData = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(dir + "/URP_Renderer.asset");
+            if (rendererData == null)
+            {
+                rendererData = ScriptableObject.CreateInstance<UniversalRendererData>();
+                AssetDatabase.CreateAsset(rendererData, dir + "/URP_Renderer.asset");
+            }
+            var urp = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(dir + "/URP_Mobile.asset");
+            if (urp == null)
+            {
+                urp = UniversalRenderPipelineAsset.Create(rendererData);
+                AssetDatabase.CreateAsset(urp, dir + "/URP_Mobile.asset");
+            }
+            GraphicsSettings.defaultRenderPipeline = urp;
+            int previousLevel = QualitySettings.GetQualityLevel();
+            for (int i = 0; i < QualitySettings.names.Length; i++)
+            {
+                QualitySettings.SetQualityLevel(i, false);
+                QualitySettings.renderPipeline = urp;
+            }
+            QualitySettings.SetQualityLevel(previousLevel, false);
+            Debug.Log("Retail Baron: created and assigned URP pipeline asset at " + dir);
         }
 
         static T CreateIfMissing<T>(string path) where T : ScriptableObject
@@ -101,6 +133,14 @@ namespace RetailBaron.EditorTools
             return g;
         }
 
+        static readonly string[] KitPartTags = { "_Body", "_Bottom", "_Hair", "_Acc", "_Face", "_Top", "_Shoe", "_Prop" };
+
+        static bool IsKitPart(string name)
+        {
+            foreach (var t in KitPartTags) if (name.Contains(t)) return true;
+            return false;
+        }
+
         [MenuItem("Retail Baron/3. Auto-fill Art Catalog from imported art")]
         public static void AutoFillArtCatalog()
         {
@@ -135,12 +175,17 @@ namespace RetailBaron.EditorTools
             cat.basketProp = Find("RB_CHR_PropBasketFull");
 
             var shoppers = new System.Collections.Generic.List<GameObject>();
+            var seen = new System.Collections.Generic.HashSet<string>();
             foreach (var guid in AssetDatabase.FindAssets("RB_CHR_Shopper t:GameObject", new[] { "Assets/_Project/Art" }))
             {
                 var path = AssetDatabase.GUIDToAssetPath(guid);
                 var n = Path.GetFileNameWithoutExtension(path);
                 // Whole shoppers only; the modular kit parts (Body/Bottom/Hair/Acc/Face) need assembling first.
-                if (n.Contains("_Body") || n.Contains("_Bottom") || n.Contains("_Hair") || n.Contains("_Acc") || n.Contains("_Face") || n.Contains("_Top")) continue;
+                if (IsKitPart(n)) continue;
+                // Shoppers use the plain mesh; the ink-outlined LOD0 versions are kept for close-ups and the Baron.
+                if (n.Contains("Outlined")) continue;
+                if (seen.Contains(n)) continue; // the same file can exist in Art/ and Art/Drive/
+                seen.Add(n);
                 shoppers.Add(AssetDatabase.LoadAssetAtPath<GameObject>(path));
             }
             cat.shoppers = shoppers.ToArray();
