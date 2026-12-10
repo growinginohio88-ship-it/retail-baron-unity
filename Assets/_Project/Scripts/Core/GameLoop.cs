@@ -39,8 +39,9 @@ namespace RetailBaron.Core
             if (saved != null)
             {
                 SetSim(saved.Restore(Economy));
-                var away = DateTime.UtcNow - DateTimeOffset.FromUnixTimeSeconds(saved.savedAtUnixSecs).UtcDateTime;
-                OfferOffline(away.TotalSeconds);
+                long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                if (saved.savedAtUnixSecs > 0 && saved.savedAtUnixSecs <= now)
+                    OfferOffline(now - saved.savedAtUnixSecs);
             }
             else SetSim(StoreSimulation.NewGame(Economy));
         }
@@ -73,7 +74,7 @@ namespace RetailBaron.Core
 
         void Update()
         {
-            if (Sim == null || _pausedAtUtc != default) return;
+            if (Sim == null || _pausedAtUtc != default || PendingOffline != null) return;
             float dt = Mathf.Min(Time.deltaTime, 0.1f) * timeScale;
             // Sub-step large frames so fast-forwarding stays accurate.
             while (dt > 0)
@@ -108,6 +109,7 @@ namespace RetailBaron.Core
 
         public bool OpenFranchise()
         {
+            if (PendingOffline != null) return false;
             var next = Sim.OpenFranchise();
             if (next == null) return false;
             SetSim(next);
