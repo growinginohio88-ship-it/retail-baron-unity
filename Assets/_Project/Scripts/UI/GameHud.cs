@@ -388,7 +388,9 @@ namespace RetailBaron.UI
         void OnRestockAll()
         {
             var s = game.Sim;
+            bool emergency = s.CanEmergencyRestock;
             bool ok = s.TryRestockAll();
+            if (ok && emergency) Toast("Supplier sample: one free item. Sell it to get moving again!", Palette.Go);
             if (!ok && s.RestockCostAll > 0) Toast("Not enough cash to restock", Palette.InkNavySoft, true);
             Feedback(ok, false);
         }
@@ -642,7 +644,7 @@ namespace RetailBaron.UI
             _shelfBtn.interactable = !floorFull && s.Cash >= s.AddShelfCost;
             _shelfBtn.Highlight = _shelfBtn.interactable;
             int restock = s.RestockCostAll;
-            _restockBtn.SetText(restock <= 0 ? "All stocked" : $"Restock\n<size=28>{UiKit.Money(restock)}</size>");
+            _restockBtn.SetText(s.CanEmergencyRestock ? "Rescue stock\n<size=28>Free sample</size>" : restock <= 0 ? "All stocked" : $"Restock\n<size=28>{UiKit.Money(restock)}</size>");
             _restockBtn.interactable = restock > 0 && s.CanRestockAny;
             _restockBtn.Highlight = _restockBtn.interactable && s.Shelves.Exists(x => x.Stock == 0);
             bool maxTier = s.Tier >= s.E.tiers.Count;

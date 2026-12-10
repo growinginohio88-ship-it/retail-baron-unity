@@ -8,7 +8,8 @@ Base: 956a0424154fbf0b58bc413fcf942ebe8126fc52. Unity is the working source; v5.
 - Save restore tolerates missing arrays, bounds shelf count to tier capacity, clamps reputation/settings and known rival levels, ignores unknown rivals.
 - Manual scan rejects customers outside the queue. Invalid offline durations are handled.
 - Welcome Back displays rival-only income even without a cashier.
-- Four simulation regression tests added. Existing pacing values, controls, approved art, and franchise progression retained.
+- Emergency restock offers one free supplier sample only when all shelves are empty, no customers remain, no rival income exists, and the player cannot afford one unit. Prevents an irreversible early-game softlock without providing spendable cash or bulk freebies. Offline automation cannot create earnings from completely unaffordable empty stock.
+- Six simulation regression tests added. Existing pacing values, controls, approved art, and franchise progression retained.
 
 ## Release blockers (not verified or changed)
 - Repository lacks ProjectSettings and a checked-in scene; README requires Unity project setup and editor scene generation. Establish a reproducible Android build and record project settings before release.
@@ -18,4 +19,4 @@ Base: 956a0424154fbf0b58bc413fcf942ebe8126fc52. Unity is the working source; v5.
 - No APK, Unity compile, device test, or full Drive asset audit was performed in this review. No claim of release readiness.
 
 ## Product direction
-Keep the fast manual-to-automated loop, retain prototype pacing for now. Prioritize visible upgrade impact, clear next goals, fair recovery from low cash, and meaningful town progression. Validate actual player retention before monetization or new features. No unapproved economy rebalance.
+Keep the fast manual-to-automated loop, retain prototype pacing for now. Prioritize visible upgrade impact, clear next goals, fair recovery from low cash (single emergency sample added), and meaningful town progression. Validate actual player retention before monetization or new features. No unapproved economy rebalance.

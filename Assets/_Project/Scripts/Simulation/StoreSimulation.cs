@@ -210,6 +210,14 @@ namespace RetailBaron.Simulation
         public bool TryRestockAll()
         {
             if (RestockCostAll <= 0) return false;
+            // A single supplier sample rescues a genuinely stalled store, not a normal short wallet.
+            if (CanEmergencyRestock)
+            {
+                var sample = Shelves.OrderBy(s => s.Product.unitCost).First();
+                sample.Stock = 1;
+                OnRestock?.Invoke(sample, 1, 0);
+                return true;
+            }
             bool any = false;
             foreach (var s in Shelves.OrderBy(x => x.Fill).ToList())
                 if (RestockShelf(s) > 0) any = true;
@@ -217,7 +225,10 @@ namespace RetailBaron.Simulation
         }
 
         /// <summary>True when Restock All would add at least one unit (has empty space and enough cash for one unit).</summary>
-        public bool CanRestockAny => Shelves.Any(s => s.Stock < s.MaxStock && Cash >= s.Product.unitCost);
+        public bool CanEmergencyRestock => Shelves.Count > 0 && Customers.Count == 0 && OwnedIncomePerMin <= 0 &&
+            Shelves.All(s => s.Stock == 0 && Cash < s.Product.unitCost);
+
+        public bool CanRestockAny => CanEmergencyRestock || Shelves.Any(s => s.Stock < s.MaxStock && Cash >= s.Product.unitCost);
 
         public bool TryExpand()
         {
@@ -579,6 +590,7 @@ namespace RetailBaron.Simulation
         public double AutomatedProfitPerSec()
         {
             if (Upg[UpgradeId.Cashier] == 0 || Shelves.Count == 0) return 0;
+            if (Shelves.All(s => s.Stock == 0 && Cash < s.Product.unitCost)) return 0;
             double avgMargin = Shelves.Average(sh => PriceOf(sh.Product) - sh.Product.unitCost);
             int maxItems = Math.Min(E.maxItemsPerCustomer[Tier - 1], Shelves.Count);
             double items = 1, p = 1;

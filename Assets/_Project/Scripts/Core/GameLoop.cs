@@ -104,7 +104,7 @@ namespace RetailBaron.Core
             }
         }
 
-        void OnApplicationQuit() { CollectOffline(); Save(); }
+        void OnApplicationQuit() { if (_pausedAtUtc == default) Save(); }
 
         public bool OpenFranchise()
         {

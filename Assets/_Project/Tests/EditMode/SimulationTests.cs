@@ -183,6 +183,33 @@ namespace RetailBaron.Tests
         }
 
         [Test]
+        public void EmptyInsolventStoreCanRecoverButCannotStockpileFreeSamples()
+        {
+            var s = StoreSimulation.NewGame(E);
+            foreach (var shelf in s.Shelves) shelf.Stock = 0;
+            s.Cash = 0;
+            Assert.IsTrue(s.CanEmergencyRestock);
+            Assert.IsTrue(s.CanRestockAny);
+            Assert.IsTrue(s.TryRestockAll());
+            Assert.AreEqual(1, s.Shelves.Sum(x => x.Stock));
+            Assert.IsFalse(s.CanEmergencyRestock);
+            Assert.IsFalse(s.TryRestockAll());
+            Assert.AreEqual(0, s.Cash);
+        }
+
+        [Test]
+        public void OfflineAutomationCannotSellStockItCannotAfford()
+        {
+            var s = StoreSimulation.NewGame(E);
+            s.Cash = 10000;
+            s.TryBuyUpgrade(UpgradeId.Cashier);
+            s.TryBuyUpgrade(UpgradeId.Stocker);
+            foreach (var shelf in s.Shelves) shelf.Stock = 0;
+            s.Cash = 0;
+            Assert.AreEqual(0, s.ComputeOffline(3600).StoreProfit);
+        }
+
+        [Test]
         public void ShortOfflineTripWithoutStockerOnlySellsSomeStock()
         {
             var s = StoreSimulation.NewGame(E, new SystemRandom(22));
