@@ -248,7 +248,7 @@ namespace RetailBaron.Simulation
         public bool ManualScan(Customer target = null)
         {
             var c = target ?? Queue.FirstOrDefault(q => q.Phase == CustomerPhase.Queued || q.Phase == CustomerPhase.Scanning);
-            if (c == null || (c.Phase != CustomerPhase.Queued && c.Phase != CustomerPhase.Scanning)) return false;
+            if (c == null || !Queue.Contains(c) || (c.Phase != CustomerPhase.Queued && c.Phase != CustomerPhase.Scanning)) return false;
             Checkout(c, true);
             return true;
         }
@@ -594,7 +594,7 @@ namespace RetailBaron.Simulation
         public OfflineReport ComputeOffline(double secondsAway)
         {
             var rep = new OfflineReport();
-            double secs = Math.Min(E.maxOfflineMins * 60, Math.Max(0, secondsAway));
+            double secs = double.IsNaN(secondsAway) ? 0 : Math.Min(E.maxOfflineMins * 60, Math.Max(0, secondsAway));
             rep.Seconds = secs;
             if (secs <= 60) return rep;
 

@@ -116,6 +116,42 @@ namespace RetailBaron.Tests
         }
 
         [Test]
+        public void OldOrPartialSaveWithMissingArraysRestoresStarterShelves()
+        {
+            var data = new SaveData { upgrades = null, shelfStocks = null, ownedRivalIds = null, ownedRivalLevels = null, rep = 150 };
+            var s = data.Restore(E);
+            Assert.AreEqual(2, s.Shelves.Count);
+            Assert.AreEqual(100, s.Rep);
+            Assert.AreEqual(0, s.Stockers.Count);
+        }
+
+        [Test]
+        public void SaveRestoreRejectsUnknownRivalsAndClampsLevels()
+        {
+            var data = new SaveData { ownedRivalIds = new[] { E.rivals[0].id, "removed" }, ownedRivalLevels = new[] { 999, 3 } };
+            var s = data.Restore(E);
+            Assert.AreEqual(1, s.OwnedRivals.Count);
+            Assert.AreEqual(E.rivalMaxLevel, s.OwnedRivals[E.rivals[0].id]);
+        }
+
+        [Test]
+        public void ManualScanRejectsCustomerOutsideQueue()
+        {
+            var s = StoreSimulation.NewGame(E);
+            var fake = new Customer { Phase = CustomerPhase.Queued, BagValue = 999 };
+            Assert.IsFalse(s.ManualScan(fake));
+            Assert.AreEqual(60, s.Cash);
+        }
+
+        [Test]
+        public void InvalidOfflineDurationDoesNotCreateEarnings()
+        {
+            var s = StoreSimulation.NewGame(E);
+            Assert.AreEqual(0, s.ComputeOffline(double.NaN).Total);
+            Assert.AreEqual(0, s.ComputeOffline(-3600).Total);
+        }
+
+        [Test]
         public void OfflineEarningsNeedACashierAndAreCapped()
         {
             var s = StoreSimulation.NewGame(E, new SystemRandom(9));

@@ -678,14 +678,15 @@ namespace RetailBaron.UI
             if (game.PendingOffline != null && !_modal.gameObject.activeSelf)
             {
                 var r = game.PendingOffline;
-                if (r.NoCashier)
+                if (r.NoCashier && r.RivalProfit <= 0)
                     ShowModal("Welcome back, Baron!", "Hire a Cashier and your store keeps earning while you're away.", "Let's go", () => game.CollectOffline());
                 else
                     ShowModal("Welcome back, Baron!",
                         $"While you were away ({FormatAway(r.Seconds)}) your store earned {UiKit.Money(r.StoreProfit)}" +
                         (r.RivalProfit > 0 ? $" and your Town businesses {UiKit.Money(r.RivalProfit)}" : "") + "." +
-                        (r.ShelvesRanDry ? "\nThe shelves ran dry. A Stocker keeps them full while you're gone." : ""),
-                        "Collect " + UiKit.Money(r.Total), () => { game.CollectOffline(); AudioDirector.Instance?.Play(Sfx.Coin); Haptics.Play(Haptics.Pattern.SuccessChord); _cashPunch = 1; });
+                        (r.ShelvesRanDry ? "\nThe shelves ran dry. A Stocker keeps them full while you're gone." : "") +
+                        (r.NoCashier ? "\nHire a Cashier to earn from your store too." : ""),
+                        "Banked: " + UiKit.Money(r.Total), () => { game.CollectOffline(); AudioDirector.Instance?.Play(Sfx.Coin); Haptics.Play(Haptics.Pattern.SuccessChord); _cashPunch = 1; });
             }
             if (_modal.gameObject.activeSelf) _modal.localScale = Vector3.Lerp(_modal.localScale, Vector3.one, dt * 14);
 
