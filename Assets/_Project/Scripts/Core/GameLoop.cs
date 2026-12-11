@@ -23,7 +23,7 @@ namespace RetailBaron.Core
 
         /// <summary>Fired when Sim is replaced (new game, load, franchise). Views rebuild themselves.</summary>
         public event Action<StoreSimulation> SimChanged;
-        /// <summary>Fired when offline earnings have been banked and a receipt is ready.</summary>
+        /// <summary>Fired when the player comes back and offline earnings are waiting to be collected.</summary>
         public event Action<OfflineReport> OfflineEarningsReady;
 
         public OfflineReport PendingOffline { get; private set; }
@@ -39,9 +39,8 @@ namespace RetailBaron.Core
             if (saved != null)
             {
                 SetSim(saved.Restore(Economy));
-                long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-                if (saved.savedAtUnixSecs > 0 && saved.savedAtUnixSecs <= now)
-                    OfferOffline(now - saved.savedAtUnixSecs);
+                var away = DateTime.UtcNow - DateTimeOffset.FromUnixTimeSeconds(saved.savedAtUnixSecs).UtcDateTime;
+                OfferOffline(away.TotalSeconds);
             }
             else SetSim(StoreSimulation.NewGame(Economy));
         }
@@ -57,24 +56,21 @@ namespace RetailBaron.Core
             var r = Sim.ComputeOffline(secondsAway);
             if (r.Total <= 0 && !r.NoCashier) return;
             if (r.Seconds <= 60) return;
-            // Bank before showing the receipt: autosave, force-close or new gameplay cannot lose
-            // or recalculate this trip against a changed inventory.
-            Sim.CollectOffline(r);
             PendingOffline = r;
-            Save();
             OfflineEarningsReady?.Invoke(r);
         }
 
         public void CollectOffline()
         {
             if (PendingOffline == null) return;
-            // Earnings were already credited and saved when the receipt was created.
+            Sim.CollectOffline(PendingOffline);
             PendingOffline = null;
+            Save();
         }
 
         void Update()
         {
-            if (Sim == null || _pausedAtUtc != default || PendingOffline != null) return;
+            if (Sim == null) return;
             float dt = Mathf.Min(Time.deltaTime, 0.1f) * timeScale;
             // Sub-step large frames so fast-forwarding stays accurate.
             while (dt > 0)
@@ -91,25 +87,14 @@ namespace RetailBaron.Core
 
         void OnApplicationPause(bool paused)
         {
-            if (paused)
-            {
-                if (_pausedAtUtc != default) return;
-                _pausedAtUtc = DateTime.UtcNow;
-                Save();
-            }
-            else if (_pausedAtUtc != default)
-            {
-                var away = (DateTime.UtcNow - _pausedAtUtc).TotalSeconds;
-                _pausedAtUtc = default;
-                OfferOffline(away);
-            }
+            if (paused) { _pausedAtUtc = DateTime.UtcNow; Save(); }
+            else if (_pausedAtUtc != default) OfferOffline((DateTime.UtcNow - _pausedAtUtc).TotalSeconds);
         }
 
-        void OnApplicationQuit() { if (_pausedAtUtc == default) Save(); }
+        void OnApplicationQuit() => Save();
 
         public bool OpenFranchise()
         {
-            if (PendingOffline != null) return false;
             var next = Sim.OpenFranchise();
             if (next == null) return false;
             SetSim(next);
@@ -120,10 +105,8 @@ namespace RetailBaron.Core
         [ContextMenu("Delete save and restart")]
         public void ResetGame()
         {
-            PendingOffline = null;
             SaveService.Delete();
             SetSim(StoreSimulation.NewGame(Economy));
-            Save();
         }
     }
 }
