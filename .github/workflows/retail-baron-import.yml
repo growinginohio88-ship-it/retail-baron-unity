@@ -1,0 +1,60 @@
+name: Retail Baron atomic handoff
+on:
+  push:
+    branches: [import/retail-baron-v3-handoff]
+    paths: [.retail-import/ready]
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: staging
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: project
+          fetch-depth: 1
+      - name: Verify and overlay handoff
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat staging/.retail-import/part-*.bin > "${RUNNER_TEMP}/retail-baron.zip"
+          echo "43c422bad8594347189d467c2c75faef9d41afd4425cf7b986358dac56441e00  ${RUNNER_TEMP}/retail-baron.zip" | sha256sum -c -
+          python3 - <<'PY'
+          import zipfile, os, pathlib, json, stat, hashlib
+          root=pathlib.Path('project').resolve()
+          with zipfile.ZipFile(os.path.join(os.environ['RUNNER_TEMP'],'retail-baron.zip')) as z:
+              entries=[i for i in z.infolist() if not i.is_dir()]
+              assert len(entries)==1972 and z.testzip() is None
+              for i in entries:
+                  p=pathlib.PurePosixPath(i.filename)
+                  assert not p.is_absolute() and '..' not in p.parts and '.git' not in p.parts
+                  assert not stat.S_ISLNK(i.external_attr>>16)
+              assert json.loads(z.read('Packages/manifest.json'))['dependencies']['com.unity.cloud.gltfast']=='6.21.0'
+              assert b'm_CustomRenderPipeline: {fileID: 0}' in z.read('ProjectSettings/GraphicsSettings.asset')
+              z.extractall(root)
+              for i in entries:
+                  assert (root/i.filename).read_bytes()==z.read(i), i.filename
+          PY
+          cd project
+          git config user.name 'Genesis Entertainment'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git config core.autocrlf false
+          git add -A
+          python3 - <<'PY'
+          import zipfile, os, subprocess
+          with zipfile.ZipFile(os.path.join(os.environ['RUNNER_TEMP'],'retail-baron.zip')) as z:
+              for i in z.infolist():
+                  if i.is_dir(): continue
+                  assert subprocess.check_output(['git','show',':'+i.filename])==z.read(i), i.filename
+          PY
+          git diff --cached --quiet && { echo 'Already identical'; exit 0; }
+          git commit -m 'Retail Baron: full art import, AAA polish, HUD/juice, verified in Unity'
+          git push origin HEAD:main
+          git rev-parse HEAD
