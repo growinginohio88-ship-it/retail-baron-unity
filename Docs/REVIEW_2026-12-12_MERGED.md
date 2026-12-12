@@ -40,14 +40,14 @@ FTUE and bottleneck clarity, then analytics and a closed test) is the right plan
 
 Why it happened: the art VM's working copy predated the polish pass. Files that existed only on `main`
 (`TownView`, `UiKit`, `UiButton`, `Haptics`, `SoundBank`) survived because the commit didn't delete them, but
-they had no `.meta` files and no longer matched the rest of the code. The 64 duplicate starter models had been
+they had no `.meta` files and no longer matched the rest of the code. The 74 duplicate starter models had been
 deleted on the VM but not in git, which is where most of the "82 missing .meta files" Muse counted came from.
 
 ## 3. Muse's findings: agree, verified, or corrected
 
 | # | Muse finding | Code review | Status on fix branch |
 |---|---|---|---|
-| 1 | 82 files + 3 folders missing `.meta` | **Verified** (85). Root cause above. 64 were byte-identical duplicates of `Art/Drive` models that nothing referenced | Duplicates deleted, metas added for fonts and 5 scripts, 1 orphan removed. 0 missing, 0 orphan, 0 duplicate GUIDs |
+| 1 | 82 files + 3 folders missing `.meta` | **Verified** (85). Root cause above. 74 were byte-identical duplicates of `Art/Drive` models that nothing referenced | Duplicates deleted, metas added for fonts and 5 scripts, 1 orphan removed. 0 missing, 0 orphan, 0 duplicate GUIDs |
 | 2 | URP asset possibly unassigned | **Verified** unassigned in Graphics and all 6 Quality levels | Assigned. Editor menu now reuses this asset instead of creating a second one |
 | 3 | Test count 16 vs 18 | **Settled:** 24 on the restored code, 16 on broken `main` | 24/24 pass |
 | 4 | README stale | Agree | Rewritten to match the repo |
