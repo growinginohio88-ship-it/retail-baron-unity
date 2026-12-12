@@ -29,6 +29,24 @@ namespace RetailBaron.Data
         public GameObject lowStockMarker; // RB_ENV_MarkerLowStock
         public GameObject patienceGreen, patienceYellow, patienceRed;
 
+        [Header("Dressing")]
+        [Tooltip("Department signs per row (RB_ENV_DeptSign_*), and the padlocked versions shown before a department opens.")]
+        public GameObject[] deptSign = new GameObject[4];
+        public GameObject[] deptSignLocked = new GameObject[4];
+        [Tooltip("Floor decals per department row (RB_ENV_FloorDecal_*), laid in the aisle in front of the row.")]
+        public GameObject[] floorDecal = new GameObject[4];
+        public GameObject entranceFrame, entranceDoorL, entranceDoorR;
+        [Tooltip("Decor pieces (RB_ENV_Decor*). Placed around the walls by name: Plant*, Bench, ATM, TrashBin, PromoStandee, DrinksFridge.")]
+        public GameObject[] decor = new GameObject[0];
+
+        [Header("Town: rival stores (RB_RIV_*). Optional: rivals are built from themed shapes until these exist.")]
+        public RivalArt[] rivals = new RivalArt[0];
+
+        [Header("UI and audio")]
+        public Font displayFont;          // Baloo2.ttf
+        public Font bodyFont;             // Nunito.ttf
+        public RetailBaron.Feel.SoundBank sounds;
+
         [Header("Product layout on a gondola")]
         [Tooltip("Heights of the shelf boards products sit on, front side of the gondola.")]
         public float[] shelfBoardHeights = { 0.42f, 0.82f };
@@ -44,6 +62,33 @@ namespace RetailBaron.Data
 
         [Header("Products")]
         public ProductArt[] products;
+
+        [Serializable]
+        public class RivalArt
+        {
+            public string rivalId;        // matches RivalDef.id: voltage, pagequill, bloom
+            public GameObject counter;    // service counter
+            public GameObject[] fixtures; // aisle fixtures, used round-robin on the 3x3 grid
+            public GameObject storefront;
+        }
+
+        public RivalArt Rival(string id)
+        {
+            if (rivals == null) return null;
+            foreach (var r in rivals) if (r != null && r.rivalId == id) return r;
+            return null;
+        }
+
+        public GameObject DecorNamed(string part)
+        {
+            if (decor == null) return null;
+            foreach (var d in decor) if (d != null && d.name.Contains(part)) return d;
+            return null;
+        }
+
+        static GameObject At(GameObject[] a, int i) => a != null && i >= 0 && i < a.Length ? a[i] : null;
+        public GameObject DeptSign(int row, bool locked) => locked ? At(deptSignLocked, row) : At(deptSign, row);
+        public GameObject FloorDecal(int row) => At(floorDecal, row);
 
         public GameObject ProductPrefab(string id)
         {

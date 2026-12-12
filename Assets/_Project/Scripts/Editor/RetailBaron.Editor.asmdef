@@ -3,7 +3,9 @@
     "rootNamespace": "RetailBaron.EditorTools",
     "references": [
         "RetailBaron.Simulation",
-        "RetailBaron.Game"
+        "RetailBaron.Game",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.RenderPipelines.Core.Runtime"
     ],
     "includePlatforms": [
         "Editor"

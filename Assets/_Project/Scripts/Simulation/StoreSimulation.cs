@@ -203,21 +203,32 @@ namespace RetailBaron.Simulation
             return true;
         }
 
+        /// <summary>
+        /// Refills every shelf. If the player can't afford all of it, refills the emptiest shelves first
+        /// with what they can afford, so the button is never a dead tap. Returns true if anything was added.
+        /// </summary>
         public bool TryRestockAll()
         {
-            int cost = RestockCostAll;
-            if (cost <= 0 || Cash < cost) return false;
-            foreach (var s in Shelves)
+            if (RestockCostAll <= 0) return false;
+            // A single supplier sample rescues a genuinely stalled store, not a normal short wallet.
+            if (CanEmergencyRestock)
             {
-                int missing = s.MaxStock - s.Stock;
-                if (missing <= 0) continue;
-                int c = missing * s.Product.unitCost;
-                Cash -= c;
-                s.Stock = s.MaxStock;
-                OnRestock?.Invoke(s, missing, c);
+                var sample = Shelves.OrderBy(s => s.Product.unitCost).First();
+                sample.Stock = 1;
+                OnRestock?.Invoke(sample, 1, 0);
+                return true;
             }
-            return true;
+            bool any = false;
+            foreach (var s in Shelves.OrderBy(x => x.Fill).ToList())
+                if (RestockShelf(s) > 0) any = true;
+            return any;
         }
+
+        /// <summary>True when Restock All would add at least one unit (has empty space and enough cash for one unit).</summary>
+        public bool CanEmergencyRestock => Shelves.Count > 0 && Customers.Count == 0 && OwnedIncomePerMin <= 0 &&
+            Shelves.All(s => s.Stock == 0 && Cash < s.Product.unitCost);
+
+        public bool CanRestockAny => CanEmergencyRestock || Shelves.Any(s => s.Stock < s.MaxStock && Cash >= s.Product.unitCost);
 
         public bool TryExpand()
         {
@@ -248,7 +259,7 @@ namespace RetailBaron.Simulation
         public bool ManualScan(Customer target = null)
         {
             var c = target ?? Queue.FirstOrDefault(q => q.Phase == CustomerPhase.Queued || q.Phase == CustomerPhase.Scanning);
-            if (c == null || (c.Phase != CustomerPhase.Queued && c.Phase != CustomerPhase.Scanning)) return false;
+            if (c == null || !Queue.Contains(c) || (c.Phase != CustomerPhase.Queued && c.Phase != CustomerPhase.Scanning)) return false;
             Checkout(c, true);
             return true;
         }
@@ -579,6 +590,7 @@ namespace RetailBaron.Simulation
         public double AutomatedProfitPerSec()
         {
             if (Upg[UpgradeId.Cashier] == 0 || Shelves.Count == 0) return 0;
+            if (Shelves.All(s => s.Stock == 0 && Cash < s.Product.unitCost)) return 0;
             double avgMargin = Shelves.Average(sh => PriceOf(sh.Product) - sh.Product.unitCost);
             int maxItems = Math.Min(E.maxItemsPerCustomer[Tier - 1], Shelves.Count);
             double items = 1, p = 1;
@@ -594,15 +606,17 @@ namespace RetailBaron.Simulation
         public OfflineReport ComputeOffline(double secondsAway)
         {
             var rep = new OfflineReport();
-            double secs = Math.Min(E.maxOfflineMins * 60, Math.Max(0, secondsAway));
+            double secs = double.IsNaN(secondsAway) ? 0 : Math.Min(E.maxOfflineMins * 60, Math.Max(0, secondsAway));
             rep.Seconds = secs;
             if (secs <= 60) return rep;
 
             double profit = AutomatedProfitPerSec() * secs * E.offlineEfficiency;
             if (Upg[UpgradeId.Stocker] == 0 && profit > 0)
             {
-                double shelfValue = Shelves.Sum(sh => (double)sh.Stock * PriceOf(sh.Product));
-                if (profit > shelfValue) { profit = shelfValue; rep.ShelvesRanDry = true; }
+                // Nobody refills while you're away: the store can only earn the margin on what is on the shelves.
+                double shelfMargin = Shelves.Sum(sh => (double)sh.Stock * Math.Max(0, PriceOf(sh.Product) - sh.Product.unitCost));
+                rep.ShelfValueAtStart = shelfMargin;
+                if (profit >= shelfMargin) { profit = shelfMargin; rep.ShelvesRanDry = true; }
                 rep.EmptiesShelves = true;
             }
             rep.StoreProfit = Math.Floor(profit);
@@ -613,7 +627,17 @@ namespace RetailBaron.Simulation
 
         public void CollectOffline(OfflineReport r)
         {
-            if (r.EmptiesShelves) foreach (var s in Shelves) s.Stock = 0;
+            if (r.EmptiesShelves)
+            {
+                // Without a stocker the store sells down its shelves while away: take stock off in
+                // proportion to what was sold, so a short absence doesn't wipe every shelf.
+                if (r.ShelvesRanDry || r.ShelfValueAtStart <= 0) foreach (var s in Shelves) s.Stock = 0;
+                else
+                {
+                    double soldFrac = Math.Min(1, r.StoreProfit / r.ShelfValueAtStart);
+                    foreach (var s in Shelves) s.Stock = Math.Max(0, (int)Math.Round(s.Stock * (1 - soldFrac)));
+                }
+            }
             double total = r.StoreProfit + r.RivalProfit;
             Cash += total; Earned += total;
             AdvanceGoals();
@@ -653,6 +677,7 @@ namespace RetailBaron.Simulation
         public bool ShelvesRanDry;
         public bool EmptiesShelves;
         public bool NoCashier;
+        public double ShelfValueAtStart; // margin value of the stock on shelves when you left
         public double Total => StoreProfit + RivalProfit;
     }
 }

@@ -1,123 +1,169 @@
+using System;
 using System.Collections.Generic;
-using RetailBaron.Core;
-using RetailBaron.Simulation;
-using RetailBaron.UI;
 using UnityEngine;
 
 namespace RetailBaron.Feel
 {
-    /// <summary>
-    /// Synthesized placeholder audio: procedural sine blips per trigger so the game
-    /// is never silent before final banks land (JUICE_AND_FEEDBACK_NOTES §4).
-    /// Gated by GameSettings.SoundOn / MusicOn. Swap clips for final banks later.
-    /// </summary>
+    public enum Sfx { Coin, Drawer, Scan, Restock, Error, Walkout, Goal, TierUp, Buyout, Franchise, Door, Purchase, Tap }
+
+    /// <summary>Plays one-shots with light pitch variation, crossfades music and the rush-hour loop.</summary>
     public class AudioDirector : MonoBehaviour
     {
-        public GameLoop game;
+        public SoundBank bank;
+        [Range(0, 1)] public float sfxVolume = 0.8f;
+        [Range(0, 1)] public float musicVolume = 0.35f;
 
-        AudioSource _sfx, _music;
-        readonly Dictionary<string, AudioClip> _clips = new Dictionary<string, AudioClip>();
-        StoreSimulation _hooked;
+        public static AudioDirector Instance { get; private set; }
+
+        AudioSource[] _voices;
+        int _next;
+        AudioSource _music, _rush;
+        float _rushTarget;
+        readonly Dictionary<string, AudioClip> _synth = new Dictionary<string, AudioClip>();
+        readonly Dictionary<Sfx, float> _lastPlayed = new Dictionary<Sfx, float>();
 
         void Awake()
         {
-            if (game == null) game = FindFirstObjectByType<GameLoop>();
-            _sfx = gameObject.AddComponent<AudioSource>();
-            _music = gameObject.AddComponent<AudioSource>();
-            _music.loop = true;
-            _music.volume = 0.12f;
-            _music.clip = PadLoop();
-            BuildClips();
+            Instance = this;
+            _voices = new AudioSource[10];
+            for (int i = 0; i < _voices.Length; i++) { _voices[i] = gameObject.AddComponent<AudioSource>(); _voices[i].playOnAwake = false; }
+            _music = gameObject.AddComponent<AudioSource>(); _music.loop = true; _music.playOnAwake = false;
+            _rush = gameObject.AddComponent<AudioSource>(); _rush.loop = true; _rush.playOnAwake = false; _rush.volume = 0;
+        }
+
+        void Start()
+        {
+            if (bank != null && bank.music != null) { _music.clip = bank.music; _music.Play(); }
+            if (bank != null && bank.rushHourLoop != null) { _rush.clip = bank.rushHourLoop; _rush.Play(); }
         }
 
         void Update()
         {
-            bool wantMusic = GameSettings.MusicOn;
-            if (wantMusic && !_music.isPlaying) _music.Play();
-            else if (!wantMusic && _music.isPlaying) _music.Stop();
-            if (_hooked != null && _hooked.Rushing) _music.pitch = 1.06f; // intensity lift
-            else _music.pitch = 1f;
-            if (game != null && game.Sim != null) Hook(game.Sim);
+            float m = Settings.Music ? musicVolume : 0;
+            _music.volume = Mathf.MoveTowards(_music.volume, m * (1 - _rushTarget * 0.7f), Time.unscaledDeltaTime);
+            _rush.volume = Mathf.MoveTowards(_rush.volume, m * _rushTarget, Time.unscaledDeltaTime);
         }
 
-        void Hook(StoreSimulation s)
+        public void SetRush(bool on) => _rushTarget = on ? 1 : 0;
+
+        public void Play(Sfx s, int step = 0, float volume = 1f)
         {
-            if (_hooked == s) return;
-            _hooked = s;
-            s.OnSale += (c, amt, manual) => Play(manual ? "saleManual" : "saleAuto", manual ? 0.9f : 0.55f,
-                1f + Mathf.Min(0.5f, (s.Combo - 1f) * 0.6f)); // combo raises pitch
-            s.OnRestock += (sh, units, cost) => Play("restock", 0.6f);
-            s.OnSoldOut += (c, sh) => Play("soldOut", 0.7f);
-            s.OnWalkout += c => Play("walkout", 0.8f);
-            s.OnGoalComplete += (n, g) => Play("goal", 0.95f);
-            s.OnTierUp += t => Play("tierUp", 1f);
-            s.OnUpgrade += (id, lvl) => Play("upgrade", 0.8f);
-            s.OnRushStart += () => Play("rushStart", 0.9f);
-            s.OnRushEnd += () => Play("rushEnd", 0.7f);
-            s.OnBuyout += r => Play("buyout", 1f);
-            s.OnShelfBuilt += sh => Play("restock", 0.7f, 0.85f);
+            if (!Settings.Sound) return;
+            // Same sound less than 40 ms apart just doubles the volume: skip it.
+            if (_lastPlayed.TryGetValue(s, out var t) && Time.unscaledTime - t < 0.04f) return;
+            _lastPlayed[s] = Time.unscaledTime;
+
+            // Explicit Unity null checks: `??` skips Unity's overloaded == and treats an empty slot as a clip in the Editor.
+            var clip = FromBank(s, step);
+            if (clip == null) clip = Synth(s, step);
+            if (clip == null) return;
+            var v = _voices[_next = (_next + 1) % _voices.Length];
+            v.pitch = s == Sfx.Scan ? 1f : UnityEngine.Random.Range(0.95f, 1.05f);
+            v.PlayOneShot(clip, volume * sfxVolume);
         }
 
-        public void Play(string key, float volume = 0.8f, float pitch = 1f)
+        AudioClip FromBank(Sfx s, int step)
         {
-            if (!GameSettings.SoundOn) return;
-            if (!_clips.TryGetValue(key, out var clip) || clip == null) return;
-            _sfx.pitch = pitch;
-            _sfx.PlayOneShot(clip, volume);
-        }
-
-        void BuildClips()
-        {
-            _clips["saleManual"] = Tone("saleManual", new[] { 1320f, 1760f }, 0.09f, 0.5f);
-            _clips["saleAuto"] = Tone("saleAuto", new[] { 990f, 1320f }, 0.07f, 0.35f);
-            _clips["restock"] = Tone("restock", new[] { 330f, 440f }, 0.10f, 0.45f);
-            _clips["soldOut"] = Tone("soldOut", new[] { 392f, 311f }, 0.14f, 0.45f);
-            _clips["walkout"] = Tone("walkout", new[] { 440f, 349f, 262f }, 0.16f, 0.5f);
-            _clips["goal"] = Tone("goal", new[] { 659f, 880f, 1318f }, 0.22f, 0.55f);
-            _clips["tierUp"] = Tone("tierUp", new[] { 523f, 659f, 784f, 1046f, 1318f }, 0.45f, 0.6f);
-            _clips["upgrade"] = Tone("upgrade", new[] { 784f, 1046f }, 0.14f, 0.5f);
-            _clips["rushStart"] = Tone("rushStart", new[] { 392f, 523f, 659f, 880f }, 0.30f, 0.55f);
-            _clips["rushEnd"] = Tone("rushEnd", new[] { 659f, 523f, 392f }, 0.25f, 0.45f);
-            _clips["buyout"] = Tone("buyout", new[] { 523f, 784f, 1046f, 1568f }, 0.55f, 0.65f);
-        }
-
-        // Short arpeggio of sine notes with exponential decay — dry, phone-speaker safe.
-        static AudioClip Tone(string name, float[] freqs, float seconds, float amp)
-        {
-            const int rate = 44100;
-            int total = Mathf.Max(1, (int)(rate * seconds));
-            var data = new float[total];
-            int per = total / freqs.Length;
-            for (int i = 0; i < total; i++)
+            if (bank == null) return null;
+            switch (s)
             {
-                int note = Mathf.Min(freqs.Length - 1, i / Mathf.Max(1, per));
-                float t = i / (float)rate;
-                float env = Mathf.Exp(-3.5f * i / (float)total);
-                data[i] = amp * env * (Mathf.Sin(2f * Mathf.PI * freqs[note] * t)
-                                       + 0.3f * Mathf.Sin(4f * Mathf.PI * freqs[note] * t));
+                case Sfx.Coin: return bank.coinDrop.Length > 0 ? bank.coinDrop[UnityEngine.Random.Range(0, bank.coinDrop.Length)] : null;
+                case Sfx.Drawer: return bank.registerDrawer;
+                case Sfx.Scan: return bank.scanBeep.Length > 0 ? bank.scanBeep[Mathf.Clamp(step, 0, bank.scanBeep.Length - 1)] : null;
+                case Sfx.Restock: return bank.restockThud;
+                case Sfx.Error: return bank.uiError;
+                case Sfx.Walkout: return bank.walkoutGrumble;
+                case Sfx.Goal: return bank.stingGoal;
+                case Sfx.TierUp: return bank.stingTierUp;
+                case Sfx.Buyout: return bank.stingBuyout;
+                case Sfx.Franchise: return bank.stingFranchise;
+                case Sfx.Door: return bank.doorChime;
+                case Sfx.Purchase: return bank.uiPurchase;
+                case Sfx.Tap: return bank.uiTap;
             }
-            var clip = AudioClip.Create(name, total, 1, rate, false);
-            clip.SetData(data, 0);
-            return clip;
+            return null;
         }
 
-        // Quiet warm pad: two detuned sines on a slow swell, looped.
-        static AudioClip PadLoop()
+        // ------------------------------------------------------------------ placeholder synth
+        const int Rate = 44100;
+
+        AudioClip Synth(Sfx s, int step)
         {
-            const int rate = 44100;
-            int total = rate * 8;
-            var data = new float[total];
-            for (int i = 0; i < total; i++)
+            string key = s + ":" + (s == Sfx.Scan ? Mathf.Clamp(step, 0, 5) : 0);
+            if (_synth.TryGetValue(key, out var c)) return c;
+            float[] data;
+            switch (s)
             {
-                float t = i / (float)rate;
-                float swell = 0.6f + 0.4f * Mathf.Sin(2f * Mathf.PI * t / 8f);
-                data[i] = 0.25f * swell * (Mathf.Sin(2f * Mathf.PI * 261.6f * t)
-                                         + 0.7f * Mathf.Sin(2f * Mathf.PI * 329.6f * t)
-                                         + 0.5f * Mathf.Sin(2f * Mathf.PI * 392f * t));
+                case Sfx.Coin: data = Notes(new[] { 1318.5f, 1975.5f }, 0.07f, 0.9f, 0.55f); break;          // E6 B6 ding-ding
+                case Sfx.Drawer: data = Noise(0.09f, 0.35f, 900f); break;
+                case Sfx.Scan: data = Tone(880f * Mathf.Pow(2, Mathf.Clamp(step, 0, 5) / 12f * 2), 0.07f, 0.5f, square: true); break; // rises a tone per combo step
+                case Sfx.Restock: data = Tone(110f, 0.14f, 0.9f, drop: 0.5f); break;
+                case Sfx.Error: data = Notes(new[] { 311f, 233f }, 0.09f, 0.5f, 0.4f, square: true); break;
+                case Sfx.Walkout: data = Tone(160f, 0.35f, 0.5f, drop: 0.6f, square: true); break;
+                case Sfx.Goal: data = Notes(new[] { 523.3f, 659.3f, 784f, 1046.5f }, 0.09f, 0.8f, 0.5f); break; // C E G C
+                case Sfx.TierUp: data = Notes(new[] { 392f, 523.3f, 659.3f, 784f, 1046.5f, 1318.5f }, 0.085f, 1.2f, 0.5f); break;
+                case Sfx.Buyout: data = Mix(Tone(70f, 0.3f, 1f, drop: 0.5f), Notes(new[] { 784f, 1046.5f }, 0.12f, 0.6f, 0.4f)); break;
+                case Sfx.Franchise: data = Notes(new[] { 523.3f, 784f, 659.3f, 1046.5f, 1318.5f }, 0.1f, 1.3f, 0.5f); break;
+                case Sfx.Door: data = Notes(new[] { 1568f, 1318.5f }, 0.16f, 0.6f, 0.3f); break;
+                case Sfx.Purchase: data = Notes(new[] { 659.3f, 987.8f }, 0.06f, 0.35f, 0.45f); break;
+                default: data = Tone(1200f, 0.03f, 0.3f); break;
             }
-            var clip = AudioClip.Create("musicPad", total, 1, rate, false);
-            clip.SetData(data, 0);
-            return clip;
+            c = AudioClip.Create("synth_" + key, data.Length, 1, Rate, false);
+            c.SetData(data, 0);
+            _synth[key] = c;
+            return c;
+        }
+
+        static float[] Tone(float hz, float secs, float vol, float drop = 0f, bool square = false)
+        {
+            int n = Mathf.CeilToInt(secs * Rate);
+            var d = new float[n];
+            double ph = 0;
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / n;
+                float f = hz * (1 - drop * t);
+                ph += 2 * Math.PI * f / Rate;
+                float w = square ? (Math.Sin(ph) >= 0 ? 0.6f : -0.6f) : (float)Math.Sin(ph);
+                float env = Mathf.Min(1, i / (Rate * 0.004f)) * Mathf.Pow(1 - t, 2);
+                d[i] = w * env * vol * 0.6f;
+            }
+            return d;
+        }
+
+        static float[] Notes(float[] hz, float each, float tail, float vol, bool square = false)
+        {
+            int step = Mathf.CeilToInt(each * Rate);
+            int tailN = Mathf.CeilToInt(tail * Rate * 0.5f);
+            var d = new float[step * (hz.Length - 1) + tailN];
+            for (int k = 0; k < hz.Length; k++)
+            {
+                var tone = Tone(hz[k], (k == hz.Length - 1 ? tailN : step * 2) / (float)Rate, vol, 0, square);
+                for (int i = 0; i < tone.Length && k * step + i < d.Length; i++) d[k * step + i] += tone[i];
+            }
+            return d;
+        }
+
+        static float[] Noise(float secs, float vol, float lowpass)
+        {
+            int n = Mathf.CeilToInt(secs * Rate);
+            var d = new float[n];
+            var rng = new System.Random(7);
+            float a = Mathf.Clamp01(2 * Mathf.PI * lowpass / Rate), y = 0;
+            for (int i = 0; i < n; i++)
+            {
+                float x = (float)(rng.NextDouble() * 2 - 1);
+                y += a * (x - y);
+                d[i] = y * vol * 3 * Mathf.Pow(1 - (float)i / n, 3);
+            }
+            return d;
+        }
+
+        static float[] Mix(float[] a, float[] b)
+        {
+            var d = new float[Math.Max(a.Length, b.Length)];
+            for (int i = 0; i < d.Length; i++) d[i] = (i < a.Length ? a[i] : 0) + (i < b.Length ? b[i] : 0);
+            return d;
         }
     }
 }
