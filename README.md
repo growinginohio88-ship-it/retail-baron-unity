@@ -22,8 +22,8 @@ one-handed. This repo is the port of the v5 browser prototype, which stays the d
 
 To play on a phone: **File > Build Profiles > Android > Switch Platform**, check `Scenes/Store` is in the
 scene list, plug in the phone with USB debugging on, **Build and Run**. Android builds use IL2CPP and ARM64.
-Set the real package name (Player Settings > Other > Package Name) before the first Play Console upload; it
-can't be changed afterwards.
+The package name is `com.genesisentertainment.retailbaron` (Android and iOS). It can't be changed after the
+first Play Console upload.
 
 ## Tests without Unity
 

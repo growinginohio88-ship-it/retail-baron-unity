@@ -85,7 +85,7 @@ deleted on the VM but not in git, which is where most of the "82 missing .meta f
 
 **Still open (needs Unity or a decision)**
 
-6. **Package name not set** (`applicationIdentifier` is empty, so Unity would use a default). It can never change
+6. ~~**Package name not set**~~ Now set to `com.genesisentertainment.retailbaron`.  Was: not set (`applicationIdentifier` is empty, so Unity would use a default). It can never change
    after the first Play upload. Mark to choose.
 7. Greybox and juice objects set `renderer.material.color`, which makes one material per object. Fine for
    greybox, but switch to a `MaterialPropertyBlock` before profiling the Tier 5 rush.
@@ -117,7 +117,7 @@ move `Art/Drive` out of `Assets/` and turn on Git LFS.
 
 ## 6. Decisions for Mark
 
-1. Package name (e.g. `com.<studio>.retailbaron`) — needed before the first Play upload, permanent.
+1. Package name: **decided, `com.genesisentertainment.retailbaron`.**
 2. Confirm portrait-only.
 3. Offline cap: **decided, 8 hours at 50%.** Portrait-only also confirmed.
 4. Positioning and monetization model (Muse §8): recommendation is hybrid active/idle with real retail choices,
