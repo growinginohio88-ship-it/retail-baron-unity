@@ -40,7 +40,7 @@ GitHub Actions runs the same command on every push (`.github/workflows/sim-tests
 
 - **Simulation** (plain C#): shoppers, queue, combo scans, cashiers, stockers, rush hours, a 26-goal chain,
   5 store tiers, 5 upgrades, rivals and buyouts, offline earnings, franchise prestige, save data.
-- **Economy** in `EconomyDefaults.cs` (the "elevated" tuning: $75 start, 3-hour offline cap at 50%), editable
+- **Economy** in `EconomyDefaults.cs` (the "elevated" tuning: $75 start, 8-hour offline cap at 50%), editable
   in the `Economy` asset. Pacing bot: active player finishes the chain in about 21 min, casual about 25 min;
   the tests fail if either drifts more than 10%.
 - **Store view**: the team's art where the Art Catalog has it, greybox shapes where it doesn't. Tap a shelf to

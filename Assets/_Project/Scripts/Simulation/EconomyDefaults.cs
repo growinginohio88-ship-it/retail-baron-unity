@@ -237,7 +237,7 @@ namespace RetailBaron.Simulation
             e.stockerSpeed = 2.4f;
             e.stockerThreshold = 0.5f;
 
-            e.maxOfflineMins = 180;
+            e.maxOfflineMins = 480;
             e.offlineEfficiency = 0.50f;
 
             e.baseAddShelfCost = 55;

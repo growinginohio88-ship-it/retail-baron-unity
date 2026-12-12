@@ -60,7 +60,7 @@ deleted on the VM but not in git, which is where most of the "82 missing .meta f
 | 11 | Raw `Art/Drive` deliveries inside `Assets/` (~55 MB, duplicate fonts, previews) | Agree | Partly done (duplicate starter set removed). Moving the rest out needs a Unity pass so catalog references survive; do it with Unity open |
 | 12 | No TextMeshPro; legacy `Text` | Agree (P1) | Open |
 | 13 | Heavy character GLBs, no LOD | Agree (P1). The Python LOD script in the handoff is vertex clustering, not a production decimator | Open |
-| 14 | Offline cap / clock clamp unknown | **Verified:** 180-minute cap at 50% efficiency; saves with a future timestamp are ignored | Cap length (Muse suggests 8–12 h) is a design call for Mark |
+| 14 | Offline cap / clock clamp unknown | **Verified:** 180-minute cap at 50% efficiency; saves with a future timestamp are ignored | Mark chose 8 hours; raised to 480 min |
 | 15 | Save schema migration | **Verified gap:** a save with a different `version` is treated as invalid, so the first schema change would reset players | Loader now accepts any version from 1 up to current instead of rejecting older ones; add a field-fill step in `Restore` when the shape changes |
 | 16 | Physics module needed? | Yes: taps use `Physics.Raycast` against shelf and register colliders | Keep |
 | 17 | FTUE, bottleneck labels, retail decisions, analytics, crash reporting, cloud save, fair monetization, ASO, localization, accessibility | Agree with all of it and with Muse's ordering | Roadmap below |
@@ -119,7 +119,7 @@ move `Art/Drive` out of `Assets/` and turn on Git LFS.
 
 1. Package name (e.g. `com.<studio>.retailbaron`) — needed before the first Play upload, permanent.
 2. Confirm portrait-only.
-3. Offline cap: keep 3 hours at 50%, or move toward Muse's 8–12 hours.
+3. Offline cap: **decided, 8 hours at 50%.** Portrait-only also confirmed.
 4. Positioning and monetization model (Muse §8): recommendation is hybrid active/idle with real retail choices,
    rewarded-only ads plus a one-time no-ads purchase.
 5. Who runs the Unity pass in P0-1 (Muse has the licensed Unity VM).
