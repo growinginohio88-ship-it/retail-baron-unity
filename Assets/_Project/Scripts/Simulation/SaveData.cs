@@ -10,6 +10,8 @@ namespace RetailBaron.Simulation
     [Serializable]
     public class SaveData
     {
+        // Older saves (version 1..CurrentVersion) are loaded, never discarded. When the shape changes, bump this
+        // and add a step to Restore that fills the new fields from defaults for older versions.
         public const int CurrentVersion = 1;
 
         public int version = CurrentVersion;

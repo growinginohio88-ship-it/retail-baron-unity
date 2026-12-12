@@ -16,7 +16,7 @@ namespace RetailBaron.Core
             try
             {
                 var d = JsonUtility.FromJson<SaveData>(File.ReadAllText(path));
-                if (d == null || d.version != SaveData.CurrentVersion ||
+                if (d == null || d.version < 1 || d.version > SaveData.CurrentVersion ||
                     d.savedAtUnixSecs <= 0 || d.savedAtUnixSecs > 253402300799L ||
                     double.IsNaN(d.cash) || double.IsInfinity(d.cash) ||
                     double.IsNaN(d.earned) || double.IsInfinity(d.earned) ||

@@ -61,7 +61,7 @@ deleted on the VM but not in git, which is where most of the "82 missing .meta f
 | 12 | No TextMeshPro; legacy `Text` | Agree (P1) | Open |
 | 13 | Heavy character GLBs, no LOD | Agree (P1). The Python LOD script in the handoff is vertex clustering, not a production decimator | Open |
 | 14 | Offline cap / clock clamp unknown | **Verified:** 180-minute cap at 50% efficiency; saves with a future timestamp are ignored | Cap length (Muse suggests 8–12 h) is a design call for Mark |
-| 15 | Save schema migration | **Verified gap:** a save with a different `version` is treated as invalid, so the first schema change would reset players | Open; add a migration step before bumping `SaveData.CurrentVersion` |
+| 15 | Save schema migration | **Verified gap:** a save with a different `version` is treated as invalid, so the first schema change would reset players | Loader now accepts any version from 1 up to current instead of rejecting older ones; add a field-fill step in `Restore` when the shape changes |
 | 16 | Physics module needed? | Yes: taps use `Physics.Raycast` against shelf and register colliders | Keep |
 | 17 | FTUE, bottleneck labels, retail decisions, analytics, crash reporting, cloud save, fair monetization, ASO, localization, accessibility | Agree with all of it and with Muse's ordering | Roadmap below |
 | 18 | Git LFS before the next big art drop | Agree | Open (needs LFS on every contributor's machine first) |
