@@ -44,7 +44,7 @@ MonoBehaviour:
     stockerRestockTime: 1.4
     stockerSpeed: 2.4
     stockerThreshold: 0.5
-    maxOfflineMins: 180
+    maxOfflineMins: 480
     offlineEfficiency: 0.5
     tiers:
     - name: Corner Market
