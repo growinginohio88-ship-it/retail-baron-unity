@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="3" result="Passed" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-19 20:18:15Z" end-time="2026-12-19 20:19:48Z" duration="92.9082996">
+  <test-suite type="TestSuite" id="1019" name="Retail Baron" fullname="Retail Baron" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-12-19 20:18:15Z" end-time="2026-12-19 20:19:48Z" duration="92.908300" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <test-suite type="Assembly" id="1012" name="RetailBaron.Tests.PlayMode.dll" fullname="/home/hatch/workspace/retail-baron/unity-build/RetailBaron/Library/ScriptAssemblies/RetailBaron.Tests.PlayMode.dll" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-12-19 20:18:15Z" end-time="2026-12-19 20:19:48Z" duration="92.893514" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="12223" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestSuite" id="1013" name="RetailBaron" fullname="RetailBaron" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-12-19 20:18:15Z" end-time="2026-12-19 20:19:48Z" duration="92.892296" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1014" name="Tests" fullname="RetailBaron.Tests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-12-19 20:18:15Z" end-time="2026-12-19 20:19:48Z" duration="92.891600" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1015" name="PlayMode" fullname="RetailBaron.Tests.PlayMode" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-12-19 20:18:15Z" end-time="2026-12-19 20:19:48Z" duration="92.890961" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1006" name="Proto22CaptureTests" fullname="RetailBaron.Tests.PlayMode.Proto22CaptureTests" classname="RetailBaron.Tests.PlayMode.Proto22CaptureTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-19 20:18:15Z" end-time="2026-12-19 20:19:48Z" duration="92.888516" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1009" name="FullCastLineup" fullname="RetailBaron.Tests.PlayMode.Proto22CaptureTests.FullCastLineup" methodname="FullCastLineup" classname="RetailBaron.Tests.PlayMode.Proto22CaptureTests" runstate="Runnable" seed="1137719234" result="Passed" start-time="2026-12-19 20:18:15Z" end-time="2026-12-19 20:19:04Z" duration="49.094050" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[RB_P22_PROOF p22_cast_baron_young_front mean=149.9 sd=89.2 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_cast_baron_young_front.png
+RB_P22_PROOF p22_cast_baron_young_side mean=149.8 sd=89.0 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_cast_baron_young_side.png
+RB_P22_PROOF p22_cast_baron_young_back mean=149.9 sd=89.1 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_cast_baron_young_back.png
+RB_P22_PROOF p22_cast_baron_middle_front mean=149.2 sd=88.7 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_cast_baron_middle_front.png
+RB_P22_PROOF p22_cast_baron_middle_side mean=149.6 sd=89.3 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_cast_baron_middle_side.png
+RB_P22_PROOF p22_cast_baron_middle_back mean=149.8 sd=89.0 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_cast_baron_middle_back.png
+RB_P22_PROOF p22_cast_baron_elder_front mean=148.6 sd=89.2 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_cast_baron_elder_front.png
+RB_P22_PROOF p22_cast_baron_elder_side mean=149.8 sd=89.1 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_cast_baron_elder_side.png
+RB_P22_PROOF p22_cast_baron_elder_back mean=149.7 sd=89.3 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_cast_baron_elder_back.png
+RB_P22_PROOF p22_cast_baron_shopkeeper_front mean=150.0 sd=89.3 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_cast_baron_shopkeeper_front.png
+RB_P22_PROOF p22_cast_baron_shopkeeper_side mean=150.1 sd=88.8 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_cast_baron_shopkeeper_side.png
+RB_P22_PROOF p22_cast_baron_shopkeeper_back mean=150.4 sd=89.0 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_cast_baron_shopkeeper_back.png
+RB_P22_PROOF p22_cast_cashier_front mean=150.5 sd=88.8 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_cast_cashier_front.png
+RB_P22_PROOF p22_cast_cashier_side mean=150.1 sd=89.1 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_cast_cashier_side.png
+RB_P22_PROOF p22_cast_cashier_back mean=149.9 sd=88.8 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_cast_cashier_back.png
+RB_P22_PROOF p22_cast_shopper1_front mean=149.5 sd=88.5 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_cast_shopper1_front.png
+RB_P22_PROOF p22_cast_shopper1_side mean=149.9 sd=88.4 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_cast_shopper1_side.png
+RB_P22_PROOF p22_cast_shopper1_back mean=150.1 sd=88.6 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_cast_shopper1_back.png
+RB_P22_PROOF p22_cast_shopper2_front mean=149.9 sd=88.8 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_cast_shopper2_front.png
+RB_P22_PROOF p22_cast_shopper2_side mean=150.0 sd=88.5 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_cast_shopper2_side.png
+RB_P22_PROOF p22_cast_shopper2_back mean=150.3 sd=88.9 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_cast_shopper2_back.png
+RB_P22_PROOF p22_cast_shopper3_front mean=150.4 sd=88.6 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_cast_shopper3_front.png
+RB_P22_PROOF p22_cast_shopper3_side mean=149.6 sd=88.8 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_cast_shopper3_side.png
+RB_P22_PROOF p22_cast_shopper3_back mean=149.7 sd=88.2 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_cast_shopper3_back.png
+RB_P22_PROOF p22_cast_shopper4_front mean=149.8 sd=88.6 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_cast_shopper4_front.png
+RB_P22_PROOF p22_cast_shopper4_side mean=149.3 sd=88.4 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_cast_shopper4_side.png
+RB_P22_PROOF p22_cast_shopper4_back mean=148.8 sd=88.1 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_cast_shopper4_back.png
+RB_P22_PROOF p22_cast_shopper5_front mean=149.0 sd=88.5 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_cast_shopper5_front.png
+RB_P22_PROOF p22_cast_shopper5_side mean=149.1 sd=88.2 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_cast_shopper5_side.png
+RB_P22_PROOF p22_cast_shopper5_back mean=144.9 sd=88.9 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_cast_shopper5_back.png
+RB_P22_PROOF p22_cast_shopper6_front mean=144.5 sd=88.2 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_cast_shopper6_front.png
+RB_P22_PROOF p22_cast_shopper6_side mean=144.5 sd=88.1 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_cast_shopper6_side.png
+RB_P22_PROOF p22_cast_shopper6_back mean=147.8 sd=87.5 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_cast_shopper6_back.png
+RB_P22_PROOF p22_cast_shopper7_front mean=148.6 sd=87.8 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_cast_shopper7_front.png
+RB_P22_PROOF p22_cast_shopper7_side mean=147.5 sd=88.5 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_cast_shopper7_side.png
+RB_P22_PROOF p22_cast_shopper7_back mean=147.6 sd=88.0 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_cast_shopper7_back.png
+RB_P22_PROOF p22_cast_shopper8_front mean=141.4 sd=86.2 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_cast_shopper8_front.png
+RB_P22_PROOF p22_cast_shopper8_side mean=143.5 sd=86.7 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_cast_shopper8_side.png
+RB_P22_PROOF p22_cast_shopper8_back mean=143.0 sd=86.9 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_cast_shopper8_back.png
+RB_P22_PROOF p22_cast_shopper9_front mean=148.0 sd=89.0 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_cast_shopper9_front.png
+RB_P22_PROOF p22_cast_shopper9_side mean=144.3 sd=89.1 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_cast_shopper9_side.png
+RB_P22_PROOF p22_cast_shopper9_back mean=143.8 sd=89.1 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_cast_shopper9_back.png
+RB_P22_PROOF p22_cast_shopper10_front mean=144.3 sd=88.9 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_cast_shopper10_front.png
+RB_P22_PROOF p22_cast_shopper10_side mean=148.5 sd=89.2 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_cast_shopper10_side.png
+RB_P22_PROOF p22_cast_shopper10_back mean=148.7 sd=88.8 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_cast_shopper10_back.png
+RB_P22_PROOF cast close-ups captured
+]]></output>
+              </test-case>
+              <test-case id="1007" name="RefinementStoreProof" fullname="RetailBaron.Tests.PlayMode.Proto22CaptureTests.RefinementStoreProof" methodname="RefinementStoreProof" classname="RetailBaron.Tests.PlayMode.Proto22CaptureTests" runstate="Runnable" seed="1145413667" result="Passed" start-time="2026-12-19 20:19:04Z" end-time="2026-12-19 20:19:29Z" duration="25.225980" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[RB_P22_PROOF p22_menu mean=87.1 sd=50.3 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_menu.png
+RB_P22_PROOF p22_main_t1 mean=145.8 sd=89.2 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_main_t1.png
+RB_P22_PROOF p22_units mean=162.0 sd=87.9 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_units.png
+RB_P22_PROOF p22_exterior_t1 mean=97.0 sd=72.2 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_exterior_t1.png
+RB_P22 tier now 4
+RB_P22_PROOF p22_main_t4 mean=128.9 sd=84.1 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_main_t4.png
+RB_P22_PROOF p22_exterior_t4 mean=105.0 sd=74.7 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_exterior_t4.png
+RB_P22_PROOF p22_picker mean=112.4 sd=82.8 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_picker.png
+RB_P22_PROOF store frames captured to /home/hatch/workspace/retail-baron/proto22-renders
+]]></output>
+              </test-case>
+              <test-case id="1008" name="RotationProof" fullname="RetailBaron.Tests.PlayMode.Proto22CaptureTests.RotationProof" methodname="RotationProof" classname="RetailBaron.Tests.PlayMode.Proto22CaptureTests" runstate="Runnable" seed="439620281" result="Passed" start-time="2026-12-19 20:19:29Z" end-time="2026-12-19 20:19:48Z" duration="18.500496" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[RB_P22_PROOF p22_rot_baron_000 mean=150.7 sd=84.6 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_rot_baron_000.png
+RB_P22_PROOF p22_rot_baron_045 mean=150.5 sd=84.9 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_rot_baron_045.png
+RB_P22_PROOF p22_rot_baron_090 mean=150.3 sd=84.9 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_rot_baron_090.png
+RB_P22_PROOF p22_rot_baron_135 mean=151.1 sd=84.5 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_rot_baron_135.png
+RB_P22_PROOF p22_rot_baron_180 mean=150.8 sd=84.7 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_rot_baron_180.png
+RB_P22_PROOF p22_rot_baron_225 mean=151.5 sd=84.1 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_rot_baron_225.png
+RB_P22_PROOF p22_rot_baron_270 mean=151.1 sd=84.5 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_rot_baron_270.png
+RB_P22_PROOF p22_rot_baron_315 mean=151.1 sd=84.2 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_rot_baron_315.png
+RB_P22_PROOF p22_rot_shop_000 mean=166.0 sd=89.9 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_rot_shop_000.png
+RB_P22_PROOF p22_rot_shop_045 mean=169.6 sd=89.4 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_rot_shop_045.png
+RB_P22_PROOF p22_rot_shop_090 mean=175.3 sd=85.9 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_rot_shop_090.png
+RB_P22_PROOF p22_rot_shop_135 mean=181.4 sd=82.3 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_rot_shop_135.png
+RB_P22_PROOF p22_rot_shop_180 mean=175.6 sd=86.1 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_rot_shop_180.png
+RB_P22_PROOF p22_rot_shop_225 mean=158.8 sd=86.6 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_rot_shop_225.png
+RB_P22_PROOF p22_rot_shop_270 mean=146.6 sd=83.7 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_rot_shop_270.png
+RB_P22_PROOF p22_rot_shop_315 mean=137.8 sd=81.6 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_rot_shop_315.png
+RB_P22_PROOF rotation sheets captured
+Saving results to: /home/hatch/.config/unity3d/Genesis Entertainment/Retail Baron/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="1" result="Passed" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-19 07:44:24Z" end-time="2026-12-19 07:44:38Z" duration="13.9803314">
+  <test-suite type="TestSuite" id="1017" name="Retail Baron" fullname="Retail Baron" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-19 07:44:24Z" end-time="2026-12-19 07:44:38Z" duration="13.980331" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <test-suite type="Assembly" id="1010" name="RetailBaron.Tests.PlayMode.dll" fullname="/home/hatch/workspace/retail-baron/unity-build/RetailBaron/Library/ScriptAssemblies/RetailBaron.Tests.PlayMode.dll" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-19 07:44:24Z" end-time="2026-12-19 07:44:38Z" duration="13.967371" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="16158" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestSuite" id="1011" name="RetailBaron" fullname="RetailBaron" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-19 07:44:24Z" end-time="2026-12-19 07:44:38Z" duration="13.966270" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1012" name="Tests" fullname="RetailBaron.Tests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-19 07:44:24Z" end-time="2026-12-19 07:44:38Z" duration="13.965658" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1013" name="PlayMode" fullname="RetailBaron.Tests.PlayMode" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-19 07:44:24Z" end-time="2026-12-19 07:44:38Z" duration="13.965100" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1008" name="TempDiagPlayTests" fullname="RetailBaron.Tests.PlayMode.TempDiagPlayTests" classname="RetailBaron.Tests.PlayMode.TempDiagPlayTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-19 07:44:24Z" end-time="2026-12-19 07:44:38Z" duration="13.963119" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1009" name="Diag" fullname="RetailBaron.Tests.PlayMode.TempDiagPlayTests.Diag" methodname="Diag" classname="RetailBaron.Tests.PlayMode.TempDiagPlayTests" runstate="Runnable" seed="377905182" result="Passed" start-time="2026-12-19 07:44:24Z" end-time="2026-12-19 07:44:38Z" duration="13.946150" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[DIAG t=0.00 splash=True menu=True markers=0 live=0 time=4.98
+DIAG t=0.25 splash=False menu=True markers=1 live=1 time=4.98
+DIAG t=0.50 splash=False menu=True markers=1 live=1 time=5.25
+DIAG t=0.75 splash=False menu=True markers=1 live=1 time=5.51
+DIAG t=1.00 splash=False menu=True markers=1 live=1 time=5.77
+DIAG t=1.25 splash=False menu=True markers=1 live=1 time=6.03
+DIAG t=1.50 splash=False menu=True markers=1 live=1 time=6.31
+DIAG t=1.75 splash=False menu=True markers=1 live=1 time=6.57
+DIAG t=2.00 splash=False menu=True markers=1 live=1 time=6.85
+DIAG t=2.25 splash=False menu=True markers=1 live=1 time=7.11
+DIAG t=2.50 splash=False menu=True markers=1 live=1 time=7.37
+DIAG t=2.75 splash=False menu=True markers=1 live=1 time=7.66
+DIAG t=3.00 splash=False menu=True markers=1 live=1 time=7.91
+DIAG t=3.25 splash=False menu=True markers=1 live=1 time=8.17
+DIAG t=3.50 splash=False menu=True markers=1 live=1 time=8.45
+DIAG t=3.75 splash=False menu=True markers=1 live=1 time=8.72
+Saving results to: /home/hatch/.config/unity3d/Genesis Entertainment/Retail Baron/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

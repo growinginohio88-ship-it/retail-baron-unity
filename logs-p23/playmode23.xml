@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="2" result="Passed" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-19 22:04:33Z" end-time="2026-12-19 22:05:29Z" duration="56.5312706">
+  <test-suite type="TestSuite" id="1022" name="Retail Baron" fullname="Retail Baron" runstate="Runnable" testcasecount="9" result="Passed" start-time="2026-12-19 22:04:33Z" end-time="2026-12-19 22:05:29Z" duration="56.531271" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <test-suite type="Assembly" id="1015" name="RetailBaron.Tests.PlayMode.dll" fullname="/home/hatch/workspace/retail-baron/unity-build/RetailBaron/Library/ScriptAssemblies/RetailBaron.Tests.PlayMode.dll" runstate="Runnable" testcasecount="9" result="Passed" start-time="2026-12-19 22:04:33Z" end-time="2026-12-19 22:05:29Z" duration="56.518601" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="14738" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestSuite" id="1016" name="RetailBaron" fullname="RetailBaron" runstate="Runnable" testcasecount="9" result="Passed" start-time="2026-12-19 22:04:33Z" end-time="2026-12-19 22:05:29Z" duration="56.517677" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1017" name="Tests" fullname="RetailBaron.Tests" runstate="Runnable" testcasecount="9" result="Passed" start-time="2026-12-19 22:04:33Z" end-time="2026-12-19 22:05:29Z" duration="56.517004" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1018" name="PlayMode" fullname="RetailBaron.Tests.PlayMode" runstate="Runnable" testcasecount="9" result="Passed" start-time="2026-12-19 22:04:33Z" end-time="2026-12-19 22:05:29Z" duration="56.516408" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1010" name="Proto23CaptureTests" fullname="RetailBaron.Tests.PlayMode.Proto23CaptureTests" classname="RetailBaron.Tests.PlayMode.Proto23CaptureTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-19 22:04:33Z" end-time="2026-12-19 22:05:29Z" duration="56.514217" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1011" name="PosterityStoreProof" fullname="RetailBaron.Tests.PlayMode.Proto23CaptureTests.PosterityStoreProof" methodname="PosterityStoreProof" classname="RetailBaron.Tests.PlayMode.Proto23CaptureTests" runstate="Runnable" seed="836848478" result="Passed" start-time="2026-12-19 22:04:33Z" end-time="2026-12-19 22:05:15Z" duration="42.466963" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[RB_P23_PROOF p23_menu mean=85.8 sd=51.0 -> /home/hatch/workspace/retail-baron/proto23-renders/p23_menu.png
+RB_P23_PROOF p23_main_t1 mean=144.4 sd=87.2 -> /home/hatch/workspace/retail-baron/proto23-renders/p23_main_t1.png
+RB_P23_PROOF p23_exterior_t1 mean=98.0 sd=71.6 -> /home/hatch/workspace/retail-baron/proto23-renders/p23_exterior_t1.png
+RB_P23_PROOF p23_tray_fixtures mean=149.5 sd=89.3 -> /home/hatch/workspace/retail-baron/proto23-renders/p23_tray_fixtures.png
+RB_P23_PROOF p23_tray_decor mean=150.1 sd=89.1 -> /home/hatch/workspace/retail-baron/proto23-renders/p23_tray_decor.png
+RB_P23_PROOF p23_tray_walls mean=148.7 sd=89.4 -> /home/hatch/workspace/retail-baron/proto23-renders/p23_tray_walls.png
+RB_P23_PROOF p23_picker mean=124.7 sd=87.2 -> /home/hatch/workspace/retail-baron/proto23-renders/p23_picker.png
+RB_P23_PROOF p23_main_t4 mean=133.2 sd=85.8 -> /home/hatch/workspace/retail-baron/proto23-renders/p23_main_t4.png
+RB_P23_PROOF p23_exterior_t4 mean=108.3 sd=78.1 -> /home/hatch/workspace/retail-baron/proto23-renders/p23_exterior_t4.png
+RB_P23_PROOF store frames captured to /home/hatch/workspace/retail-baron/proto23-renders
+]]></output>
+              </test-case>
+              <test-case id="1012" name="TightCastProof" fullname="RetailBaron.Tests.PlayMode.Proto23CaptureTests.TightCastProof" methodname="TightCastProof" classname="RetailBaron.Tests.PlayMode.Proto23CaptureTests" runstate="Runnable" seed="2004103970" result="Passed" start-time="2026-12-19 22:05:15Z" end-time="2026-12-19 22:05:29Z" duration="14.015052" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[RB_P23_PROOF p23_rot_baron_000 mean=163.1 sd=86.2 -> /home/hatch/workspace/retail-baron/proto23-renders/p23_rot_baron_000.png
+RB_P23_PROOF p23_rot_baron_045 mean=163.4 sd=86.2 -> /home/hatch/workspace/retail-baron/proto23-renders/p23_rot_baron_045.png
+RB_P23_PROOF p23_rot_baron_090 mean=163.4 sd=86.3 -> /home/hatch/workspace/retail-baron/proto23-renders/p23_rot_baron_090.png
+RB_P23_PROOF p23_rot_baron_135 mean=163.3 sd=86.2 -> /home/hatch/workspace/retail-baron/proto23-renders/p23_rot_baron_135.png
+RB_P23_PROOF p23_rot_baron_180 mean=162.5 sd=86.7 -> /home/hatch/workspace/retail-baron/proto23-renders/p23_rot_baron_180.png
+RB_P23_PROOF p23_rot_baron_225 mean=163.3 sd=86.3 -> /home/hatch/workspace/retail-baron/proto23-renders/p23_rot_baron_225.png
+RB_P23_PROOF p23_rot_baron_270 mean=163.2 sd=86.6 -> /home/hatch/workspace/retail-baron/proto23-renders/p23_rot_baron_270.png
+RB_P23_PROOF p23_rot_baron_315 mean=163.6 sd=86.0 -> /home/hatch/workspace/retail-baron/proto23-renders/p23_rot_baron_315.png
+RB_P23_PROOF p23_cast_baron_front mean=162.1 sd=88.2 -> /home/hatch/workspace/retail-baron/proto23-renders/p23_cast_baron_front.png
+RB_P23_PROOF p23_cast_baron_side mean=161.7 sd=87.9 -> /home/hatch/workspace/retail-baron/proto23-renders/p23_cast_baron_side.png
+RB_P23_PROOF p23_cast_baron_back mean=161.0 sd=88.2 -> /home/hatch/workspace/retail-baron/proto23-renders/p23_cast_baron_back.png
+RB_P23_PROOF p23_cast_shopper7_front mean=162.7 sd=87.7 -> /home/hatch/workspace/retail-baron/proto23-renders/p23_cast_shopper7_front.png
+RB_P23_PROOF p23_cast_shopper7_side mean=162.7 sd=87.5 -> /home/hatch/workspace/retail-baron/proto23-renders/p23_cast_shopper7_side.png
+RB_P23_PROOF p23_cast_shopper7_back mean=162.4 sd=87.5 -> /home/hatch/workspace/retail-baron/proto23-renders/p23_cast_shopper7_back.png
+RB_P23_PROOF p23_cast_cashier_side mean=161.5 sd=87.5 -> /home/hatch/workspace/retail-baron/proto23-renders/p23_cast_cashier_side.png
+RB_P23_PROOF tight cast frames captured
+Saving results to: /home/hatch/.config/unity3d/Genesis Entertainment/Retail Baron/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

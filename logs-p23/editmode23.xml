@@ -1,0 +1,600 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="92" result="Passed" total="92" passed="92" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-19 22:02:05Z" end-time="2026-12-19 22:02:11Z" duration="5.9489092">
+  <test-suite type="TestSuite" id="1000" name="Retail Baron" fullname="Retail Baron" runstate="Runnable" testcasecount="92" result="Passed" start-time="2026-12-19 22:02:05Z" end-time="2026-12-19 22:02:11Z" duration="5.948909" total="92" passed="92" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1100" name="RetailBaron.Tests.EditMode.dll" fullname="/home/hatch/workspace/retail-baron/unity-build/RetailBaron/Library/ScriptAssemblies/RetailBaron.Tests.EditMode.dll" runstate="Runnable" testcasecount="92" result="Passed" start-time="2026-12-19 22:02:05Z" end-time="2026-12-19 22:02:11Z" duration="5.938173" total="92" passed="92" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="14447" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1101" name="RetailBaron" fullname="RetailBaron" runstate="Runnable" testcasecount="92" result="Passed" start-time="2026-12-19 22:02:05Z" end-time="2026-12-19 22:02:11Z" duration="5.937739" total="92" passed="92" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1102" name="Tests" fullname="RetailBaron.Tests" runstate="Runnable" testcasecount="92" result="Passed" start-time="2026-12-19 22:02:05Z" end-time="2026-12-19 22:02:11Z" duration="5.937544" total="92" passed="92" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1103" name="EditMode" fullname="RetailBaron.Tests.EditMode" runstate="Runnable" testcasecount="9" result="Passed" start-time="2026-12-19 22:02:05Z" end-time="2026-12-19 22:02:07Z" duration="2.205984" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1089" name="Proto22Tests" fullname="RetailBaron.Tests.EditMode.Proto22Tests" classname="RetailBaron.Tests.EditMode.Proto22Tests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-19 22:02:05Z" end-time="2026-12-19 22:02:05Z" duration="0.043938" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1090" name="ViewBucketBoundaries" fullname="RetailBaron.Tests.EditMode.Proto22Tests.ViewBucketBoundaries" methodname="ViewBucketBoundaries" classname="RetailBaron.Tests.EditMode.Proto22Tests" runstate="Runnable" seed="2113433463" result="Passed" start-time="2026-12-19 22:02:05Z" end-time="2026-12-19 22:02:05Z" duration="0.022066" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1092" name="ViewShearScalesPerBucket" fullname="RetailBaron.Tests.EditMode.Proto22Tests.ViewShearScalesPerBucket" methodname="ViewShearScalesPerBucket" classname="RetailBaron.Tests.EditMode.Proto22Tests" runstate="Runnable" seed="763546105" result="Passed" start-time="2026-12-19 22:02:05Z" end-time="2026-12-19 22:02:05Z" duration="0.001548" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1091" name="ViewWidths" fullname="RetailBaron.Tests.EditMode.Proto22Tests.ViewWidths" methodname="ViewWidths" classname="RetailBaron.Tests.EditMode.Proto22Tests" runstate="Runnable" seed="1944670438" result="Passed" start-time="2026-12-19 22:02:05Z" end-time="2026-12-19 22:02:05Z" duration="0.000465" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1093" name="Proto23Tests" fullname="RetailBaron.Tests.EditMode.Proto23Tests" classname="RetailBaron.Tests.EditMode.Proto23Tests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-12-19 22:02:05Z" end-time="2026-12-19 22:02:07Z" duration="2.160341" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1096" name="BottleneckStillNamesEmptyAssignedShelf" fullname="RetailBaron.Tests.EditMode.Proto23Tests.BottleneckStillNamesEmptyAssignedShelf" methodname="BottleneckStillNamesEmptyAssignedShelf" classname="RetailBaron.Tests.EditMode.Proto23Tests" runstate="Runnable" seed="961413510" result="Passed" start-time="2026-12-19 22:02:05Z" end-time="2026-12-19 22:02:05Z" duration="0.047152" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1094" name="BottleneckToleratesPlacedUnassignedFixture" fullname="RetailBaron.Tests.EditMode.Proto23Tests.BottleneckToleratesPlacedUnassignedFixture" methodname="BottleneckToleratesPlacedUnassignedFixture" classname="RetailBaron.Tests.EditMode.Proto23Tests" runstate="Runnable" seed="307075349" result="Passed" start-time="2026-12-19 22:02:05Z" end-time="2026-12-19 22:02:05Z" duration="0.003971" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1095" name="BottleneckToleratesUnassignedBesideStocked" fullname="RetailBaron.Tests.EditMode.Proto23Tests.BottleneckToleratesUnassignedBesideStocked" methodname="BottleneckToleratesUnassignedBesideStocked" classname="RetailBaron.Tests.EditMode.Proto23Tests" runstate="Runnable" seed="277124814" result="Passed" start-time="2026-12-19 22:02:05Z" end-time="2026-12-19 22:02:05Z" duration="0.002379" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1098" name="DampedShearCrossingHasNoPop" fullname="RetailBaron.Tests.EditMode.Proto23Tests.DampedShearCrossingHasNoPop" methodname="DampedShearCrossingHasNoPop" classname="RetailBaron.Tests.EditMode.Proto23Tests" runstate="Runnable" seed="243371156" result="Passed" start-time="2026-12-19 22:02:05Z" end-time="2026-12-19 22:02:05Z" duration="0.004748" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1099" name="TrayMedallionsResolveForEveryCardKind" fullname="RetailBaron.Tests.EditMode.Proto23Tests.TrayMedallionsResolveForEveryCardKind" methodname="TrayMedallionsResolveForEveryCardKind" classname="RetailBaron.Tests.EditMode.Proto23Tests" runstate="Runnable" seed="555547387" result="Passed" start-time="2026-12-19 22:02:05Z" end-time="2026-12-19 22:02:07Z" duration="2.098713" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1097" name="ViewBucketHysteresisDebounces" fullname="RetailBaron.Tests.EditMode.Proto23Tests.ViewBucketHysteresisDebounces" methodname="ViewBucketHysteresisDebounces" classname="RetailBaron.Tests.EditMode.Proto23Tests" runstate="Runnable" seed="966634248" result="Passed" start-time="2026-12-19 22:02:07Z" end-time="2026-12-19 22:02:07Z" duration="0.000767" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+          </test-suite>
+          <test-suite type="TestFixture" id="1001" name="PacingTests" fullname="RetailBaron.Tests.PacingTests" classname="RetailBaron.Tests.PacingTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-19 22:02:07Z" end-time="2026-12-19 22:02:11Z" duration="3.551211" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1002" name="ActivePlayerFinishesChainInAbout20Minutes" fullname="RetailBaron.Tests.PacingTests.ActivePlayerFinishesChainInAbout20Minutes" methodname="ActivePlayerFinishesChainInAbout20Minutes" classname="RetailBaron.Tests.PacingTests" runstate="Runnable" seed="207844430" result="Passed" start-time="2026-12-19 22:02:07Z" end-time="2026-12-19 22:02:09Z" duration="1.380234" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1004" name="CasualPlayerFeelsRushHours" fullname="RetailBaron.Tests.PacingTests.CasualPlayerFeelsRushHours" methodname="CasualPlayerFeelsRushHours" classname="RetailBaron.Tests.PacingTests" runstate="Runnable" seed="832316152" result="Passed" start-time="2026-12-19 22:02:09Z" end-time="2026-12-19 22:02:09Z" duration="0.411666" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1003" name="CasualPlayerFinishesChainInAbout25Minutes" fullname="RetailBaron.Tests.PacingTests.CasualPlayerFinishesChainInAbout25Minutes" methodname="CasualPlayerFinishesChainInAbout25Minutes" classname="RetailBaron.Tests.PacingTests" runstate="Runnable" seed="1401433024" result="Passed" start-time="2026-12-19 22:02:09Z" end-time="2026-12-19 22:02:11Z" duration="1.753547" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+          </test-suite>
+          <test-suite type="TestFixture" id="1005" name="Proto21Tests" fullname="RetailBaron.Tests.Proto21Tests" classname="RetailBaron.Tests.Proto21Tests" runstate="Runnable" testcasecount="12" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.025921" total="12" passed="12" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1014" name="BaronRegistryCountsLiveMarkers" fullname="RetailBaron.Tests.Proto21Tests.BaronRegistryCountsLiveMarkers" methodname="BaronRegistryCountsLiveMarkers" classname="RetailBaron.Tests.Proto21Tests" runstate="Runnable" seed="1539914429" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.003055" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1011" name="CantSwapGoodsWhileStocked" fullname="RetailBaron.Tests.Proto21Tests.CantSwapGoodsWhileStocked" methodname="CantSwapGoodsWhileStocked" classname="RetailBaron.Tests.Proto21Tests" runstate="Runnable" seed="1807806992" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.001173" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1017" name="EveryProductHasAFixtureHome" fullname="RetailBaron.Tests.Proto21Tests.EveryProductHasAFixtureHome" methodname="EveryProductHasAFixtureHome" classname="RetailBaron.Tests.Proto21Tests" runstate="Runnable" seed="1397572723" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.002802" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1008" name="FixtureKindGatesGoods" fullname="RetailBaron.Tests.Proto21Tests.FixtureKindGatesGoods" methodname="FixtureKindGatesGoods" classname="RetailBaron.Tests.Proto21Tests" runstate="Runnable" seed="663444330" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.001375" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1012" name="FixtureSaveRoundTrips" fullname="RetailBaron.Tests.Proto21Tests.FixtureSaveRoundTrips" methodname="FixtureSaveRoundTrips" classname="RetailBaron.Tests.Proto21Tests" runstate="Runnable" seed="1814374451" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.006255" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1009" name="FreezerHasItsOwnGoods" fullname="RetailBaron.Tests.Proto21Tests.FreezerHasItsOwnGoods" methodname="FreezerHasItsOwnGoods" classname="RetailBaron.Tests.Proto21Tests" runstate="Runnable" seed="225234085" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.002618" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1016" name="KneeFlexesOnlyDuringSwingThrough" fullname="RetailBaron.Tests.Proto21Tests.KneeFlexesOnlyDuringSwingThrough" methodname="KneeFlexesOnlyDuringSwingThrough" classname="RetailBaron.Tests.Proto21Tests" runstate="Runnable" seed="1511915006" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.000529" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1013" name="LegacySaveIsGrandfathered" fullname="RetailBaron.Tests.Proto21Tests.LegacySaveIsGrandfathered" methodname="LegacySaveIsGrandfathered" classname="RetailBaron.Tests.Proto21Tests" runstate="Runnable" seed="2056368306" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.000704" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1006" name="NewGameStartsSmallBlankAndClosed" fullname="RetailBaron.Tests.Proto21Tests.NewGameStartsSmallBlankAndClosed" methodname="NewGameStartsSmallBlankAndClosed" classname="RetailBaron.Tests.Proto21Tests" runstate="Runnable" seed="1242911068" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.000590" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1010" name="RestockFollowsAssignment" fullname="RetailBaron.Tests.Proto21Tests.RestockFollowsAssignment" methodname="RestockFollowsAssignment" classname="RetailBaron.Tests.Proto21Tests" runstate="Runnable" seed="1478635663" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.000662" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1007" name="SandboxSetupFlowOpensTheStore" fullname="RetailBaron.Tests.Proto21Tests.SandboxSetupFlowOpensTheStore" methodname="SandboxSetupFlowOpensTheStore" classname="RetailBaron.Tests.Proto21Tests" runstate="Runnable" seed="1637478687" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.000681" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1015" name="StackTurnPresentation" fullname="RetailBaron.Tests.Proto21Tests.StackTurnPresentation" methodname="StackTurnPresentation" classname="RetailBaron.Tests.Proto21Tests" runstate="Runnable" seed="2126660227" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.000566" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+          </test-suite>
+          <test-suite type="TestFixture" id="1018" name="RevampTests" fullname="RetailBaron.Tests.RevampTests" classname="RetailBaron.Tests.RevampTests" runstate="Runnable" testcasecount="17" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.014122" total="17" passed="17" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1032" name="BottleneckEmergencyOverridesEverything" fullname="RetailBaron.Tests.RevampTests.BottleneckEmergencyOverridesEverything" methodname="BottleneckEmergencyOverridesEverything" classname="RetailBaron.Tests.RevampTests" runstate="Runnable" seed="1086154158" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.000603" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1034" name="BottleneckLowShelfCashAndRep" fullname="RetailBaron.Tests.RevampTests.BottleneckLowShelfCashAndRep" methodname="BottleneckLowShelfCashAndRep" classname="RetailBaron.Tests.RevampTests" runstate="Runnable" seed="516443502" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.000718" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1031" name="BottleneckNamesEmptyShelfFirst" fullname="RetailBaron.Tests.RevampTests.BottleneckNamesEmptyShelfFirst" methodname="BottleneckNamesEmptyShelfFirst" classname="RetailBaron.Tests.RevampTests" runstate="Runnable" seed="1580202168" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.000308" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1033" name="BottleneckNamesTheLine" fullname="RetailBaron.Tests.RevampTests.BottleneckNamesTheLine" methodname="BottleneckNamesTheLine" classname="RetailBaron.Tests.RevampTests" runstate="Runnable" seed="1776883705" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.001420" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1035" name="BottleneckRushAndSmooth" fullname="RetailBaron.Tests.RevampTests.BottleneckRushAndSmooth" methodname="BottleneckRushAndSmooth" classname="RetailBaron.Tests.RevampTests" runstate="Runnable" seed="1790627628" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.000360" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1027" name="CashierCoachFiresOnceAt220" fullname="RetailBaron.Tests.RevampTests.CashierCoachFiresOnceAt220" methodname="CashierCoachFiresOnceAt220" classname="RetailBaron.Tests.RevampTests" runstate="Runnable" seed="1083060544" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.001223" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1021" name="CuttingPricesLiftsDemand" fullname="RetailBaron.Tests.RevampTests.CuttingPricesLiftsDemand" methodname="CuttingPricesLiftsDemand" classname="RetailBaron.Tests.RevampTests" runstate="Runnable" seed="431215514" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.000328" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1029" name="FranchiseDoesNotReshowFtue" fullname="RetailBaron.Tests.RevampTests.FranchiseDoesNotReshowFtue" methodname="FranchiseDoesNotReshowFtue" classname="RetailBaron.Tests.RevampTests" runstate="Runnable" seed="611061995" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.000854" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1025" name="FtueCompletesOnThirdShelfAndSkipsFromAnyStep" fullname="RetailBaron.Tests.RevampTests.FtueCompletesOnThirdShelfAndSkipsFromAnyStep" methodname="FtueCompletesOnThirdShelfAndSkipsFromAnyStep" classname="RetailBaron.Tests.RevampTests" runstate="Runnable" seed="933897005" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.000541" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1026" name="FtueGrowStepWaitsForCashInsteadOfBlocking" fullname="RetailBaron.Tests.RevampTests.FtueGrowStepWaitsForCashInsteadOfBlocking" methodname="FtueGrowStepWaitsForCashInsteadOfBlocking" classname="RetailBaron.Tests.RevampTests" runstate="Runnable" seed="1110995398" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.000265" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1024" name="FtueRestockStepNeedsARealRestock" fullname="RetailBaron.Tests.RevampTests.FtueRestockStepNeedsARealRestock" methodname="FtueRestockStepNeedsARealRestock" classname="RetailBaron.Tests.RevampTests" runstate="Runnable" seed="1102228959" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.000312" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1023" name="FtueStartsAtScanWhenFirstCustomerQueues" fullname="RetailBaron.Tests.RevampTests.FtueStartsAtScanWhenFirstCustomerQueues" methodname="FtueStartsAtScanWhenFirstCustomerQueues" classname="RetailBaron.Tests.RevampTests" runstate="Runnable" seed="1787827471" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.000878" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1028" name="OldSavesNeverGetTheTutorial" fullname="RetailBaron.Tests.RevampTests.OldSavesNeverGetTheTutorial" methodname="OldSavesNeverGetTheTutorial" classname="RetailBaron.Tests.RevampTests" runstate="Runnable" seed="1464189220" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.000501" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1022" name="PricesClampAndSnapToSteps" fullname="RetailBaron.Tests.RevampTests.PricesClampAndSnapToSteps" methodname="PricesClampAndSnapToSteps" classname="RetailBaron.Tests.RevampTests" runstate="Runnable" seed="431037837" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.000481" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1019" name="PricingDefaultsAreNeutral" fullname="RetailBaron.Tests.RevampTests.PricingDefaultsAreNeutral" methodname="PricingDefaultsAreNeutral" classname="RetailBaron.Tests.RevampTests" runstate="Runnable" seed="538848695" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.000383" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1020" name="RaisingPricesRaisesMarginAndCutsDemand" fullname="RetailBaron.Tests.RevampTests.RaisingPricesRaisesMarginAndCutsDemand" methodname="RaisingPricesRaisesMarginAndCutsDemand" classname="RetailBaron.Tests.RevampTests" runstate="Runnable" seed="38371645" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.000399" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1030" name="SaveV3RoundTripsFtueAndPrices" fullname="RetailBaron.Tests.RevampTests.SaveV3RoundTripsFtueAndPrices" methodname="SaveV3RoundTripsFtueAndPrices" classname="RetailBaron.Tests.RevampTests" runstate="Runnable" seed="1085093575" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.000440" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+          </test-suite>
+          <test-suite type="TestFixture" id="1036" name="SimulationTests" fullname="RetailBaron.Tests.SimulationTests" classname="RetailBaron.Tests.SimulationTests" runstate="Runnable" testcasecount="21" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.051868" total="21" passed="21" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1041" name="CashierScansTheLineAutomatically" fullname="RetailBaron.Tests.SimulationTests.CashierScansTheLineAutomatically" methodname="CashierScansTheLineAutomatically" classname="RetailBaron.Tests.SimulationTests" runstate="Runnable" seed="904072306" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.004622" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1043" name="CostsFollowTheirCurves" fullname="RetailBaron.Tests.SimulationTests.CostsFollowTheirCurves" methodname="CostsFollowTheirCurves" classname="RetailBaron.Tests.SimulationTests" runstate="Runnable" seed="1811337932" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.000398" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1039" name="CustomersArriveQueueAndPayWhenScanned" fullname="RetailBaron.Tests.SimulationTests.CustomersArriveQueueAndPayWhenScanned" methodname="CustomersArriveQueueAndPayWhenScanned" classname="RetailBaron.Tests.SimulationTests" runstate="Runnable" seed="1933927649" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.001620" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1037" name="DefaultsMatchPrototype" fullname="RetailBaron.Tests.SimulationTests.DefaultsMatchPrototype" methodname="DefaultsMatchPrototype" classname="RetailBaron.Tests.SimulationTests" runstate="Runnable" seed="1734667088" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.000442" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1052" name="EmptyInsolventStoreCanRecoverButCannotStockpileFreeSamples" fullname="RetailBaron.Tests.SimulationTests.EmptyInsolventStoreCanRecoverButCannotStockpileFreeSamples" methodname="EmptyInsolventStoreCanRecoverButCannotStockpileFreeSamples" classname="RetailBaron.Tests.SimulationTests" runstate="Runnable" seed="295760814" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.003568" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1044" name="ExpandingIsCappedAtTheLastTier" fullname="RetailBaron.Tests.SimulationTests.ExpandingIsCappedAtTheLastTier" methodname="ExpandingIsCappedAtTheLastTier" classname="RetailBaron.Tests.SimulationTests" runstate="Runnable" seed="1237729425" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.000341" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1056" name="FranchiseResetsStoreButKeepsPrestige" fullname="RetailBaron.Tests.SimulationTests.FranchiseResetsStoreButKeepsPrestige" methodname="FranchiseResetsStoreButKeepsPrestige" classname="RetailBaron.Tests.SimulationTests" runstate="Runnable" seed="2074837172" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.000711" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1049" name="InvalidOfflineDurationDoesNotCreateEarnings" fullname="RetailBaron.Tests.SimulationTests.InvalidOfflineDurationDoesNotCreateEarnings" methodname="InvalidOfflineDurationDoesNotCreateEarnings" classname="RetailBaron.Tests.SimulationTests" runstate="Runnable" seed="2097540262" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.000856" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1048" name="ManualScanRejectsCustomerOutsideQueue" fullname="RetailBaron.Tests.SimulationTests.ManualScanRejectsCustomerOutsideQueue" methodname="ManualScanRejectsCustomerOutsideQueue" classname="RetailBaron.Tests.SimulationTests" runstate="Runnable" seed="1162698990" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.000341" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1038" name="NewGameStartsWithTwoFullShelves" fullname="RetailBaron.Tests.SimulationTests.NewGameStartsWithTwoFullShelves" methodname="NewGameStartsWithTwoFullShelves" classname="RetailBaron.Tests.SimulationTests" runstate="Runnable" seed="1252603060" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.000574" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1053" name="OfflineAutomationCannotSellStockItCannotAfford" fullname="RetailBaron.Tests.SimulationTests.OfflineAutomationCannotSellStockItCannotAfford" methodname="OfflineAutomationCannotSellStockItCannotAfford" classname="RetailBaron.Tests.SimulationTests" runstate="Runnable" seed="1571065628" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.000986" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1050" name="OfflineEarningsNeedACashierAndAreCapped" fullname="RetailBaron.Tests.SimulationTests.OfflineEarningsNeedACashierAndAreCapped" methodname="OfflineEarningsNeedACashierAndAreCapped" classname="RetailBaron.Tests.SimulationTests" runstate="Runnable" seed="1660190595" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.000810" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1046" name="OldOrPartialSaveWithMissingArraysRestoresStarterShelves" fullname="RetailBaron.Tests.SimulationTests.OldOrPartialSaveWithMissingArraysRestoresStarterShelves" methodname="OldOrPartialSaveWithMissingArraysRestoresStarterShelves" classname="RetailBaron.Tests.SimulationTests" runstate="Runnable" seed="1626125425" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.001162" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1055" name="OwnedRivalsPayPassiveIncome" fullname="RetailBaron.Tests.SimulationTests.OwnedRivalsPayPassiveIncome" methodname="OwnedRivalsPayPassiveIncome" classname="RetailBaron.Tests.SimulationTests" runstate="Runnable" seed="232542909" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.003860" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1051" name="RestockAllFillsEmptiestShelvesFirstWhenCashIsShort" fullname="RetailBaron.Tests.SimulationTests.RestockAllFillsEmptiestShelvesFirstWhenCashIsShort" methodname="RestockAllFillsEmptiestShelvesFirstWhenCashIsShort" classname="RetailBaron.Tests.SimulationTests" runstate="Runnable" seed="1133585762" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.000624" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1057" name="RoutesNeverCutThroughShelfRows" fullname="RetailBaron.Tests.SimulationTests.RoutesNeverCutThroughShelfRows" methodname="RoutesNeverCutThroughShelfRows" classname="RetailBaron.Tests.SimulationTests" runstate="Runnable" seed="632597693" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.002474" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1047" name="SaveRestoreRejectsUnknownRivalsAndClampsLevels" fullname="RetailBaron.Tests.SimulationTests.SaveRestoreRejectsUnknownRivalsAndClampsLevels" methodname="SaveRestoreRejectsUnknownRivalsAndClampsLevels" classname="RetailBaron.Tests.SimulationTests" runstate="Runnable" seed="1728352155" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.000768" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1045" name="SaveRoundTripKeepsProgress" fullname="RetailBaron.Tests.SimulationTests.SaveRoundTripKeepsProgress" methodname="SaveRoundTripKeepsProgress" classname="RetailBaron.Tests.SimulationTests" runstate="Runnable" seed="647913029" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.000940" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1054" name="ShortOfflineTripWithoutStockerOnlySellsSomeStock" fullname="RetailBaron.Tests.SimulationTests.ShortOfflineTripWithoutStockerOnlySellsSomeStock" methodname="ShortOfflineTripWithoutStockerOnlySellsSomeStock" classname="RetailBaron.Tests.SimulationTests" runstate="Runnable" seed="1859972621" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.001623" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1042" name="StockerRefillsLowShelves" fullname="RetailBaron.Tests.SimulationTests.StockerRefillsLowShelves" methodname="StockerRefillsLowShelves" classname="RetailBaron.Tests.SimulationTests" runstate="Runnable" seed="289740411" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.000901" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1040" name="UnservedShoppersWalkOutAndCostReputation" fullname="RetailBaron.Tests.SimulationTests.UnservedShoppersWalkOutAndCostReputation" methodname="UnservedShoppersWalkOutAndCostReputation" classname="RetailBaron.Tests.SimulationTests" runstate="Runnable" seed="335960007" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.005301" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+          </test-suite>
+          <test-suite type="TestFixture" id="1058" name="VisualPassTests" fullname="RetailBaron.Tests.VisualPassTests" classname="RetailBaron.Tests.VisualPassTests" runstate="Runnable" testcasecount="30" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.086688" total="30" passed="30" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1064" name="BfsRouteNeverEntersShelfCells" fullname="RetailBaron.Tests.VisualPassTests.BfsRouteNeverEntersShelfCells" methodname="BfsRouteNeverEntersShelfCells" classname="RetailBaron.Tests.VisualPassTests" runstate="Runnable" seed="1118294097" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.001639" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1067" name="CameraMathClampsAndClassifies" fullname="RetailBaron.Tests.VisualPassTests.CameraMathClampsAndClassifies" methodname="CameraMathClampsAndClassifies" classname="RetailBaron.Tests.VisualPassTests" runstate="Runnable" seed="779683805" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.000775" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1085" name="CampaignsCostBoostAndExpire" fullname="RetailBaron.Tests.VisualPassTests.CampaignsCostBoostAndExpire" methodname="CampaignsCostBoostAndExpire" classname="RetailBaron.Tests.VisualPassTests" runstate="Runnable" seed="1492088428" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.009082" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1086" name="CampaignStackingIsCapped" fullname="RetailBaron.Tests.VisualPassTests.CampaignStackingIsCapped" methodname="CampaignStackingIsCapped" classname="RetailBaron.Tests.VisualPassTests" runstate="Runnable" seed="1373214671" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.000668" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1076" name="CheckoutCannotBlockTheDoorOrAShelf" fullname="RetailBaron.Tests.VisualPassTests.CheckoutCannotBlockTheDoorOrAShelf" methodname="CheckoutCannotBlockTheDoorOrAShelf" classname="RetailBaron.Tests.VisualPassTests" runstate="Runnable" seed="1866901158" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.001404" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1075" name="CheckoutIsPlaceableAndQueueFollows" fullname="RetailBaron.Tests.VisualPassTests.CheckoutIsPlaceableAndQueueFollows" methodname="CheckoutIsPlaceableAndQueueFollows" classname="RetailBaron.Tests.VisualPassTests" runstate="Runnable" seed="1995182500" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.001804" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1081" name="CheckoutSurvivesSaveRoundTrip" fullname="RetailBaron.Tests.VisualPassTests.CheckoutSurvivesSaveRoundTrip" methodname="CheckoutSurvivesSaveRoundTrip" classname="RetailBaron.Tests.VisualPassTests" runstate="Runnable" seed="1440560666" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.000762" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1066" name="ClosedStoreSpawnsNobody" fullname="RetailBaron.Tests.VisualPassTests.ClosedStoreSpawnsNobody" methodname="ClosedStoreSpawnsNobody" classname="RetailBaron.Tests.VisualPassTests" runstate="Runnable" seed="725778493" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.000541" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1071" name="DecorPurchaseGoesToTrayAndPlacementValidates" fullname="RetailBaron.Tests.VisualPassTests.DecorPurchaseGoesToTrayAndPlacementValidates" methodname="DecorPurchaseGoesToTrayAndPlacementValidates" classname="RetailBaron.Tests.VisualPassTests" runstate="Runnable" seed="979123752" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.002053" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1078" name="DryRunPlacementNeverMutates_CancelIsSafe" fullname="RetailBaron.Tests.VisualPassTests.DryRunPlacementNeverMutates_CancelIsSafe" methodname="DryRunPlacementNeverMutates_CancelIsSafe" classname="RetailBaron.Tests.VisualPassTests" runstate="Runnable" seed="530575082" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.017137" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1069" name="EmptyShelfDragsAndDecorLiftsReputation" fullname="RetailBaron.Tests.VisualPassTests.EmptyShelfDragsAndDecorLiftsReputation" methodname="EmptyShelfDragsAndDecorLiftsReputation" classname="RetailBaron.Tests.VisualPassTests" runstate="Runnable" seed="656072777" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.000689" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1062" name="FloodFillDetectsASealedStore" fullname="RetailBaron.Tests.VisualPassTests.FloodFillDetectsASealedStore" methodname="FloodFillDetectsASealedStore" classname="RetailBaron.Tests.VisualPassTests" runstate="Runnable" seed="888283631" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.022079" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1068" name="GougingPricesDragReputationFairPricesSupportIt" fullname="RetailBaron.Tests.VisualPassTests.GougingPricesDragReputationFairPricesSupportIt" methodname="GougingPricesDragReputationFairPricesSupportIt" classname="RetailBaron.Tests.VisualPassTests" runstate="Runnable" seed="1903791386" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.000492" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1060" name="OverlappingShelfIsRejected" fullname="RetailBaron.Tests.VisualPassTests.OverlappingShelfIsRejected" methodname="OverlappingShelfIsRejected" classname="RetailBaron.Tests.VisualPassTests" runstate="Runnable" seed="2141881475" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.000953" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1079" name="ParkingLotAllocatesWithoutDoubleParking" fullname="RetailBaron.Tests.VisualPassTests.ParkingLotAllocatesWithoutDoubleParking" methodname="ParkingLotAllocatesWithoutDoubleParking" classname="RetailBaron.Tests.VisualPassTests" runstate="Runnable" seed="194733374" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.000874" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1059" name="QuickLayoutIsValidAndOpens" fullname="RetailBaron.Tests.VisualPassTests.QuickLayoutIsValidAndOpens" methodname="QuickLayoutIsValidAndOpens" classname="RetailBaron.Tests.VisualPassTests" runstate="Runnable" seed="1570782540" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.000550" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1087" name="QuipsNeverRepeatBackToBack" fullname="RetailBaron.Tests.VisualPassTests.QuipsNeverRepeatBackToBack" methodname="QuipsNeverRepeatBackToBack" classname="RetailBaron.Tests.VisualPassTests" runstate="Runnable" seed="1127118538" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.008035" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1070" name="RankUpPaysBonusOnceAndGrantsDecor" fullname="RetailBaron.Tests.VisualPassTests.RankUpPaysBonusOnceAndGrantsDecor" methodname="RankUpPaysBonusOnceAndGrantsDecor" classname="RetailBaron.Tests.VisualPassTests" runstate="Runnable" seed="76138936" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.000569" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1077" name="RotationValidityMatrixAgreesWithCommit" fullname="RetailBaron.Tests.VisualPassTests.RotationValidityMatrixAgreesWithCommit" methodname="RotationValidityMatrixAgreesWithCommit" classname="RetailBaron.Tests.VisualPassTests" runstate="Runnable" seed="924889853" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.001894" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1073" name="SaveV3RoundTripsLayoutAndDecor" fullname="RetailBaron.Tests.VisualPassTests.SaveV3RoundTripsLayoutAndDecor" methodname="SaveV3RoundTripsLayoutAndDecor" classname="RetailBaron.Tests.VisualPassTests" runstate="Runnable" seed="1002902758" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.001050" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1082" name="SevenDepartmentsWithThreeProductsEach" fullname="RetailBaron.Tests.VisualPassTests.SevenDepartmentsWithThreeProductsEach" methodname="SevenDepartmentsWithThreeProductsEach" classname="RetailBaron.Tests.VisualPassTests" runstate="Runnable" seed="214592065" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.000950" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1083" name="ShelfChoiceByTypeBuildsThatSlot" fullname="RetailBaron.Tests.VisualPassTests.ShelfChoiceByTypeBuildsThatSlot" methodname="ShelfChoiceByTypeBuildsThatSlot" classname="RetailBaron.Tests.VisualPassTests" runstate="Runnable" seed="1721621979" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.001155" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1084" name="ShelfChoiceSurvivesSaveRoundTrip" fullname="RetailBaron.Tests.VisualPassTests.ShelfChoiceSurvivesSaveRoundTrip" methodname="ShelfChoiceSurvivesSaveRoundTrip" classname="RetailBaron.Tests.VisualPassTests" runstate="Runnable" seed="457749557" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.000800" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1063" name="ShelfFacingOffTheFloorIsRejected" fullname="RetailBaron.Tests.VisualPassTests.ShelfFacingOffTheFloorIsRejected" methodname="ShelfFacingOffTheFloorIsRejected" classname="RetailBaron.Tests.VisualPassTests" runstate="Runnable" seed="1988280284" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.000396" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1061" name="ShelfInQueueReserveIsRejected" fullname="RetailBaron.Tests.VisualPassTests.ShelfInQueueReserveIsRejected" methodname="ShelfInQueueReserveIsRejected" classname="RetailBaron.Tests.VisualPassTests" runstate="Runnable" seed="424100043" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.000334" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1080" name="SignTierFollowsMarketing" fullname="RetailBaron.Tests.VisualPassTests.SignTierFollowsMarketing" methodname="SignTierFollowsMarketing" classname="RetailBaron.Tests.VisualPassTests" runstate="Runnable" seed="402426273" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.000291" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1088" name="StoreNameSurvivesSaveRoundTrip" fullname="RetailBaron.Tests.VisualPassTests.StoreNameSurvivesSaveRoundTrip" methodname="StoreNameSurvivesSaveRoundTrip" classname="RetailBaron.Tests.VisualPassTests" runstate="Runnable" seed="2111827634" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.000330" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1065" name="TrayShelfCannotBeShoppedButKeepsItsStock" fullname="RetailBaron.Tests.VisualPassTests.TrayShelfCannotBeShoppedButKeepsItsStock" methodname="TrayShelfCannotBeShoppedButKeepsItsStock" classname="RetailBaron.Tests.VisualPassTests" runstate="Runnable" seed="534698170" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.002445" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1074" name="V2SaveMigratesToDefaultLayoutOpenStore" fullname="RetailBaron.Tests.VisualPassTests.V2SaveMigratesToDefaultLayoutOpenStore" methodname="V2SaveMigratesToDefaultLayoutOpenStore" classname="RetailBaron.Tests.VisualPassTests" runstate="Runnable" seed="1467779987" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.000581" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1072" name="WallDecorNeedsTheEdge" fullname="RetailBaron.Tests.VisualPassTests.WallDecorNeedsTheEdge" methodname="WallDecorNeedsTheEdge" classname="RetailBaron.Tests.VisualPassTests" runstate="Runnable" seed="1843237919" result="Passed" start-time="2026-12-19 22:02:11Z" end-time="2026-12-19 22:02:11Z" duration="0.000460" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[Saving results to: /home/hatch/.config/unity3d/Genesis Entertainment/Retail Baron/TestResults.xml
+]]></output>
+            </test-case>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

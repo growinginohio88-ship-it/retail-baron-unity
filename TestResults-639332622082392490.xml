@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="1" result="Passed" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-19 07:30:08Z" end-time="2026-12-19 07:30:08Z" duration="0.1083175">
+  <test-suite type="TestSuite" id="1000" name="Retail Baron" fullname="Retail Baron" runstate="Runnable" testcasecount="84" result="Passed" start-time="2026-12-19 07:30:08Z" end-time="2026-12-19 07:30:08Z" duration="0.108318" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1091" name="RetailBaron.Tests.EditMode.dll" fullname="/home/hatch/workspace/retail-baron/unity-build/RetailBaron/Library/ScriptAssemblies/RetailBaron.Tests.EditMode.dll" runstate="Runnable" testcasecount="84" result="Passed" start-time="2026-12-19 07:30:08Z" end-time="2026-12-19 07:30:08Z" duration="0.095732" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="12719" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1092" name="RetailBaron" fullname="RetailBaron" runstate="Runnable" testcasecount="84" result="Passed" start-time="2026-12-19 07:30:08Z" end-time="2026-12-19 07:30:08Z" duration="0.094189" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1093" name="Tests" fullname="RetailBaron.Tests" runstate="Runnable" testcasecount="84" result="Passed" start-time="2026-12-19 07:30:08Z" end-time="2026-12-19 07:30:08Z" duration="0.093051" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestFixture" id="1058" name="TempDiagTests" fullname="RetailBaron.Tests.TempDiagTests" classname="RetailBaron.Tests.TempDiagTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-19 07:30:08Z" end-time="2026-12-19 07:30:08Z" duration="0.089926" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1059" name="Diag" fullname="RetailBaron.Tests.TempDiagTests.Diag" methodname="Diag" classname="RetailBaron.Tests.TempDiagTests" runstate="Runnable" seed="218186861" result="Passed" start-time="2026-12-19 07:30:08Z" end-time="2026-12-19 07:30:08Z" duration="0.070245" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[DIAG quicklayout=False validate=The Fridge Case shelf is cut off — shoppers can't reach it.
+DIAG shelf ProduceTable slot=RetailBaron.Simulation.ShelfSlotDef placed=True grid=(5,11) rot=0 pos=-2.5,0.3
+DIAG shelf Fridge slot=RetailBaron.Simulation.ShelfSlotDef placed=True grid=(3,5) rot=0 pos=-4.5,-5.8
+DIAG shelf Freezer slot=RetailBaron.Simulation.ShelfSlotDef placed=True grid=(3,6) rot=0 pos=-4.5,-4.8
+DIAG floor=11 grid=17x17
+Saving results to: /home/hatch/.config/unity3d/Genesis Entertainment/Retail Baron/TestResults.xml
+]]></output>
+            </test-case>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

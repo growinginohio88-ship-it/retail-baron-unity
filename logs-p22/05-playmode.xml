@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="3" result="Failed(Child)" total="3" passed="1" failed="2" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-19 19:57:55Z" end-time="2026-12-19 19:58:22Z" duration="26.7365881">
+  <test-suite type="TestSuite" id="1019" name="Retail Baron" fullname="Retail Baron" runstate="Runnable" testcasecount="7" result="Failed" site="Child" start-time="2026-12-19 19:57:55Z" end-time="2026-12-19 19:58:22Z" duration="26.736588" total="3" passed="1" failed="2" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="1012" name="RetailBaron.Tests.PlayMode.dll" fullname="/home/hatch/workspace/retail-baron/unity-build/RetailBaron/Library/ScriptAssemblies/RetailBaron.Tests.PlayMode.dll" runstate="Runnable" testcasecount="7" result="Failed" site="Child" start-time="2026-12-19 19:57:55Z" end-time="2026-12-19 19:58:22Z" duration="26.721582" total="3" passed="1" failed="2" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="9215" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="1013" name="RetailBaron" fullname="RetailBaron" runstate="Runnable" testcasecount="7" result="Failed" site="Child" start-time="2026-12-19 19:57:55Z" end-time="2026-12-19 19:58:22Z" duration="26.720346" total="3" passed="1" failed="2" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="1014" name="Tests" fullname="RetailBaron.Tests" runstate="Runnable" testcasecount="7" result="Failed" site="Child" start-time="2026-12-19 19:57:55Z" end-time="2026-12-19 19:58:22Z" duration="26.719633" total="3" passed="1" failed="2" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="1015" name="PlayMode" fullname="RetailBaron.Tests.PlayMode" runstate="Runnable" testcasecount="7" result="Failed" site="Child" start-time="2026-12-19 19:57:55Z" end-time="2026-12-19 19:58:22Z" duration="26.718820" total="3" passed="1" failed="2" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestFixture" id="1006" name="Proto22CaptureTests" fullname="RetailBaron.Tests.PlayMode.Proto22CaptureTests" classname="RetailBaron.Tests.PlayMode.Proto22CaptureTests" runstate="Runnable" testcasecount="3" result="Failed" site="Child" start-time="2026-12-19 19:57:55Z" end-time="2026-12-19 19:58:22Z" duration="26.716633" total="3" passed="1" failed="2" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-case id="1009" name="FullCastLineup" fullname="RetailBaron.Tests.PlayMode.Proto22CaptureTests.FullCastLineup" methodname="FullCastLineup" classname="RetailBaron.Tests.PlayMode.Proto22CaptureTests" runstate="Runnable" seed="605775923" result="Passed" start-time="2026-12-19 19:57:55Z" end-time="2026-12-19 19:58:15Z" duration="20.063521" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[RB_P22_PROOF p22_cast_g1_front mean=111.9 sd=81.7 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_cast_g1_front.png
+RB_P22_PROOF p22_cast_g1_side mean=111.3 sd=81.6 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_cast_g1_side.png
+RB_P22_PROOF p22_cast_g1_back mean=111.6 sd=81.7 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_cast_g1_back.png
+RB_P22_PROOF p22_cast_g2_front mean=112.2 sd=81.8 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_cast_g2_front.png
+RB_P22_PROOF p22_cast_g2_side mean=111.5 sd=81.6 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_cast_g2_side.png
+RB_P22_PROOF p22_cast_g2_back mean=112.0 sd=81.7 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_cast_g2_back.png
+RB_P22_PROOF p22_cast_g3_front mean=112.6 sd=81.8 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_cast_g3_front.png
+RB_P22_PROOF p22_cast_g3_side mean=112.0 sd=81.7 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_cast_g3_side.png
+RB_P22_PROOF p22_cast_g3_back mean=112.1 sd=81.6 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_cast_g3_back.png
+RB_P22_PROOF cast line-ups captured
+]]></output>
+              </test-case>
+              <test-case id="1007" name="RefinementStoreProof" fullname="RetailBaron.Tests.PlayMode.Proto22CaptureTests.RefinementStoreProof" methodname="RefinementStoreProof" classname="RetailBaron.Tests.PlayMode.Proto22CaptureTests" runstate="Runnable" seed="298031116" result="Failed" start-time="2026-12-19 19:58:15Z" end-time="2026-12-19 19:58:22Z" duration="6.595666" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  assign cereal to OpenShelf: Cereal Crunch unlocks with the Pantry & Drinks department (Tier 2).
+  Expected: True
+  But was:  False
+]]></message>
+                  <stack-trace><![CDATA[at RetailBaron.Tests.PlayMode.Proto22CaptureTests.BuyAssign (RetailBaron.Simulation.FixtureKind kind, System.String productId) [0x00099] in /home/hatch/workspace/retail-baron/unity-build/RetailBaron/Assets/_Project/Tests/PlayMode/Proto22CaptureTests.cs:77
+at RetailBaron.Tests.PlayMode.Proto22CaptureTests+<RefinementStoreProof>d__10.MoveNext () [0x00154] in /home/hatch/workspace/retail-baron/unity-build/RetailBaron/Assets/_Project/Tests/PlayMode/Proto22CaptureTests.cs:97
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@0bd5c5194236/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[RB_P22_PROOF p22_menu mean=87.1 sd=50.3 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_menu.png
+]]></output>
+              </test-case>
+              <test-case id="1008" name="RotationProof" fullname="RetailBaron.Tests.PlayMode.Proto22CaptureTests.RotationProof" methodname="RotationProof" classname="RetailBaron.Tests.PlayMode.Proto22CaptureTests" runstate="Runnable" seed="435966485" result="Failed" start-time="2026-12-19 19:58:22Z" end-time="2026-12-19 19:58:22Z" duration="0.009612" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[Unhandled log message: '[Exception] NullReferenceException: Object reference not set to an instance of an object'. Use UnityEngine.TestTools.LogAssert.Expect]]></message>
+                  <stack-trace><![CDATA[RetailBaron.Simulation.Bottleneck+<>c.<Evaluate>b__1_4 (RetailBaron.Simulation.Shelf sh) (at Assets/_Project/Scripts/Simulation/Bottleneck.cs:52)
+System.Linq.Enumerable.Min[TSource] (System.Collections.Generic.IEnumerable`1[T] source, System.Func`2[T,TResult] selector) (at <6320e665cba243c8897d8136efe999ac>:0)
+RetailBaron.Simulation.Bottleneck.Evaluate (RetailBaron.Simulation.StoreSimulation s) (at Assets/_Project/Scripts/Simulation/Bottleneck.cs:52)
+RetailBaron.UI.GameHud.Update () (at Assets/_Project/Scripts/UI/GameHud.cs:1054)
+
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[NullReferenceException: Object reference not set to an instance of an object
+RetailBaron.Simulation.Bottleneck+<>c.<Evaluate>b__1_4 (RetailBaron.Simulation.Shelf sh) (at Assets/_Project/Scripts/Simulation/Bottleneck.cs:52)
+System.Linq.Enumerable.Min[TSource] (System.Collections.Generic.IEnumerable`1[T] source, System.Func`2[T,TResult] selector) (at <6320e665cba243c8897d8136efe999ac>:0)
+RetailBaron.Simulation.Bottleneck.Evaluate (RetailBaron.Simulation.StoreSimulation s) (at Assets/_Project/Scripts/Simulation/Bottleneck.cs:52)
+RetailBaron.UI.GameHud.Update () (at Assets/_Project/Scripts/UI/GameHud.cs:1054)
+
+NullReferenceException: Object reference not set to an instance of an object
+RetailBaron.Store.StoreView.Update () (at Assets/_Project/Scripts/Store/StoreView.cs:622)
+
+Saving results to: /home/hatch/.config/unity3d/Genesis Entertainment/Retail Baron/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

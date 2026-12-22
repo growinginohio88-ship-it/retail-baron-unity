@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="1" result="Passed" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-19 07:35:49Z" end-time="2026-12-19 07:36:00Z" duration="11.0268851">
+  <test-suite type="TestSuite" id="1017" name="Retail Baron" fullname="Retail Baron" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-19 07:35:49Z" end-time="2026-12-19 07:36:00Z" duration="11.026885" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <test-suite type="Assembly" id="1010" name="RetailBaron.Tests.PlayMode.dll" fullname="/home/hatch/workspace/retail-baron/unity-build/RetailBaron/Library/ScriptAssemblies/RetailBaron.Tests.PlayMode.dll" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-19 07:35:49Z" end-time="2026-12-19 07:36:00Z" duration="11.014449" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="14793" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestSuite" id="1011" name="RetailBaron" fullname="RetailBaron" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-19 07:35:49Z" end-time="2026-12-19 07:36:00Z" duration="11.013435" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1012" name="Tests" fullname="RetailBaron.Tests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-19 07:35:49Z" end-time="2026-12-19 07:36:00Z" duration="11.012845" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1013" name="PlayMode" fullname="RetailBaron.Tests.PlayMode" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-19 07:35:49Z" end-time="2026-12-19 07:36:00Z" duration="11.012290" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1008" name="TempDiagPlayTests" fullname="RetailBaron.Tests.PlayMode.TempDiagPlayTests" classname="RetailBaron.Tests.PlayMode.TempDiagPlayTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-19 07:35:49Z" end-time="2026-12-19 07:36:00Z" duration="11.010331" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1009" name="Diag" fullname="RetailBaron.Tests.PlayMode.TempDiagPlayTests.Diag" methodname="Diag" classname="RetailBaron.Tests.PlayMode.TempDiagPlayTests" runstate="Runnable" seed="1240945752" result="Passed" start-time="2026-12-19 07:35:49Z" end-time="2026-12-19 07:36:00Z" duration="10.993032" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'PF_baron_shopkeeper') is missing!
+The referenced script on this Behaviour (Game Object 'PF_baron_shopkeeper') is missing!
+DIAG markers=0 live=0
+DIAG baron=Baron
+Saving results to: /home/hatch/.config/unity3d/Genesis Entertainment/Retail Baron/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

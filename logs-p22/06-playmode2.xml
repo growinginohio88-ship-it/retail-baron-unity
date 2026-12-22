@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="2" result="Failed(Child)" total="2" passed="1" failed="1" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-19 20:01:00Z" end-time="2026-12-19 20:01:43Z" duration="42.6612184">
+  <test-suite type="TestSuite" id="1019" name="Retail Baron" fullname="Retail Baron" runstate="Runnable" testcasecount="7" result="Failed" site="Child" start-time="2026-12-19 20:01:00Z" end-time="2026-12-19 20:01:43Z" duration="42.661218" total="2" passed="1" failed="1" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="1012" name="RetailBaron.Tests.PlayMode.dll" fullname="/home/hatch/workspace/retail-baron/unity-build/RetailBaron/Library/ScriptAssemblies/RetailBaron.Tests.PlayMode.dll" runstate="Runnable" testcasecount="7" result="Failed" site="Child" start-time="2026-12-19 20:01:00Z" end-time="2026-12-19 20:01:43Z" duration="42.631614" total="2" passed="1" failed="1" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="9869" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="1013" name="RetailBaron" fullname="RetailBaron" runstate="Runnable" testcasecount="7" result="Failed" site="Child" start-time="2026-12-19 20:01:00Z" end-time="2026-12-19 20:01:43Z" duration="42.630484" total="2" passed="1" failed="1" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="1014" name="Tests" fullname="RetailBaron.Tests" runstate="Runnable" testcasecount="7" result="Failed" site="Child" start-time="2026-12-19 20:01:00Z" end-time="2026-12-19 20:01:43Z" duration="42.629781" total="2" passed="1" failed="1" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="1015" name="PlayMode" fullname="RetailBaron.Tests.PlayMode" runstate="Runnable" testcasecount="7" result="Failed" site="Child" start-time="2026-12-19 20:01:01Z" end-time="2026-12-19 20:01:43Z" duration="42.629180" total="2" passed="1" failed="1" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestFixture" id="1006" name="Proto22CaptureTests" fullname="RetailBaron.Tests.PlayMode.Proto22CaptureTests" classname="RetailBaron.Tests.PlayMode.Proto22CaptureTests" runstate="Runnable" testcasecount="3" result="Failed" site="Child" start-time="2026-12-19 20:01:01Z" end-time="2026-12-19 20:01:43Z" duration="42.626726" total="2" passed="1" failed="1" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-case id="1007" name="RefinementStoreProof" fullname="RetailBaron.Tests.PlayMode.Proto22CaptureTests.RefinementStoreProof" methodname="RefinementStoreProof" classname="RetailBaron.Tests.PlayMode.Proto22CaptureTests" runstate="Runnable" seed="746996295" result="Failed" start-time="2026-12-19 20:01:01Z" end-time="2026-12-19 20:01:24Z" duration="23.408813" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  buy Freezer: Shelf limit for this store size — expand the store to fit more.
+  Expected: True
+  But was:  False
+]]></message>
+                  <stack-trace><![CDATA[at RetailBaron.Tests.PlayMode.Proto22CaptureTests.BuyAssign (RetailBaron.Simulation.FixtureKind kind, System.String productId) [0x0000d] in /home/hatch/workspace/retail-baron/unity-build/RetailBaron/Assets/_Project/Tests/PlayMode/Proto22CaptureTests.cs:73
+at RetailBaron.Tests.PlayMode.Proto22CaptureTests+<RefinementStoreProof>d__10.MoveNext () [0x0016c] in /home/hatch/workspace/retail-baron/unity-build/RetailBaron/Assets/_Project/Tests/PlayMode/Proto22CaptureTests.cs:101
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@0bd5c5194236/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[RB_P22_PROOF p22_menu mean=87.0 sd=50.2 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_menu.png
+]]></output>
+              </test-case>
+              <test-case id="1008" name="RotationProof" fullname="RetailBaron.Tests.PlayMode.Proto22CaptureTests.RotationProof" methodname="RotationProof" classname="RetailBaron.Tests.PlayMode.Proto22CaptureTests" runstate="Runnable" seed="1825580724" result="Passed" start-time="2026-12-19 20:01:24Z" end-time="2026-12-19 20:01:43Z" duration="19.198874" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[RB_P22_PROOF p22_rot_baron_000 mean=150.7 sd=84.8 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_rot_baron_000.png
+RB_P22_PROOF p22_rot_baron_045 mean=150.5 sd=85.0 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_rot_baron_045.png
+RB_P22_PROOF p22_rot_baron_090 mean=150.6 sd=84.7 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_rot_baron_090.png
+RB_P22_PROOF p22_rot_baron_135 mean=151.0 sd=84.8 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_rot_baron_135.png
+RB_P22_PROOF p22_rot_baron_180 mean=151.2 sd=84.4 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_rot_baron_180.png
+RB_P22_PROOF p22_rot_baron_225 mean=151.1 sd=84.6 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_rot_baron_225.png
+RB_P22_PROOF p22_rot_baron_270 mean=150.9 sd=84.8 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_rot_baron_270.png
+RB_P22_PROOF p22_rot_baron_315 mean=151.0 sd=84.4 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_rot_baron_315.png
+RB_P22_PROOF p22_rot_shop_000 mean=161.6 sd=87.6 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_rot_shop_000.png
+RB_P22_PROOF p22_rot_shop_045 mean=158.1 sd=89.0 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_rot_shop_045.png
+RB_P22_PROOF p22_rot_shop_090 mean=147.3 sd=92.0 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_rot_shop_090.png
+RB_P22_PROOF p22_rot_shop_135 mean=138.7 sd=92.0 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_rot_shop_135.png
+RB_P22_PROOF p22_rot_shop_180 mean=131.8 sd=88.6 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_rot_shop_180.png
+RB_P22_PROOF p22_rot_shop_225 mean=125.2 sd=84.5 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_rot_shop_225.png
+RB_P22_PROOF p22_rot_shop_270 mean=125.0 sd=84.6 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_rot_shop_270.png
+RB_P22_PROOF p22_rot_shop_315 mean=135.0 sd=88.6 -> /home/hatch/workspace/retail-baron/proto22-renders/p22_rot_shop_315.png
+RB_P22_PROOF rotation sheets captured
+Saving results to: /home/hatch/.config/unity3d/Genesis Entertainment/Retail Baron/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

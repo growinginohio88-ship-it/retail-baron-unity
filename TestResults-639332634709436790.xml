@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="1" result="Passed" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-19 07:50:49Z" end-time="2026-12-19 07:51:10Z" duration="20.8730371">
+  <test-suite type="TestSuite" id="1017" name="Retail Baron" fullname="Retail Baron" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-19 07:50:49Z" end-time="2026-12-19 07:51:10Z" duration="20.873037" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <test-suite type="Assembly" id="1010" name="RetailBaron.Tests.PlayMode.dll" fullname="/home/hatch/workspace/retail-baron/unity-build/RetailBaron/Library/ScriptAssemblies/RetailBaron.Tests.PlayMode.dll" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-19 07:50:49Z" end-time="2026-12-19 07:51:10Z" duration="20.860748" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="18134" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestSuite" id="1011" name="RetailBaron" fullname="RetailBaron" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-19 07:50:49Z" end-time="2026-12-19 07:51:10Z" duration="20.859790" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1012" name="Tests" fullname="RetailBaron.Tests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-19 07:50:49Z" end-time="2026-12-19 07:51:10Z" duration="20.859189" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1013" name="PlayMode" fullname="RetailBaron.Tests.PlayMode" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-19 07:50:49Z" end-time="2026-12-19 07:51:10Z" duration="20.858703" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1008" name="TempWalkTests" fullname="RetailBaron.Tests.PlayMode.TempWalkTests" classname="RetailBaron.Tests.PlayMode.TempWalkTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-19 07:50:50Z" end-time="2026-12-19 07:51:10Z" duration="20.856698" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1009" name="TightWalk" fullname="RetailBaron.Tests.PlayMode.TempWalkTests.TightWalk" methodname="TightWalk" classname="RetailBaron.Tests.PlayMode.TempWalkTests" runstate="Runnable" seed="725959025" result="Passed" start-time="2026-12-19 07:50:50Z" end-time="2026-12-19 07:51:10Z" duration="20.813520" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: /home/hatch/.config/unity3d/Genesis Entertainment/Retail Baron/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>
