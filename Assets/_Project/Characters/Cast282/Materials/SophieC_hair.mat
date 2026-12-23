@@ -27,7 +27,7 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _BaseMap:
-        m_Texture: {fileID: 2800000, guid: 47929111cdad3f93eb5c923b9784394d, type: 3}
+        m_Texture: {fileID: 2800000, guid: c45c613eed24b2043b6dba8c88ddf7bb, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _BumpMap:
@@ -51,7 +51,7 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _MainTex:
-        m_Texture: {fileID: 2800000, guid: 47929111cdad3f93eb5c923b9784394d, type: 3}
+        m_Texture: {fileID: 2800000, guid: c45c613eed24b2043b6dba8c88ddf7bb, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _MetallicGlossMap:

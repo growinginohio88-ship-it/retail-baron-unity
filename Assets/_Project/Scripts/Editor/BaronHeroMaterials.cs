@@ -70,83 +70,85 @@ namespace RetailBaron.EditorTools
             m.renderQueue = -1;
         }
 
-        /// <summary>Tune a Brian prop material by its Prop* name.</summary>
+        /// <summary>Tune a Brian prop material by its Prop* name (2.8.4 icon-matched palette).</summary>
         public static void ApplyProp(Material m, string propName)
         {
-            // Candy-apple palette: #C1272D / bright #E03A31, gold, cream,
-            // walnut; burgundy is shadow/trim only.
+            // Matched directly to Retail_Baron_App_Icon_1024_rgba.png:
+            // regal imperial ruby-maroon coat/hat, luminous champagne-gold trim,
+            // smooth warm champagne-cream waistcoat, vivid red silk tie,
+            // crisp ivory-white shirt/gloves/square, rich glossy chestnut-brown hair.
             if (propName.Contains("Gold"))
-                Set(m, new Color(0.96f, 0.71f, 0.31f), "RB_HeroDetail_Gold",
-                    8f, 0.05f, 0.004f, 0.84f, 1.0f, 0.1f,
-                    new Color(1f, 0.8f, 0.45f), 0.15f, 0.35f, 1.2f);
+                Set(m, new Color(0.96f, 0.77f, 0.35f), "RB_HeroDetail_Gold",
+                    8f, 0.03f, 0.002f, 0.86f, 0.94f, 0.12f,
+                    new Color(1f, 0.86f, 0.52f), 0.16f, 0.24f, 1.05f);
             else if (propName.Contains("PantsRed"))
-                Set(m, new Color(0.76f, 0.14f, 0.16f), "RB_HeroDetail_Velvet",
-                    7f, 0.18f, 0.012f, 0.30f, 0f, 0.35f,
-                    new Color(1f, 0.42f, 0.34f), 0.42f, 0.30f, 0.7f);
-            else if (propName.Contains("CandyDeep")) // tailcoat velvet
-                Set(m, new Color(0.72f, 0.115f, 0.14f), "RB_HeroDetail_Velvet",
-                    6f, 0.18f, 0.012f, 0.28f, 0f, 0.35f,
-                    new Color(1f, 0.44f, 0.35f), 0.58f, 0.34f, 0.7f);
-            else if (propName.Contains("Lapels"))
-                Set(m, new Color(0.44f, 0.075f, 0.115f), "RB_HeroDetail_Velvet",
-                    7f, 0.18f, 0.012f, 0.30f, 0f, 0.35f,
-                    new Color(0.95f, 0.38f, 0.42f), 0.5f, 0.3f, 0.7f);
-            else if (propName.Contains("HatFelt"))
-                Set(m, new Color(0.38f, 0.065f, 0.105f), "RB_HeroDetail_Felt",
-                    9f, 0.14f, 0.008f, 0.22f, 0f, 0.4f,
-                    new Color(0.9f, 0.4f, 0.42f), 0.34f, 0.38f, 0.6f);
-            else if (propName.Contains("Brocade")) // waistcoat
-                Set(m, new Color(0.985f, 0.935f, 0.825f), "RB_HeroDetail_Brocade",
-                    5f, 0.13f, 0.008f, 0.42f, 0f, 0.4f,
-                    new Color(1f, 0.85f, 0.6f), 0.22f, 0.22f, 0.8f);
-            else if (propName.Contains("Tie"))
-                Set(m, new Color(0.90f, 0.17f, 0.135f), "RB_HeroDetail_Silk",
-                    8f, 0.28f, 0.02f, 0.58f, 0f, 0.3f,
-                    new Color(1f, 0.5f, 0.42f), 0.38f, 0.3f, 0.9f);
-            else if (propName.Contains("ShoeLeather"))
-                Set(m, new Color(0.105f, 0.075f, 0.065f), "RB_HeroDetail_Leather",
-                    9f, 0.22f, 0.03f, 0.55f, 0f, 0.15f,
-                    new Color(0.9f, 0.7f, 0.55f), 0.12f, 0.3f, 0.30f);
-            else if (propName.Contains("Hair"))
-                Set(m, new Color(0.235f, 0.135f, 0.075f), "RB_HeroDetail_Hair",
-                    11f, 0.30f, 0.03f, 0.52f, 0f, 0.3f,
-                    new Color(0.85f, 0.55f, 0.35f), 0.34f, 0.36f, 0.8f);
+                Set(m, new Color(0.49f, 0.088f, 0.122f), "RB_HeroDetail_Velvet",
+                    7f, 0.08f, 0.005f, 0.28f, 0f, 0.38f,
+                    new Color(0.92f, 0.32f, 0.35f), 0.38f, 0.20f, 0.50f);
+            else if (propName.Contains("CandyDeep")) // imperial maroon velvet tailcoat
+                Set(m, new Color(0.55f, 0.098f, 0.136f), "RB_HeroDetail_Velvet",
+                    6f, 0.08f, 0.005f, 0.28f, 0f, 0.38f,
+                    new Color(0.96f, 0.34f, 0.36f), 0.48f, 0.24f, 0.52f);
+            else if (propName.Contains("Lapels")) // slightly richer satin-velvet lapels
+                Set(m, new Color(0.44f, 0.074f, 0.110f), "RB_HeroDetail_Velvet",
+                    7f, 0.07f, 0.004f, 0.34f, 0f, 0.36f,
+                    new Color(0.92f, 0.32f, 0.36f), 0.46f, 0.22f, 0.54f);
+            else if (propName.Contains("HatFelt")) // rich imperial maroon felt top hat
+                Set(m, new Color(0.47f, 0.082f, 0.120f), "RB_HeroDetail_Felt",
+                    9f, 0.08f, 0.005f, 0.24f, 0f, 0.40f,
+                    new Color(0.90f, 0.34f, 0.38f), 0.34f, 0.26f, 0.48f);
+            else if (propName.Contains("Brocade")) // smooth luminous champagne-cream waistcoat (no lumpy dots!)
+                Set(m, new Color(0.95f, 0.88f, 0.72f), "RB_HeroDetail_Cotton",
+                    10f, 0.04f, 0.003f, 0.34f, 0f, 0.45f,
+                    new Color(1f, 0.92f, 0.76f), 0.16f, 0.14f, 0.52f);
+            else if (propName.Contains("Tie")) // vivid candy-crimson silk necktie
+                Set(m, new Color(0.86f, 0.145f, 0.155f), "RB_HeroDetail_Silk",
+                    8f, 0.16f, 0.010f, 0.58f, 0f, 0.32f,
+                    new Color(1f, 0.48f, 0.42f), 0.36f, 0.24f, 0.82f);
+            else if (propName.Contains("ShoeLeather")) // polished dark espresso-walnut Oxford leather
+                Set(m, new Color(0.145f, 0.088f, 0.064f), "RB_HeroDetail_Leather",
+                    7f, 0.06f, 0.004f, 0.72f, 0f, 0.18f,
+                    new Color(0.92f, 0.72f, 0.55f), 0.14f, 0.24f, 0.48f);
+            else if (propName.Contains("Hair")) // rich glossy warm espresso-chestnut hair, brows & moustache
+                Set(m, new Color(0.24f, 0.138f, 0.082f), "RB_HeroDetail_Hair",
+                    12f, 0.18f, 0.012f, 0.50f, 0f, 0.34f,
+                    new Color(0.78f, 0.48f, 0.28f), 0.36f, 0.24f, 0.62f);
             else if (propName.Contains("Glass"))
             {
-                Set(m, new Color(0.78f, 0.89f, 0.95f, 0.26f), null,
-                    1f, 0f, 0f, 0.96f, 0f, 0.1f,
-                    Color.white, 0.2f, 0.65f, 1.7f);
+                Set(m, new Color(0.84f, 0.93f, 0.98f, 0.20f), null,
+                    1f, 0f, 0f, 0.97f, 0f, 0.1f,
+                    Color.white, 0.18f, 0.55f, 1.5f);
                 m.SetFloat("_SrcBlend", 5f);  // SrcAlpha
                 m.SetFloat("_DstBlend", 10f); // OneMinusSrcAlpha
                 m.SetFloat("_ZWrite", 0f);
                 m.renderQueue = 3000;
             }
-            else if (propName.Contains("White")) // gloves
-                Set(m, new Color(0.99f, 0.97f, 0.93f), "RB_HeroDetail_Cotton",
-                    12f, 0.22f, 0.025f, 0.34f, 0f, 0.45f,
-                    new Color(1f, 0.92f, 0.85f), 0.18f, 0.2f, 0.7f);
-            else if (propName.Contains("Cream")) // shirt/collar/square/socks
-                Set(m, new Color(0.98f, 0.945f, 0.86f), "RB_HeroDetail_Cotton",
-                    11f, 0.22f, 0.025f, 0.38f, 0f, 0.45f,
-                    new Color(1f, 0.9f, 0.78f), 0.2f, 0.22f, 0.7f);
-            else if (propName.Contains("Burgundy")) // trouser crease line
-                Set(m, new Color(0.40f, 0.07f, 0.11f), "RB_HeroDetail_Velvet",
-                    8f, 0.5f, 0.08f, 0.36f, 0f, 0.35f,
-                    new Color(0.95f, 0.4f, 0.4f), 0.4f, 0.25f, 0.6f);
+            else if (propName.Contains("White")) // crisp dress shirt, collar, cuffs, pocket square
+                Set(m, new Color(0.985f, 0.968f, 0.930f), "RB_HeroDetail_Cotton",
+                    14f, 0.05f, 0.004f, 0.24f, 0f, 0.48f,
+                    new Color(1f, 0.96f, 0.90f), 0.10f, 0.10f, 0.42f);
+            else if (propName.Contains("Cream")) // dress socks / cream accents
+                Set(m, new Color(0.95f, 0.91f, 0.82f), "RB_HeroDetail_Cotton",
+                    12f, 0.08f, 0.008f, 0.26f, 0f, 0.45f,
+                    new Color(1f, 0.92f, 0.80f), 0.12f, 0.12f, 0.46f);
+            else if (propName.Contains("Burgundy"))
+                Set(m, new Color(0.38f, 0.065f, 0.100f), "RB_HeroDetail_Velvet",
+                    8f, 0.10f, 0.008f, 0.34f, 0f, 0.35f,
+                    new Color(0.90f, 0.35f, 0.38f), 0.38f, 0.22f, 0.52f);
             else
-                Set(m, new Color(0.757f, 0.153f, 0.176f), "RB_HeroDetail_Velvet",
-                    7f, 0.55f, 0.10f, 0.4f, 0f, 0.35f,
-                    new Color(1f, 0.45f, 0.38f), 0.45f, 0.3f, 0.7f);
+                Set(m, new Color(0.55f, 0.098f, 0.136f), "RB_HeroDetail_Velvet",
+                    7f, 0.10f, 0.006f, 0.30f, 0f, 0.38f,
+                    new Color(0.96f, 0.34f, 0.36f), 0.42f, 0.24f, 0.54f);
             EditorUtility.SetDirty(m);
         }
 
-        /// <summary>Baron body: 2048 atlas + authored normal + mask map,
-        /// wrap diffuse and fake SSS for skin.</summary>
+        /// <summary>Baron body: 2048 stylized warm face/eyes/gloves atlas + smoothed normal + mask map,
+        /// wrap diffuse and warm stylized SSS for friendly icon-like skin.</summary>
         public static void ApplyBody(Material m)
         {
             Set(m, Color.white, "RB_HeroDetail_Cotton",
-                40f, 0.10f, 0.03f, 0.45f, 0f, 0.55f,
-                new Color(1f, 0.6f, 0.5f), 0.10f, 0.18f, 0.55f);
+                40f, 0.015f, 0.004f, 0.32f, 0f, 0.64f,
+                new Color(1f, 0.72f, 0.60f), 0.06f, 0.12f, 0.34f);
             var baseMap = AssetDatabase.LoadAssetAtPath<Texture2D>(
                 CastTexDir + "Baron_body.png");
             var normal = AssetDatabase.LoadAssetAtPath<Texture2D>(
@@ -157,15 +159,15 @@ namespace RetailBaron.EditorTools
             if (normal != null)
             {
                 m.SetTexture("_NormalMap", normal);
-                m.SetFloat("_NormalScale", 0.85f);
+                m.SetFloat("_NormalScale", 0.30f);
             }
             if (mask != null)
             {
                 m.SetTexture("_MaskMap", mask);
                 m.SetFloat("_UseMaskMap", 1f);
             }
-            m.SetColor("_SSSColor", new Color(0.60f, 0.18f, 0.11f));
-            m.SetFloat("_SSSStrength", 0.38f);
+            m.SetColor("_SSSColor", new Color(0.72f, 0.24f, 0.15f));
+            m.SetFloat("_SSSStrength", 0.36f);
             EditorUtility.SetDirty(m);
         }
 

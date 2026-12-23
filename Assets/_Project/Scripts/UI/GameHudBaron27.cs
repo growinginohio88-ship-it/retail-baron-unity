@@ -41,14 +41,15 @@ namespace RetailBaron.UI
 
         void BuildBaron27()
         {
-            // ---- BE THE BARON: one big teal invitation above the dock lane.
-            _beBaron27 = UiKit.Button("BeBaron27", _safe, "BE THE BARON", Palette.Go, () =>
+            // ---- BE THE BARON: on-brand Baron Deco gold pill tucked neatly above the dock lane.
+            _beBaron27 = UiKit.Button("BeBaron27", _safe, "\u2605  BE THE BARON", Palette.Gold, () =>
             {
                 if (store != null && store.EnterBaronMode()) { Feedback(true, false); }
                 else Feedback(false, false);
-            }, 40);
-            ((RectTransform)_beBaron27.transform).Anchor(new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 248), new Vector2(620, 128));
-            _beBaron27.Highlight = true; // it pulses gold — the mode is the game's signature loop
+            }, 34);
+            ((RectTransform)_beBaron27.transform).Anchor(new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 236), new Vector2(430, 88));
+            UiKit.Shadow(_beBaron27.Lip, 5, 0.42f);
+            _beBaron27.Highlight = true; // subtle pulse — signature playable loop
 
             // ---- The Baron bar: same lane and height as the dock it replaces.
             var bar = UiKit.Panel("BaronBar27", _safe, Palette.Maroon.WithA(0.97f));

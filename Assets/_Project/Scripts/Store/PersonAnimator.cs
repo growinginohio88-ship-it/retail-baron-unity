@@ -204,13 +204,26 @@ namespace RetailBaron.Store
             delta.y = 0;
             _lastWorldPos = transform.position;
             float speed = delta.magnitude / dt;
-            // RB-2.8.2 latency: snappier smoothing (was 12/s + 8/s) so the
-            // walk cycle and its playback rate arrive with the first steps,
-            // not a quarter-second behind them; still smooths the stop.
-            _speedSmooth = Mathf.Lerp(_speedSmooth, speed, 1f - Mathf.Exp(-20f * dt));
+            // RB-2.8.2 + RB-2.8.3 latency: snap acceleration immediately so the
+            // walk cycle and playback rate engage on the very first step (<= 50ms),
+            // while keeping smooth exponential damping on stops.
+            float smooth = Mathf.Lerp(_speedSmooth, speed, 1f - Mathf.Exp(-20f * dt));
+            _speedSmooth = speed > 0.35f ? Mathf.Max(smooth, speed) : smooth;
             _animator.SetFloat(CharacterPipeline.ParamSpeed, _speedSmooth);
             float target = FootSyncTarget(_speedSmooth);
-            _animator.speed = Mathf.Lerp(_animator.speed, target, 1f - Mathf.Exp(-20f * dt));
+            _animator.speed = speed > 0.35f ? Mathf.Max(Mathf.Lerp(_animator.speed, target, 1f - Mathf.Exp(-20f * dt)), target)
+                : Mathf.Lerp(_animator.speed, target, 1f - Mathf.Exp(-20f * dt));
+            if (speed > 0.35f && _oneShotUntil <= Time.time)
+            {
+                var st = _animator.GetCurrentAnimatorStateInfo(0);
+                bool inWalk = st.IsName("Walk") || st.IsName("CarryWalk") || st.IsName("BagWalk");
+                if (!inWalk && !_animator.IsInTransition(0))
+                {
+                    string walkState = _animator.GetBool(CharacterPipeline.ParamCarry) ? "CarryWalk" : "Walk";
+                    if (_animator.HasState(0, Animator.StringToHash(walkState)))
+                        _animator.CrossFade(walkState, 0.06f);
+                }
+            }
         }
 
         void Apply(string clip, float fade)

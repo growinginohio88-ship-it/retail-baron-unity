@@ -87,6 +87,23 @@ namespace RetailBaron.Store.LowPoly
         /// <summary>Two-tone shading partner: the same hue, one step darker (spec: base + one shadow tone).</summary>
         public static Material ShadeMat(Color color) => Mat(new Color(color.r * 0.72f, color.g * 0.72f, color.b * 0.75f, color.a));
 
+        static readonly Dictionary<int, Material> _glossCache = new Dictionary<int, Material>();
+        /// <summary>Glossy/metallic shared variant (automotive paint, tinted car glass, polished chrome)
+        /// on the same pinned SharedShader.</summary>
+        public static Material GlossMat(Color color, float smoothness, float metallic = 0f)
+        {
+            int key = Key(color) ^ (Mathf.RoundToInt(smoothness * 100f) * 73856093) ^ (Mathf.RoundToInt(metallic * 100f) * 19349663);
+            if (_glossCache.TryGetValue(key, out var m) && m != null) return m;
+            m = new Material(SharedShader) { name = "LP_Gloss_" + ColorUtility.ToHtmlStringRGB(color) };
+            m.color = color;
+            if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", color);
+            if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", smoothness);
+            if (m.HasProperty("_Glossiness")) m.SetFloat("_Glossiness", smoothness);
+            if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", metallic);
+            _glossCache[key] = m;
+            return m;
+        }
+
         public static Material MaroonMat => Mat(Maroon);
         public static Material MaroonDarkMat => Mat(MaroonDark);
         public static Material GoldMat => Mat(Gold);

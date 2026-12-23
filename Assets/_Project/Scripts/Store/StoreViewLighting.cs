@@ -30,6 +30,7 @@ namespace RetailBaron.Store
         const float CeilingY = 2.58f; // wall top is 2.6 m (BuildImperialDressing)
 
         readonly Dictionary<int, GameObject> _lightViews = new Dictionary<int, GameObject>();
+        readonly List<Transform> _pendantBodies = new List<Transform>();
         readonly List<Light> _lightRig = new List<Light>();
         GameObject _anchorDiscs;
         // Global grading bases (captured once; neutral level restores them).
@@ -71,11 +72,11 @@ namespace RetailBaron.Store
             if (!grand && _poolMat != null) return _poolMat;
             var shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
             var m = new Material(shader) { name = grand ? "LightPoolGrand" : "LightPool" };
-            var tint = new Color(1f, 0.82f, 0.52f, grand ? 0.34f : 0.27f);
+            var tint = new Color(1f, 0.84f, 0.48f, grand ? 0.44f : 0.34f);
             m.color = tint;
             if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", tint);
             if (m.HasProperty("_BaseMap")) m.SetTexture("_BaseMap", PoolTexture());
-            if (m.HasProperty("_EmissionColor")) m.SetColor("_EmissionColor", new Color(0.30f, 0.20f, 0.08f));
+            if (m.HasProperty("_EmissionColor")) m.SetColor("_EmissionColor", new Color(0.44f, 0.27f, 0.08f));
             if (m.HasProperty("_EmissionMap")) m.SetTexture("_EmissionMap", PoolTexture());
             m.EnableKeyword("_EMISSION");
             if (m.HasProperty("_Surface")) m.SetFloat("_Surface", 1f);
@@ -118,6 +119,7 @@ namespace RetailBaron.Store
         {
             foreach (var kv in _lightViews) if (kv.Value != null) Destroy(kv.Value);
             _lightViews.Clear();
+            _pendantBodies.Clear();
             _lightRig.Clear(); // rig objects died with the old root
             if (_anchorDiscs != null) { Destroy(_anchorDiscs); _anchorDiscs = null; }
             _gradeLevel = -1f;
@@ -132,6 +134,7 @@ namespace RetailBaron.Store
             if (_sim == null || _root == null) return;
             foreach (var kv in _lightViews) if (kv.Value != null) Destroy(kv.Value);
             _lightViews.Clear();
+            _pendantBodies.Clear();
             var placed = new List<LightFixture>();
             foreach (var f in _sim.Lights)
             {
@@ -151,7 +154,25 @@ namespace RetailBaron.Store
                 placed.Add(f);
             }
             AssignRealtimeLights(placed);
+            TickCeilingLightCutaway();
             _gradeLevel = -1f; // grading re-applies next frame
+        }
+
+        /// <summary>RB-2.8.3: overhead ceiling pendant domes auto-cutaway during
+        /// standard overhead gameplay so they never clutter the shopping floor
+        /// with dozens of floating discs, while keeping their warm floor LightPools,
+        /// realtime point lights, chandeliers, sconces, and street lamps 100% visible.
+        /// Pendants immediately reappear in Build mode, Exterior view, or close zoom.</summary>
+        void TickCeilingLightCutaway()
+        {
+            bool showPendants = LayoutMode || ExteriorView || _zoom >= 1.18f;
+            for (int i = _pendantBodies.Count - 1; i >= 0; i--)
+            {
+                var body = _pendantBodies[i];
+                if (body == null) { _pendantBodies.RemoveAt(i); continue; }
+                if (body.gameObject.activeSelf != showPendants)
+                    body.gameObject.SetActive(showPendants);
+            }
         }
 
         void AssignRealtimeLights(List<LightFixture> placed)
@@ -181,27 +202,29 @@ namespace RetailBaron.Store
                 if (!pos.HasValue) continue;
                 var light = _lightRig[slot++];
                 light.transform.localPosition = new Vector3(pos.Value.x,
-                    f.Kind == LightKind.Sconce ? 2.0f : 2.05f, pos.Value.z);
-                light.range = f.Def.radius * 1.7f;
-                light.intensity = f.Kind == LightKind.Chandelier ? 14f
-                    : f.Kind == LightKind.Pendant ? 8f : 5f;
+                    f.Kind == LightKind.Sconce ? 2.05f : 2.28f, pos.Value.z);
+                light.range = f.Def.radius * 1.85f;
+                light.intensity = f.Kind == LightKind.Chandelier ? 8.5f
+                    : f.Kind == LightKind.Pendant ? 5.2f : 3.6f;
                 light.enabled = true;
             }
             for (; slot < _lightRig.Count; slot++) _lightRig[slot].enabled = false;
         }
 
         // ------------------------------------------------------------ grading
-        /// <summary>Sun multiplier from lighting level: exactly 1 at the
-        /// unlit neutral, +12% grandly lit. Pure + static for EditMode.</summary>
+        /// <summary>Sun multiplier from lighting level: cool/dimmed indoor daylight
+        /// at unlit neutral (0.68x) warming cleanly to bright golden 1.06x when
+        /// grandly lit — dramatic before/after contrast without blowing shelves white.</summary>
         public static float LightingSunMult(float level01) =>
-            level01 <= 0.5f ? Mathf.Lerp(0.94f, 1f, level01 * 2f)
-                            : Mathf.Lerp(1f, 1.12f, (level01 - 0.5f) * 2f);
+            level01 <= 0.5f ? Mathf.Lerp(0.62f, 0.68f, level01 * 2f)
+                            : Mathf.Lerp(0.68f, 1.06f, (level01 - 0.5f) * 2f);
 
-        /// <summary>Warm floor tint from lighting level, white at neutral.</summary>
+        /// <summary>Floor tint from lighting level: exact white at unlit neutral
+        /// (preserves tier floor-colour contracts), warming to golden-cream when lit.</summary>
         public static Color LightingFloorTint(float level01) =>
             level01 <= 0.5f
                 ? Color.Lerp(new Color(0.93f, 0.91f, 0.90f), Color.white, level01 * 2f)
-                : Color.Lerp(Color.white, new Color(1.07f, 1.01f, 0.93f), (level01 - 0.5f) * 2f);
+                : Color.Lerp(Color.white, new Color(1.10f, 1.02f, 0.88f), (level01 - 0.5f) * 2f);
 
         void TickLightingGrade()
         {
@@ -216,11 +239,12 @@ namespace RetailBaron.Store
             }
             if (Mathf.Approximately(level, _gradeLevel)) return;
             _gradeLevel = level;
-            float warm = Mathf.Max(0f, (level - 0.5f) * 2f); // 0 unlit → 1 grand
-            var warmTint = new Color(1f + 0.10f * warm, 1f + 0.04f * warm, 1f - 0.05f * warm);
-            RenderSettings.ambientSkyColor = _ambSky * warmTint * (1f + 0.14f * warm);
-            RenderSettings.ambientEquatorColor = _ambEquator * warmTint * (1f + 0.12f * warm);
-            RenderSettings.ambientGroundColor = _ambGround * warmTint * (1f + 0.08f * warm);
+            float warm = Mathf.Clamp01((level - 0.5f) * 2f); // 0 unlit → 1 grand
+            var tint = Color.Lerp(new Color(0.76f, 0.82f, 0.94f), new Color(1.09f, 1.01f, 0.89f), warm);
+            float mult = Mathf.Lerp(0.70f, 1.08f, warm);
+            RenderSettings.ambientSkyColor = _ambSky * tint * mult;
+            RenderSettings.ambientEquatorColor = _ambEquator * tint * mult;
+            RenderSettings.ambientGroundColor = _ambGround * tint * Mathf.Lerp(0.74f, 1.05f, warm);
             if (_floorMat != null)
                 _floorMat.color = _floorBase * FloorTintForCleanliness(_sim.Cleanliness)
                     * LightingFloorTint(level);
@@ -269,18 +293,23 @@ namespace RetailBaron.Store
         {
             var gold = LowPolyPalette.GoldMat;
             var candy = LowPolyPalette.Mat(LowPolyPalette.Candy);
-            // Ceiling rose + rod + candy enamel shade with gold rim.
-            LowPolyKit.CylPart(t, "PendantRose", gold, new Vector3(0f, CeilingY, 0f), 0.09f, 0.13f, 0.07f, 12);
-            LowPolyKit.CylPart(t, "PendantRod", LowPolyPalette.Mat(LowPolyPalette.BurgundyShadow),
-                new Vector3(0f, 2.42f, 0f), 0.018f, 0.018f, 0.30f, 8);
-            LowPolyKit.CylPart(t, "PendantShade", candy, new Vector3(0f, 2.18f, 0f), 0.21f, 0.42f, 0.26f, 18);
-            LowPolyKit.TorusPart(t, "PendantRim", gold, new Vector3(0f, 2.055f, 0f),
-                0.42f, 0.026f, default, new Vector3(90f, 0f, 0f), 24, 6);
-            LowPolyKit.CylPart(t, "PendantShadeInner",
+            // Group hanging fixture parts under PendantBody so overhead gameplay
+            // cutaway hides the ceiling saucer cleanly while leaving LightPool active.
+            var body = new GameObject("PendantBody").transform;
+            body.SetParent(t, false);
+            _pendantBodies.Add(body);
+            // Refined Baron Deco pendant proportions (sleeker 0.30m shade).
+            LowPolyKit.CylPart(body, "PendantRose", gold, new Vector3(0f, CeilingY, 0f), 0.08f, 0.11f, 0.06f, 12);
+            LowPolyKit.CylPart(body, "PendantRod", LowPolyPalette.Mat(LowPolyPalette.BurgundyShadow),
+                new Vector3(0f, 2.44f, 0f), 0.016f, 0.016f, 0.26f, 8);
+            LowPolyKit.CylPart(body, "PendantShade", candy, new Vector3(0f, 2.24f, 0f), 0.15f, 0.30f, 0.20f, 18);
+            LowPolyKit.TorusPart(body, "PendantRim", gold, new Vector3(0f, 2.14f, 0f),
+                0.30f, 0.018f, default, new Vector3(90f, 0f, 0f), 24, 6);
+            LowPolyKit.CylPart(body, "PendantShadeInner",
                 LowPolyPalette.EmissiveMat(new Color(1f, 0.92f, 0.74f), new Color(0.85f, 0.62f, 0.30f)),
-                new Vector3(0f, 2.09f, 0f), 0.12f, 0.39f, 0.05f, 18);
-            var bulb = LowPolyKit.EllipsoidPart(t, "PendantBulb", BulbMat(),
-                new Vector3(0f, 1.98f, 0f), new Vector3(0.19f, 0.24f, 0.19f));
+                new Vector3(0f, 2.17f, 0f), 0.09f, 0.28f, 0.04f, 18);
+            var bulb = LowPolyKit.EllipsoidPart(body, "PendantBulb", BulbMat(),
+                new Vector3(0f, 2.08f, 0f), new Vector3(0.14f, 0.18f, 0.14f));
             bulb.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
             LightPool(t, LightingCatalog.Def(LightKind.Pendant).radius * 0.88f, false);
         }

@@ -150,15 +150,24 @@ namespace RetailBaron.Store
             var (gain, strip, _) = _sim.SectionPreview(id.Value);
             _previewGroup = new GameObject("SectionPreview").transform;
             _previewGroup.SetParent(_root, false);
-            if (gain < 0.05f) return; // nothing to outline; the card explains
-            // Translucent gold fill over the exact gain strip.
+            bool unlockOnly = gain < 0.05f;
+            if (unlockOnly)
+            {
+                // Rank already covers the parcel's land line: highlight a crisp gold
+                // boundary band along that edge so previewing still gives clear 3D feedback.
+                var r = _sim.Footprint;
+                strip = def.edge == 'W' ? new FootprintRect(r.MinX, Mathf.Min(r.MaxX, r.MinX + 2.0f), r.MinZ, r.MaxZ)
+                    : def.edge == 'E' ? new FootprintRect(Mathf.Max(r.MinX, r.MaxX - 2.0f), r.MaxX, r.MinZ, r.MaxZ)
+                    : new FootprintRect(r.MinX, r.MaxX, r.MinZ, Mathf.Min(r.MaxZ, r.MinZ + 2.0f));
+            }
+            // Translucent gold fill over the exact gain strip (or unlock boundary band).
             var fillMat = new Material(Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Standard"));
-            fillMat.SetColor("_BaseColor", new Color(0.95f, 0.76f, 0.30f, 0.30f));
-            if (fillMat.HasProperty("_Color")) fillMat.SetColor("_Color", new Color(0.95f, 0.76f, 0.30f, 0.30f));
+            fillMat.SetColor("_BaseColor", new Color(0.98f, 0.78f, 0.28f, unlockOnly ? 0.24f : 0.36f));
+            if (fillMat.HasProperty("_Color")) fillMat.SetColor("_Color", new Color(0.98f, 0.78f, 0.28f, unlockOnly ? 0.24f : 0.36f));
             MakeTransparent(fillMat, 2950);
             var fill = Prim(PrimitiveType.Cube, _previewGroup,
-                new Vector3(strip.CentreX, 0.03f, strip.CentreZ),
-                new Vector3(strip.Width, 0.05f, strip.Depth), Color.white, "PreviewFill");
+                new Vector3(strip.CentreX, 0.04f, strip.CentreZ),
+                new Vector3(strip.Width, 0.06f, strip.Depth), Color.white, "PreviewFill");
             fill.GetComponent<Renderer>().material = fillMat;
             Destroy(fill.GetComponent<Collider>());
             // Gold outline bars + corner posts with ball finials.
@@ -168,29 +177,30 @@ namespace RetailBaron.Store
                 Destroy(b.GetComponent<Collider>());
             }
             float w = strip.Width, d = strip.Depth;
-            Bar(new Vector3(strip.CentreX, 0.09f, strip.MinZ + 0.07f), new Vector3(w, 0.12f, 0.14f));
-            Bar(new Vector3(strip.CentreX, 0.09f, strip.MaxZ - 0.07f), new Vector3(w, 0.12f, 0.14f));
-            Bar(new Vector3(strip.MinX + 0.07f, 0.09f, strip.CentreZ), new Vector3(0.14f, 0.12f, d));
-            Bar(new Vector3(strip.MaxX - 0.07f, 0.09f, strip.CentreZ), new Vector3(0.14f, 0.12f, d));
+            Bar(new Vector3(strip.CentreX, 0.09f, strip.MinZ + 0.07f), new Vector3(w, 0.14f, 0.16f));
+            Bar(new Vector3(strip.CentreX, 0.09f, strip.MaxZ - 0.07f), new Vector3(w, 0.14f, 0.16f));
+            Bar(new Vector3(strip.MinX + 0.07f, 0.09f, strip.CentreZ), new Vector3(0.16f, 0.14f, d));
+            Bar(new Vector3(strip.MaxX - 0.07f, 0.09f, strip.CentreZ), new Vector3(0.16f, 0.14f, d));
             foreach (float cx in new[] { strip.MinX + 0.12f, strip.MaxX - 0.12f })
                 foreach (float cz in new[] { strip.MinZ + 0.12f, strip.MaxZ - 0.12f })
                 {
-                    var post = Prim(PrimitiveType.Cube, _previewGroup, new Vector3(cx, 0.55f, cz),
-                        new Vector3(0.13f, 1.1f, 0.13f), CandyRed, "PreviewPost");
+                    var post = Prim(PrimitiveType.Cube, _previewGroup, new Vector3(cx, 0.65f, cz),
+                        new Vector3(0.15f, 1.3f, 0.15f), CandyRed, "PreviewPost");
                     Destroy(post.GetComponent<Collider>());
-                    var ball = Prim(PrimitiveType.Sphere, _previewGroup, new Vector3(cx, 1.18f, cz),
-                        Vector3.one * 0.2f, GoldMat, "PreviewFinial");
+                    var ball = Prim(PrimitiveType.Sphere, _previewGroup, new Vector3(cx, 1.38f, cz),
+                        Vector3.one * 0.24f, GoldMat, "PreviewFinial");
                     Destroy(ball.GetComponent<Collider>());
                 }
-            // Name board at the strip's street-side edge.
+            // Name board at the strip's street-side edge (fits cleanly inside 3m parcels).
             var board = Prim(PrimitiveType.Cube, _previewGroup,
-                new Vector3(strip.CentreX, 1.05f, strip.MaxZ - 0.25f),
-                new Vector3(2.6f, 0.66f, 0.09f), CandyRed, "PreviewBoard");
+                new Vector3(strip.CentreX, 1.48f, strip.MaxZ - 0.25f),
+                new Vector3(2.50f, 0.70f, 0.09f), CandyRed, "PreviewBoard");
             Destroy(board.GetComponent<Collider>());
-            FixedBoardText(_previewGroup, new Vector3(strip.CentreX, 1.14f, strip.MaxZ - 0.19f),
-                def.name.ToUpperInvariant() + "  $" + def.cost.ToString("N0"), 0.055f, CreamBright);
-            FixedBoardText(_previewGroup, new Vector3(strip.CentreX, 0.86f, strip.MaxZ - 0.19f),
-                "+" + gain.ToString("0") + " m² · +2 fixtures · +2 customers", 0.04f, GoldMat);
+            FixedBoardText(_previewGroup, new Vector3(strip.CentreX, 1.58f, strip.MaxZ - 0.19f),
+                def.name.ToUpperInvariant() + "  $" + def.cost.ToString("N0"), 0.048f, CreamBright);
+            FixedBoardText(_previewGroup, new Vector3(strip.CentreX, 1.30f, strip.MaxZ - 0.19f),
+                unlockOnly ? "+2 fixtures · +2 customers"
+                           : "+" + gain.ToString("0") + " m² · +2 fixtures · +2 customers", 0.036f, GoldMat);
         }
 
         // ------------------------------------------------------------ build moment

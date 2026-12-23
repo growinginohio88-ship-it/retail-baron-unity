@@ -64,16 +64,16 @@ namespace RetailBaron.Simulation
         {
             new LightDef { kind = LightKind.Pendant, name = "Baron Pendant", cost = 40,
                 radius = 2.8f, repValue = 1, ceiling = true,
-                blurb = "Candy-red enamel shade, gold rim, warm bulb. Hangs from the ceiling." },
+                blurb = "Red enamel shade, gold rim, warm glow." },
             new LightDef { kind = LightKind.Sconce, name = "Crown Sconce", cost = 30,
                 radius = 2.2f, repValue = 1, wall = true,
-                blurb = "A crowned wall light for the panelled walls. Small, warm, grand." },
+                blurb = "Crowned wall light — warm and grand." },
             new LightDef { kind = LightKind.Chandelier, name = "Grand Chandelier", cost = 150,
                 radius = 3.8f, repValue = 3, ceiling = true,
-                blurb = "Two gold rings of candles over the shop floor. The Baron's centrepiece." },
+                blurb = "Two gold candle rings — the centrepiece." },
             new LightDef { kind = LightKind.StreetLamp, name = "Baron Lamp Post", cost = 60,
                 radius = 0f, repValue = 1, exterior = true,
-                blurb = "Crown the sidewalk lamp post in gold — a brighter welcome from the street." },
+                blurb = "Crowned gold lamp post by the street." },
         };
 
         public static LightDef Def(LightKind kind) => Defs[(int)kind];

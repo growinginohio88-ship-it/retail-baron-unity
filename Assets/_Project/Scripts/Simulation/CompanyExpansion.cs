@@ -68,13 +68,45 @@ namespace RetailBaron.Simulation
             ExtraTills.RemoveAt(index - 1);
             var primary = LayoutGrid.Footprint(CheckoutGridX, CheckoutGridZ, CheckoutRot).ToList();
             if (LayoutGrid.Footprint(x, z, rotation).Any(primary.Contains)) reason = "That overlaps the first till.";
-            else reason = CheckoutPlacementReason(x, z, rotation);
+            else reason = CheckoutPlacementReason(x, z, rotation, false);
             ExtraTills.Insert(index - 1, till);
             if (reason != null) return false;
+            _blockedDirty = true;
+            bool sound = ValidateLayout() == null;
+            var (ox, oz, oldRot) = (till.x, till.z, till.rotation);
             till.x = x; till.z = z; till.rotation = ((rotation % 4) + 4) % 4;
+            _blockedDirty = true;
+            if (sound && (reason = ValidateLayout()) != null) // e.g. set down right in front of the first till
+            {
+                till.x = ox; till.z = oz; till.rotation = oldRot; _blockedDirty = true;
+                return false;
+            }
             for (int i = 0; i < CashierJobs.Count; i++) ReleaseWork(StaffRole.Cashier, i);
             _blockedDirty = true; OnLayoutChanged?.Invoke();
             return true;
+        }
+
+        /// <summary>Put a saved extra till back exactly where it stood. A shelf
+        /// placed later may sit in its queue band — Build allows that, so a
+        /// reload must too. If the ground itself is taken it moves to the first
+        /// legal spot; if there is none, its price is refunded.</summary>
+        internal void RestoreTill(TillPlacement saved)
+        {
+            int rot = ((saved.rotation % 4) + 4) % 4;
+            var cells = LayoutGrid.Footprint(saved.x, saved.z, rot).ToList();
+            var taken = OccupiedCells();
+            foreach (var c in LayoutGrid.Footprint(CheckoutGridX, CheckoutGridZ, CheckoutRot)) taken.Add(c);
+            if (cells.All(c => Layout.Grid.InFloor(c.Item1, c.Item2) && !taken.Contains(c)))
+            {
+                ExtraTills.Add(new TillPlacement { x = saved.x, z = saved.z, rotation = rot });
+                _blockedDirty = true;
+                return;
+            }
+            ExtraTills.Add(new TillPlacement { x = -999, z = -999 });
+            foreach (var (x, z) in Layout.Grid.FloorCells())
+                if (TryArrangeTill(ExtraTills.Count, x, z, 0, out _)) return;
+            ExtraTills.RemoveAt(ExtraTills.Count - 1);
+            Cash = RoundMoney(Cash + AdditionalTillCost);
         }
 
         public bool TryBuyTill(out string reason)
@@ -85,13 +117,12 @@ namespace RetailBaron.Simulation
             if (Cash < AdditionalTillCost) { reason = "Not enough cash for another till."; return false; }
             ExtraTills.Add(new TillPlacement { x = -999, z = -999 });
             int index = ExtraTills.Count;
-            for (int x = 0; x < LayoutGrid.Width; x++)
-                for (int z = 0; z < LayoutGrid.Height; z++)
-                    if (TryArrangeTill(index, x, z, 0, out reason))
-                    {
-                        double before = Cash; Cash = RoundMoney(Cash - AdditionalTillCost);
-                        WarnIfBreach(before, AdditionalTillCost); return true;
-                    }
+            foreach (var (x, z) in Layout.Grid.FloorCells())
+                if (TryArrangeTill(index, x, z, 0, out reason))
+                {
+                    double before = Cash; Cash = RoundMoney(Cash - AdditionalTillCost);
+                    WarnIfBreach(before, AdditionalTillCost); return true;
+                }
             ExtraTills.RemoveAt(index - 1);
             reason = "No room for another till. Move shelves or expand the store first.";
             return false;

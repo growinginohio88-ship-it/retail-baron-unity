@@ -14,7 +14,11 @@ namespace RetailBaron.EditorTools
     /// </summary>
     public static class SizePassSetup
     {
-        static readonly HashSet<string> KeepBig = new HashSet<string> { "RB_VP_Hero", "RB_VP_TownBackdrop" };
+        static readonly HashSet<string> KeepBig = new HashSet<string>
+        {
+            "RB_VP_Hero", "RB_VP_TownBackdrop",
+            "Baron_body", "Baron_body_normal", "Baron_body_mask"
+        };
 
         public static void ApplySizePass()
         {
@@ -34,9 +38,10 @@ namespace RetailBaron.EditorTools
                     dirty = true;
                 }
                 string file = System.IO.Path.GetFileNameWithoutExtension(path);
-                if (s.maxTextureSize > 1024 && !KeepBig.Contains(file))
+                int cap = (path.Contains("/Cast282/Textures/") && !KeepBig.Contains(file)) ? 512 : 1024;
+                if (s.maxTextureSize > cap && !KeepBig.Contains(file))
                 {
-                    s.maxTextureSize = 1024;
+                    s.maxTextureSize = cap;
                     dirty = true;
                     texCapped++;
                 }

@@ -34,6 +34,11 @@ namespace RetailBaron.Tests.PlayMode
         void Stage()
         {
             Directory.CreateDirectory(Dir);
+            for (int si = 0; si < SceneManager.sceneCount; si++)
+                foreach (var rootGo in SceneManager.GetSceneAt(si).GetRootGameObjects())
+                    rootGo.SetActive(false);
+            var stageScene = SceneManager.CreateScene("HeroAuditStage_" + Guid.NewGuid().ToString("N"));
+            SceneManager.SetActiveScene(stageScene);
             var floor = GameObject.CreatePrimitive(PrimitiveType.Plane);
             floor.transform.position = new Vector3(0f, -0.01f, 0f);
             floor.transform.localScale = new Vector3(2f, 1f, 2f);
@@ -91,9 +96,7 @@ namespace RetailBaron.Tests.PlayMode
         {
             foreach (var c in UnityEngine.Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None))
                 c.gameObject.SetActive(false);
-            var view = UnityEngine.Object.FindFirstObjectByType<StoreView>();
-            var cam = view != null && view.cam != null ? view.cam : _stageCam;
-            if (view != null) view.CameraLocked = true;
+            var cam = _stageCam != null ? _stageCam : Camera.main;
             cam.transform.position = camPos;
             cam.transform.LookAt(lookAt);
             yield return new WaitForSecondsRealtime(0.45f);
@@ -217,6 +220,38 @@ namespace RetailBaron.Tests.PlayMode
             SnapCam(_view.cam, "beta_05_baron_instore_greeting");
             SaveService.Delete();
             Debug.Log("BARON_HERO_FRAMES done -> " + Dir);
+        }
+
+        [UnityTest]
+        public IEnumerator BaronCloseUpAuditFast()
+        {
+            Stage();
+            // 1. Ultra-tight head/face/hat/monocle/moustache/hair close-up (HappyIdle)
+            Spawn("Baron", "baron", 0, Vector3.zero, "HappyIdle", 0.3f, -6f);
+            yield return StageSnap("audit_01_face_closeup",
+                new Vector3(0.06f, 1.66f, 0.92f), new Vector3(0f, 1.64f, 0f));
+            // 2. Exact Delivery282 09_baron_hero_closeup angle + Wave pose!
+            Spawn("Baron", "baron", 0, Vector3.zero, "Wave", 0.45f, -14f);
+            yield return StageSnap("audit_02_wave_closeup",
+                new Vector3(0.55f, 1.66f, 2.15f), new Vector3(0f, 1.28f, 0f));
+            // 3. Chest tailoring close-up (lapels, piping, cart pin, pocket square, waistcoat, tie)
+            Spawn("Baron", "baron", 0, Vector3.zero, "HappyIdle", 0.3f, 8f);
+            yield return StageSnap("audit_03_chest_tailoring",
+                new Vector3(-0.18f, 1.38f, 1.15f), new Vector3(0f, 1.28f, 0f));
+            // 4. 70-deg profile view (verify zero floating moustache/brows/monocle/hair/hat)
+            Spawn("Baron", "baron", 0, Vector3.zero, "HappyIdle", 0.3f, -68f);
+            yield return StageSnap("audit_04_profile_side",
+                new Vector3(0.05f, 1.64f, 1.05f), new Vector3(0f, 1.62f, 0f));
+            // 5. Full body front + full body back (trousers, shoes, coat tails, hair nape)
+            Spawn("Baron", "baron", 0, Vector3.zero, "Greeting", 0.4f, 12f);
+            yield return StageSnap("audit_05_full_front",
+                new Vector3(0.35f, 1.42f, 3.35f), new Vector3(0f, 0.96f, 0f));
+            Spawn("Baron", "baron", 0, Vector3.zero, "HappyIdle", 0.3f, 172f);
+            yield return StageSnap("audit_06_full_back",
+                new Vector3(0.25f, 1.46f, 3.20f), new Vector3(0f, 0.98f, 0f));
+            foreach (var g in _spawned) if (g != null) UnityEngine.Object.Destroy(g);
+            _spawned.Clear();
+            Debug.Log("BARON_AUDIT_FAST done -> " + Dir);
         }
 
         void SnapCam(Camera cam, string name)

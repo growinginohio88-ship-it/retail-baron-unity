@@ -703,7 +703,7 @@ namespace RetailBaron.Simulation
         public readonly List<PlacedDecor> PlacedDecor = new List<PlacedDecor>();
         // Highest tier whose rank-up bonus has been paid (idempotence across saves/franchise).
         public int HighestRankBonused = 1;
-        bool[,] _blocked;
+        CellMap _blocked;
         bool _blockedDirty = true;
         // RB-2.8.1: the blocked grid now includes the warehouse closet, whose
         // footprint follows Warehouse.Level + store Tier. The warehouse is
@@ -856,7 +856,11 @@ namespace RetailBaron.Simulation
         }
 
         /// <summary>Dry-run checkout placement (same validity family as shelves).</summary>
-        public string CheckoutPlacementReason(int ax, int az, int rot)
+        public string CheckoutPlacementReason(int ax, int az, int rot) => CheckoutPlacementReason(ax, az, rot, true);
+
+        /// <summary><paramref name="firstTill"/>: the first till's own front must
+        /// be reachable too, or the store could never open around it.</summary>
+        string CheckoutPlacementReason(int ax, int az, int rot, bool firstTill)
         {
             var cells = LayoutGrid.Footprint(ax, az, rot).ToList();
             var closetReason = ClosetBlockReason(cells); // RB-2.8.1: no till in the closet
@@ -890,6 +894,12 @@ namespace RetailBaron.Simulation
                 var reach = Layout.Grid.Reachable(blocked);
                 var (ex, ez) = Layout.Grid.EntryCell;
                 if (!reach[ex, ez]) reason = "That blocks the door.";
+                else if (firstTill)
+                {
+                    Layout.Grid.RegPos = LayoutGrid.FootprintCentre(ax, az, rot);
+                    var (fx, fz) = Layout.Grid.RegisterFrontCell;
+                    if (!LayoutGrid.InGrid(fx, fz) || !reach[fx, fz]) reason = "Shoppers couldn't reach the front of the till there — turn it or pick another spot.";
+                }
             }
             Layout.Grid.RegPos = savePos; Layout.Grid.RegRot = saveRot;
             return reason;
@@ -1483,6 +1493,15 @@ namespace RetailBaron.Simulation
             var def = FixtureDefOf(kind);
             if (def == null) return "Unknown fixture.";
             if (CompatibleProducts(kind).Count > 0) return null;
+            var first = FirstDepartmentFor(kind);
+            return first != null
+                ? def.name + " needs the " + first.name + " department — " + DepartmentUnlockHint(E.departments.IndexOf(first))
+                : def.name + " has no goods it can stock yet.";
+        }
+
+        /// <summary>The department that first unlocks any goods this fixture can hold.</summary>
+        public DepartmentDef FirstDepartmentFor(FixtureKind kind)
+        {
             DepartmentDef first = null;
             for (int i = 0; i < E.products.Count; i++)
             {
@@ -1492,9 +1511,7 @@ namespace RetailBaron.Simulation
                 if (d < 0 || d >= E.departments.Count) continue;
                 if (first == null || E.departments[d].tier < first.tier) first = E.departments[d];
             }
-            return first != null
-                ? def.name + " needs the " + first.name + " department — " + DepartmentUnlockHint(E.departments.IndexOf(first))
-                : def.name + " has no goods it can stock yet.";
+            return first;
         }
 
         /// <summary>Buy a fixture (arrives in the tray, unassigned): place it, then choose its goods.</summary>
@@ -1559,11 +1576,34 @@ namespace RetailBaron.Simulation
             if (fdef != null) s.MaxStock = fdef.cap;
             // RB-2.8 (#14 #9): the department's fixture style applies here —
             // Premium shelves hold +2 (and wear gold trim in the view).
-            if (Sandbox.FixtureStyleFor(d) == 1) s.MaxStock += 2;
+            if (Sandbox.FixtureStyleFor(d) == 1) s.MaxStock += PremiumShelfBonus;
             s.Stock = 0;
             s.StockCost = 0;
             OnShelfAssigned?.Invoke(s);
             return true;
+        }
+
+        public const int PremiumShelfBonus = 2;
+
+        /// <summary>Choose a department's shelf style (0 Standard, 1 Premium).
+        /// Shelves already standing change with it; goods that no longer fit a
+        /// Standard shelf go back to the warehouse at cost.</summary>
+        public void SetFixtureStyle(int dept, int style)
+        {
+            Sandbox.EnsureDeptArrays(E.departments.Count);
+            if (dept < 0 || dept >= Sandbox.FixtureStyle.Length || Sandbox.FixtureStyle[dept] == style) return;
+            Sandbox.FixtureStyle[dept] = style;
+            foreach (var s in Shelves)
+            {
+                if (s.Product == null || DeptIndexOfShelf(s) != dept) continue;
+                s.MaxStock += style == 1 ? PremiumShelfBonus : -PremiumShelfBonus;
+                int extra = s.Stock - s.MaxStock;
+                if (extra <= 0) continue;
+                double keep = Shelf.CostForUnits(s.StockCost, s.Stock, s.MaxStock);
+                Warehouse.ReturnOwned(s.Product.id, extra, RoundMoney(s.StockCost - keep));
+                s.Stock = s.MaxStock; s.StockCost = keep;
+            }
+            InvalidateDerived();
         }
 
         static string FixtureNamesFor(ProductDef p)
@@ -1611,8 +1651,6 @@ namespace RetailBaron.Simulation
         /// is part of the footprint for PLACEMENT (nothing may be built in the
         /// doorway either) but stays walkable in BlockedGrid, so BFS routes
         /// through the 1.1 m doorway instead of through the partitions.
-        /// At the largest tiers the closet sits partly off the 17x17 grid; only
-        /// in-grid cells are returned (placement is grid-bound anyway).
         /// </summary>
         internal List<(int, int)> ClosetCells()
         {
@@ -1621,18 +1659,11 @@ namespace RetailBaron.Simulation
             float x1 = origin.x + WarehouseState.ClosetWidthFor(Warehouse.Level);
             float z1 = origin.z + WarehouseState.ClosetDepthFor(Warehouse.Level);
             var cells = new List<(int, int)>();
-            for (int cx = 0; cx < LayoutGrid.Width; cx++)
-                for (int cz = 0; cz < LayoutGrid.Height; cz++)
-                {
-                    float cellX0 = LayoutGrid.OriginX + cx * LayoutGrid.Cell;
-                    float cellZ0 = LayoutGrid.OriginZ + cz * LayoutGrid.Cell;
-                    // Overlap with more than a hairline touch (a footprint edge
-                    // landing exactly on a cell boundary does not annex the
-                    // neighbouring cell).
-                    if (cellX0 < x1 - 0.001f && cellX0 + LayoutGrid.Cell > origin.x + 0.001f
-                        && cellZ0 < z1 - 0.001f && cellZ0 + LayoutGrid.Cell > origin.z + 0.001f)
-                        cells.Add((cx, cz));
-                }
+            // Overlap with more than a hairline touch (a footprint edge landing
+            // exactly on a cell boundary does not annex the neighbouring cell).
+            for (int cx = LayoutGrid.CellX(origin.x + 0.001f); cx <= LayoutGrid.CellX(x1 - 0.001f); cx++)
+                for (int cz = LayoutGrid.CellZ(origin.z + 0.001f); cz <= LayoutGrid.CellZ(z1 - 0.001f); cz++)
+                    if (LayoutGrid.InGrid(cx, cz)) cells.Add((cx, cz));
             return cells;
         }
 
@@ -1743,9 +1774,8 @@ namespace RetailBaron.Simulation
                     // The classic spot doesn't fit this floor/layout (new departments sit
                     // beyond small floors): take the first legal anchor instead.
                     bool found = false;
-                    for (int cx = 0; cx < LayoutGrid.Width && !found; cx++)
-                        for (int cz = 0; cz < LayoutGrid.Height && !found; cz++)
-                            if (ShelfPlacementReason(s, cx, cz, 0) == null) { ax = cx; az = cz; found = true; }
+                    foreach (var (cx, cz) in Layout.Grid.FloorCells())
+                        if (ShelfPlacementReason(s, cx, cz, 0) == null) { ax = cx; az = cz; found = true; break; }
                     if (!found) { s.Placed = false; continue; }
                 }
                 s.GridX = ax; s.GridZ = az; s.Rot = 0; s.Placed = true;
@@ -1755,9 +1785,8 @@ namespace RetailBaron.Simulation
             {
                 var (rax, raz) = LayoutGrid.AnchorForCentre(StoreLayout.RegisterPos, 0);
                 if (!TryPlaceCheckout(rax, raz, 0, out _))
-                    for (int cx = 0; cx < LayoutGrid.Width && !RegisterPlaced; cx++)
-                        for (int cz = 0; cz < LayoutGrid.Height && !RegisterPlaced; cz++)
-                            TryPlaceCheckout(cx, cz, 0, out _);
+                    foreach (var (cx, cz) in Layout.Grid.FloorCells())
+                        if (TryPlaceCheckout(cx, cz, 0, out _)) break;
             }
             _blockedDirty = true;
             OnLayoutChanged?.Invoke();
@@ -1836,7 +1865,7 @@ namespace RetailBaron.Simulation
         /// customers walk over it (placement still reserves its cell via
         /// OccupiedCells). Extra tills block too: they are counters, and
         /// routing through one was the same walk-through bug as the closet.</summary>
-        public bool[,] BlockedGrid()
+        public CellMap BlockedGrid()
         {
             if (_blockedDirty || _blocked == null
                 || _blockedClosetLevel != Warehouse.Level || _blockedTier != Tier)
@@ -2041,6 +2070,60 @@ namespace RetailBaron.Simulation
             return true;
         }
 
+        /// <summary>Try the floor cells nearest first until one is accepted.</summary>
+        bool MoveToNearest(int ox, int oz, Func<int, int, bool> tryMove)
+        {
+            foreach (var (cx, cz) in Layout.Grid.FloorCells().OrderBy(c => Math.Abs(c.Item1 - ox) + Math.Abs(c.Item2 - oz)))
+                if (tryMove(cx, cz)) return true;
+            return false;
+        }
+
+        bool SeatDecorNearby(PlacedDecor d)
+        {
+            int ox = d.GridX, oz = d.GridZ;
+            if (MoveToNearest(ox, oz, (x, z) => { d.GridX = x; d.GridZ = z; return DecorPlacementReason(d) == null; })) return true;
+            d.GridX = ox; d.GridZ = oz;
+            return false;
+        }
+
+        /// <summary>After the walls or the stockroom moved: wall pieces follow the
+        /// wall out, and whatever the stockroom now covers steps to the nearest
+        /// legal spot (a shelf or decoration with nowhere to go returns to the
+        /// tray, still owned and still stocked). Everything else stays put.</summary>
+        internal void ClearStockroomGround()
+        {
+            var room = new HashSet<(int, int)>(ClosetCells());
+            foreach (var s in Shelves)
+                if (s.Placed && LayoutGrid.Footprint(s.GridX, s.GridZ, s.Rot).Any(room.Contains)
+                    && !MoveToNearest(s.GridX, s.GridZ, (x, z) => TryPlaceShelf(s, x, z, s.Rot, out _))) UnplaceShelf(s);
+            if (RegisterPlaced && LayoutGrid.Footprint(CheckoutGridX, CheckoutGridZ, CheckoutRot).Any(room.Contains))
+                MoveToNearest(CheckoutGridX, CheckoutGridZ, (x, z) => TryPlaceCheckout(x, z, CheckoutRot, out _));
+            for (int i = 1; i <= ExtraTills.Count; i++)
+            {
+                var t = ExtraTills[i - 1];
+                if (LayoutGrid.Footprint(t.x, t.z, t.rotation).Any(room.Contains))
+                    MoveToNearest(t.x, t.z, (x, z) => TryArrangeTill(i, x, z, t.rotation, out _));
+            }
+            foreach (var d in PlacedDecor.ToList())
+                if ((d.Wall ? DecorPlacementReason(d) != null : room.Contains((d.GridX, d.GridZ))) && !SeatDecorNearby(d)) UnplaceDecor(d);
+            _blockedDirty = true;
+        }
+
+        /// <summary>Put back a saved decoration the strict Build rules refuse. A
+        /// floor piece whose ground is still free stays exactly where it was (a
+        /// shelf set down beside it later is fine) unless it would really cut the
+        /// store off; a wall piece re-hangs on the nearest wall.</summary>
+        internal void RestoreDecor(PlacedDecor d)
+        {
+            if (d.Wall) { if (SeatDecorNearby(d)) TryPlaceDecor(d, out _); return; }
+            var cell = (d.GridX, d.GridZ);
+            if (!Layout.Grid.InFloor(d.GridX, d.GridZ) || OccupiedCells().Contains(cell) || Layout.Grid.RegisterCells().Contains(cell)) return;
+            bool sound = ValidateLayout() == null; // a floor already cut off by something else is not this piece's doing
+            PlacedDecor.Add(d); _blockedDirty = true;
+            if (sound && ValidateLayout() != null) { PlacedDecor.Remove(d); _blockedDirty = true; }
+            InvalidateDerived();
+        }
+
         /// <summary>Dry-run of TryPlaceDecor for placement ghosts (pass the candidate, placed or not).</summary>
         public string DecorPlacementReason(PlacedDecor d)
         {
@@ -2125,7 +2208,8 @@ namespace RetailBaron.Simulation
             Cash = RoundMoney(Cash - cost);
             WarnIfBreach(before, cost);
             Warehouse.Level++;
-            _blockedDirty = true; // RB-2.8.1: the closet grew — its blocked footprint with it
+            ClearStockroomGround(); // the room grew: its blocked footprint, and anything in its way
+            OnLayoutChanged?.Invoke();
             return true;
         }
 
@@ -2645,7 +2729,8 @@ namespace RetailBaron.Simulation
                         // RB-W4: the archetype's speed knob (and a thief's grab/flee pace) rides the one walk step.
                         if (WalkStep(ref c.Position, ref c.Heading, c.Route, E.walkSpeed * c.SpeedMult, dt))
                         {
-                            if (c.Next == CustomerNext.Pick) { c.Phase = CustomerPhase.Pick; c.Timer = c.Current.Product.pickTime; }
+                            if (c.Next == CustomerNext.Pick && (!c.Current.Placed || c.Current.Product == null)) NextTarget(c); // lifted, sold or emptied on the way
+                            else if (c.Next == CustomerNext.Pick) { c.Phase = CustomerPhase.Pick; c.Timer = c.Current.Product.pickTime; }
                             else if (c.Next == CustomerNext.Scan) { c.Phase = CustomerPhase.Scanning; }
                             else if (c.Next == CustomerNext.Queue) { c.Phase = CustomerPhase.Queued; c.Patience = PatienceNow * c.PatienceMult; c.PatienceMax = c.Patience; c.Heading = (float)Math.PI / 2; }
                             else if (c.Next == CustomerNext.Exit)
@@ -2675,7 +2760,7 @@ namespace RetailBaron.Simulation
                         if (c.Timer <= 0)
                         {
                             var s = c.Current;
-                            if (!s.Placed) { NextTarget(c); break; } // shelf was lifted into the tray mid-visit
+                            if (!s.Placed || s.Product == null) { NextTarget(c); break; } // shelf was lifted into the tray mid-visit
                             if (s.Stock > 0)
                             {
                                 double beforeCost = c.BagCost;
@@ -3004,6 +3089,7 @@ namespace RetailBaron.Simulation
             rep.Seconds = secs;
             if (secs <= 60) return rep;
 
+            rep.RivalProfit = Math.Floor(OwnedIncomePerMin * (secs / 60) * E.offlineEfficiency); // Town businesses trade whether or not this store is open
             if (!StoreOpen) return rep;
             SyncStaff();
             rep.Expenses = Operations.Estimate(secs, Tier, OnDutyCount(StaffRole.Cashier), OnDutyCount(StaffRole.Stocker), ManagerOnDuty ? 1 : 0, OnDutyCount(StaffRole.Guard), OnDutyCount(StaffRole.Janitor), CashierBand, StockerBand, ManagerBand, GuardBand, JanitorBand);
@@ -3017,7 +3103,6 @@ namespace RetailBaron.Simulation
                 rep.EmptiesShelves = true;
             }
             rep.StoreProfit = Math.Floor(profit);
-            rep.RivalProfit = Math.Floor(OwnedIncomePerMin * (secs / 60) * E.offlineEfficiency);
             rep.NoCashier = OnDutyCount(StaffRole.Cashier) == 0;
             return rep;
         }
@@ -3105,6 +3190,9 @@ namespace RetailBaron.Simulation
             next.JanitorBand = JanitorBand; // Phase 3: janitor pay policy carries; janitors do not
             next.RefillThreshold = RefillThreshold;
             foreach (var kv in OwnedRivals) next.OwnedRivals[kv.Key] = kv.Value;
+            next.BranchCount = BranchCount; // the branches come along, so the branch goals must see them
+            next.StoreName = StoreName;
+            next.Sandbox.CopyPreferences(Sandbox);
             next.Stats.PlaySecs = Stats.PlaySecs;
             return next;
         }

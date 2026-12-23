@@ -142,7 +142,7 @@ namespace RetailBaron.Store
         }
 
         void OnEnable() { if (game != null) game.SimChanged += Bind; }
-        void OnDisable() { if (game != null) game.SimChanged -= Bind; }
+        void OnDisable() { if (game != null) game.SimChanged -= Bind; RestoreShadowReach(); }
         void Start() { if (game != null && game.Sim != null) Bind(game.Sim); }
 
         void Bind(StoreSimulation sim)
@@ -338,6 +338,9 @@ namespace RetailBaron.Store
         {
             if (_sim == null || _root == null) return;
             BuildFloor();
+            // A tile moves the walls as well as the floor; a repaint does not.
+            var r = _sim.Footprint;
+            if (_dressedSize != new Vector2(r.Width, r.Depth)) { BuildDressing(); FitCamera(); BuildSectionPads(); }
             RefreshLayoutVisuals();
         }
 
@@ -415,7 +418,7 @@ namespace RetailBaron.Store
             int cashiers = Mathf.Max(1, _sim.E.Upgrade(UpgradeId.Cashier).max);
             for (int i = 0; i < cashiers; i++)
             {
-                var fp = pos + new Vector3(i * 0.6f - 0.3f * (cashiers - 1), 0, -0.8f); // behind the counter, facing the line
+                var fp = pos + new Vector3(i * 0.78f - 0.39f * (cashiers - 1), 0, -0.8f); // behind the counter, facing the line
                 // LOWPOLY HOOK (2.7 workstream 2): cashiers are low-poly staff figures.
                 GameObject fig;
                 var castCashier = RetailBaron.Characters.Cast282.Spawn(
@@ -452,9 +455,12 @@ namespace RetailBaron.Store
             RefreshRegisterVisibility(); // RB-2.8.1: no placed register, no checkout model
         }
 
+        Vector2 _dressedSize; // the footprint the walls were last built around
+
         /// <summary>Department signs, floor decals, the entrance and decor. Rebuilt when the store grows.</summary>
         void BuildDressing()
         {
+            _dressedSize = new Vector2(_sim.Footprint.Width, _sim.Footprint.Depth);
             if (_dressing != null) Destroy(_dressing.gameObject);
             _dressing = new GameObject("Dressing").transform;
             _dressing.SetParent(_root, false);
@@ -969,6 +975,7 @@ namespace RetailBaron.Store
             ExteriorFrame(dt);
             Phase3Frame(dt); // parties, messes, janitors, van, turn-aways
             TickLightingGrade(); // Phase 4: ambient/floor grading by coverage
+            TickCeilingLightCutaway(); // RB-2.8.3: auto-cutaway overhead pendant domes during gameplay
         }
 
         /// <summary>RB-W4: the guards on the floor — one figure per hired guard,
@@ -1261,7 +1268,34 @@ namespace RetailBaron.Store
             _camBaseTarget = target;
             _camBasePos = target + dir * d;
             _camBaseSet = true;
+            KeepAirClear(d);
             ApplyCameraRig();
+        }
+
+        const float ClearAirDistance = 51f; // the scene's haze and shadows were tuned for a camera this far back
+        float _hazeStart = -1f, _hazeEnd, _shadowReach;
+
+        /// <summary>A bigger floor pushes the camera back; the haze and the shadow
+        /// limit move back with it, or the largest stores turn grey and flat.</summary>
+        void KeepAirClear(float cameraDistance)
+        {
+            var urp = UnityEngine.Rendering.Universal.UniversalRenderPipeline.asset;
+            if (_hazeStart < 0f)
+            {
+                _hazeStart = RenderSettings.fogStartDistance; _hazeEnd = RenderSettings.fogEndDistance;
+                if (urp != null) _shadowReach = urp.shadowDistance;
+            }
+            float further = Mathf.Max(0f, cameraDistance - ClearAirDistance);
+            RenderSettings.fogStartDistance = _hazeStart + further;
+            RenderSettings.fogEndDistance = _hazeEnd + further;
+            if (urp != null && _shadowReach > 0f) urp.shadowDistance = _shadowReach + further;
+        }
+
+        /// <summary>The shadow limit lives on a shared asset: hand it back as found.</summary>
+        void RestoreShadowReach()
+        {
+            var urp = UnityEngine.Rendering.Universal.UniversalRenderPipeline.asset;
+            if (urp != null && _shadowReach > 0f) urp.shadowDistance = _shadowReach;
         }
 
         float _lastAspect;

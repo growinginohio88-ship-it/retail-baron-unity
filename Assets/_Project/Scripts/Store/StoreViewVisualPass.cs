@@ -671,15 +671,18 @@ namespace RetailBaron.Store
             if (art != null && art.vpAsphaltTex != null) asphalt.GetComponent<Renderer>().material = VpMat("asphalt", art.vpAsphaltTex, new Color(0.75f, 0.75f, 0.78f), new Vector2(width / 4f, (lotZ1 - lotZ0) / 4f));
             var kerb = Prim(PrimitiveType.Cube, _exterior, new Vector3(centreX, 0.03f, lotZ0 - 0.25f), new Vector3(width, 0.1f, 0.5f), new Color(0.62f, 0.58f, 0.52f), "Kerb");
             Destroy(kerb.GetComponent<Collider>());
-            // Prototype 2.2 — the finished street: lawn under everything, a pavement
-            // apron in front of the shop and along both sides of the lot, so even the
-            // smallest store sits in a complete block instead of a void.
-            if (art != null && art.p22GrassTex != null)
+            // Prototype 2.2 + RB-2.8.3 — sunlit full-horizon lawn & Baron Deco town
+            // surroundings: lawn spans far behind backZ and beyond the street so no
+            // dark camera void ever appears at any zoom or expansion size.
             {
-                float gw = width + 46f, gd = (lotZ1 - frontZ) + 34f, gcz = (frontZ + lotZ1) / 2f + 6f;
-                var grass = Prim(PrimitiveType.Cube, _exterior, new Vector3(centreX, -0.10f, gcz), new Vector3(gw, 0.06f, gd), Color.white, "Lawn");
+                float minZ = Mathf.Min(rect.MinZ, -10.5f) - 52f;
+                float maxZ = lotZ1 + 46f;
+                float gw = width + 96f, gd = maxZ - minZ, gcz = (minZ + maxZ) * 0.5f;
+                var grass = Prim(PrimitiveType.Cube, _exterior, new Vector3(centreX, -0.10f, gcz), new Vector3(gw, 0.06f, gd), new Color(0.46f, 0.64f, 0.36f), "Lawn");
                 Destroy(grass.GetComponent<Collider>());
-                grass.GetComponent<Renderer>().material = VpMat("grass22", art.p22GrassTex, new Color(0.92f, 0.98f, 0.9f), new Vector2(gw / 6f, gd / 6f));
+                if (art != null && art.p22GrassTex != null)
+                    grass.GetComponent<Renderer>().material = VpMat("grass22", art.p22GrassTex, new Color(0.92f, 0.98f, 0.88f), new Vector2(gw / 6f, gd / 6f));
+                BuildNeighborhoodBackdrop(rect, frontZ, lotZ1);
             }
             if (art != null && art.p22SidewalkTex != null)
             {
@@ -764,14 +767,17 @@ namespace RetailBaron.Store
                 }
                 if (pTier >= 3)
                 {
+                    // RB-2.8.3: flush antique-brass Deco paving inlays (refined scale
+                    // and seated cleanly in the asphalt instead of oversized floating blocks).
+                    var brassInlay = new Color(0.66f, 0.53f, 0.30f);
                     for (int i = 0; i < bayCount; i++)
                     {
-                        var diamond = Prim(PrimitiveType.Cube, _exterior, new Vector3(BayX(i), 0.03f, frontZ + 4.05f),
-                            new Vector3(0.55f, 0.035f, 0.55f), GoldMat, "LotDecoDiamond");
+                        var diamond = Prim(PrimitiveType.Cube, _exterior, new Vector3(BayX(i), 0.011f, frontZ + 4.05f),
+                            new Vector3(0.34f, 0.016f, 0.34f), brassInlay, "LotDecoDiamond");
                         diamond.transform.localRotation = Quaternion.Euler(0, 45, 0);
                         Destroy(diamond.GetComponent<Collider>());
-                        var medallion = Prim(PrimitiveType.Cylinder, _exterior, new Vector3(BayX(i), 0.035f, lotZ1 - 4.55f),
-                            new Vector3(0.52f, 0.05f, 0.52f), GoldMat, "LotCrestMedallion");
+                        var medallion = Prim(PrimitiveType.Cylinder, _exterior, new Vector3(BayX(i), 0.012f, lotZ1 - 4.55f),
+                            new Vector3(0.32f, 0.02f, 0.32f), brassInlay, "LotCrestMedallion");
                         Destroy(medallion.GetComponent<Collider>());
                     }
                     foreach (float sx in new[] { -1f, 1f })
@@ -919,6 +925,143 @@ namespace RetailBaron.Store
             }
         }
 
+        /// <summary>RB-2.8.3 — Baron Deco sunlit neighborhood surroundings:
+        /// frames the store in a charming Gilded Toybox town block (back garden
+        /// boulevard, stylized shade trees, manicured hedges, and neighboring
+        /// Art Deco boutique buildings) placed safely outside the maximum
+        /// expansion footprint so zoomed-out views never see empty void.</summary>
+        void BuildNeighborhoodBackdrop(FootprintRect rect, float frontZ, float lotZ1)
+        {
+            var nb = new GameObject("NeighborhoodBackdrop").transform;
+            nb.SetParent(_exterior, false);
+
+            // Safe bounds outside ALL 5 purchasable expansion parcels.
+            float minX = Mathf.Min(rect.MinX, -9.5f);
+            float maxX = Mathf.Max(rect.MaxX, 15.5f);
+            float minZ = Mathf.Min(rect.MinZ, -10.5f);
+            float spanW = (maxX - minX) + 30f;
+            float midX = (minX + maxX) * 0.5f;
+
+            var creamStone = LowPoly.LowPolyPalette.Mat(new Color(0.92f, 0.88f, 0.79f));
+            var pathPave = LowPoly.LowPolyPalette.Mat(new Color(0.84f, 0.80f, 0.72f));
+            var gold = LowPoly.LowPolyPalette.GoldMat;
+            var burgundy = LowPoly.LowPolyPalette.Mat(LowPoly.LowPolyPalette.BurgundyShadow);
+            var hedgeMat = LowPoly.LowPolyPalette.Mat(new Color(0.20f, 0.48f, 0.25f));
+            var hedgeTop = LowPoly.LowPolyPalette.Mat(new Color(0.28f, 0.56f, 0.30f));
+            var trunkMat = LowPoly.LowPolyPalette.Mat(new Color(0.42f, 0.27f, 0.16f));
+            var foliageA = LowPoly.LowPolyPalette.Mat(new Color(0.24f, 0.54f, 0.28f));
+            var foliageB = LowPoly.LowPolyPalette.Mat(new Color(0.32f, 0.62f, 0.31f));
+            var foliageC = LowPoly.LowPolyPalette.Mat(new Color(0.18f, 0.45f, 0.24f));
+            var windowGlow = LowPoly.LowPolyPalette.EmissiveMat(
+                new Color(0.98f, 0.89f, 0.68f), new Color(0.32f, 0.24f, 0.12f));
+            var slateRoofCol = new Color(0.28f, 0.31f, 0.36f);
+
+            void Tree(float x, float z, float scale, int seed)
+            {
+                var tr = new GameObject("TownTree").transform;
+                tr.SetParent(nb, false);
+                tr.localPosition = new Vector3(x, 0f, z);
+                BlobShadow(tr, new Vector3(0f, 0.015f, 0f), 2.3f * scale, 2.3f * scale);
+                LowPoly.LowPolyKit.CylPart(tr, "Trunk", trunkMat,
+                    new Vector3(0f, 0.95f * scale, 0f), 0.14f * scale, 0.24f * scale, 1.9f * scale, 8);
+                LowPoly.LowPolyKit.EllipsoidPart(tr, "CrownA", (seed % 2 == 0) ? foliageA : foliageB,
+                    new Vector3(0f, 2.35f * scale, 0f), new Vector3(1.55f, 1.25f, 1.50f) * scale);
+                LowPoly.LowPolyKit.EllipsoidPart(tr, "CrownB", (seed % 2 == 0) ? foliageB : foliageA,
+                    new Vector3(0.48f * scale, 2.65f * scale, 0.25f * scale), new Vector3(1.05f, 0.95f, 1.05f) * scale);
+                LowPoly.LowPolyKit.EllipsoidPart(tr, "CrownC", foliageC,
+                    new Vector3(-0.50f * scale, 2.18f * scale, -0.22f * scale), new Vector3(1.10f, 0.88f, 1.08f) * scale);
+            }
+
+            void TownShop(float x, float z, float bw, float bh, float bd, Color wallCol, Color roofCol, Color awningCol)
+            {
+                var b = new GameObject("TownBuilding").transform;
+                b.SetParent(nb, false);
+                b.localPosition = new Vector3(x, 0f, z);
+                var wallMat = LowPoly.LowPolyPalette.Mat(wallCol);
+                var roofMat = LowPoly.LowPolyPalette.Mat(roofCol);
+                var awnMat = LowPoly.LowPolyPalette.Mat(awningCol);
+                BlobShadow(b, new Vector3(0f, 0.015f, 0f), bw + 1.2f, bd + 1.2f);
+                LowPoly.LowPolyKit.BoxPart(b, "Plinth", creamStone, new Vector3(0f, 0.22f, 0f), new Vector3(bw + 0.24f, 0.44f, bd + 0.24f));
+                LowPoly.LowPolyKit.BoxPart(b, "Body", wallMat, new Vector3(0f, bh * 0.5f + 0.22f, 0f), new Vector3(bw, bh, bd));
+                LowPoly.LowPolyKit.BoxPart(b, "Cornice", creamStone, new Vector3(0f, bh + 0.28f, 0f), new Vector3(bw + 0.36f, 0.24f, bd + 0.36f));
+                LowPoly.LowPolyKit.BoxPart(b, "GoldBand", gold, new Vector3(0f, bh + 0.10f, 0f), new Vector3(bw + 0.12f, 0.12f, bd + 0.12f));
+                LowPoly.LowPolyKit.BoxPart(b, "RoofBase", roofMat, new Vector3(0f, bh + 0.72f, 0f), new Vector3(bw - 0.5f, 0.72f, bd - 0.5f));
+                LowPoly.LowPolyKit.BoxPart(b, "RoofCap", gold, new Vector3(0f, bh + 1.12f, 0f), new Vector3(bw - 1.1f, 0.12f, bd - 1.1f));
+                int cols = Mathf.Max(2, Mathf.FloorToInt(bw / 2.2f));
+                for (int i = 0; i < cols; i++)
+                {
+                    float wx = (i - (cols - 1) * 0.5f) * (bw / (cols + 0.4f));
+                    LowPoly.LowPolyKit.BoxPart(b, "WinFrame", creamStone, new Vector3(wx, bh * 0.62f, bd * 0.5f + 0.04f), new Vector3(1.12f, 1.35f, 0.10f));
+                    LowPoly.LowPolyKit.BoxPart(b, "WinPane", windowGlow, new Vector3(wx, bh * 0.62f, bd * 0.5f + 0.08f), new Vector3(0.92f, 1.12f, 0.06f));
+                }
+                LowPoly.LowPolyKit.BoxPart(b, "Awning", awnMat, new Vector3(0f, 2.25f, bd * 0.5f + 0.55f), new Vector3(bw * 0.82f, 0.28f, 1.15f), new Vector3(18f, 0f, 0f));
+            }
+
+            // 1. Back sunlit garden promenade & manicured Baron hedge border.
+            float promZ = minZ - 3.6f;
+            LowPoly.LowPolyKit.BoxPart(nb, "BackPromenade", pathPave,
+                new Vector3(midX, -0.045f, promZ), new Vector3(spanW, 0.06f, 3.6f));
+            LowPoly.LowPolyKit.BoxPart(nb, "BackKerb", creamStone,
+                new Vector3(midX, 0.02f, minZ - 1.85f), new Vector3(spanW, 0.12f, 0.34f));
+            LowPoly.LowPolyKit.BoxPart(nb, "BackHedge", hedgeMat,
+                new Vector3(midX, 0.42f, minZ - 5.65f), new Vector3(spanW - 4f, 0.84f, 0.85f));
+            LowPoly.LowPolyKit.BoxPart(nb, "BackHedgeTop", hedgeTop,
+                new Vector3(midX, 0.86f, minZ - 5.65f), new Vector3(spanW - 4.4f, 0.16f, 0.72f));
+
+            // 2. Charming sunlit Art Deco neighboring town buildings behind the promenade.
+            Color[] walls =
+            {
+                new Color(0.95f, 0.89f, 0.78f),
+                new Color(0.89f, 0.77f, 0.62f),
+                new Color(0.84f, 0.88f, 0.80f),
+                new Color(0.93f, 0.82f, 0.74f),
+                new Color(0.94f, 0.90f, 0.80f),
+            };
+            Color[] awnings =
+            {
+                LowPoly.LowPolyPalette.Candy,
+                LowPoly.LowPolyPalette.Teal,
+                LowPoly.LowPolyPalette.BurgundyShadow,
+                LowPoly.LowPolyPalette.GoldDark,
+                LowPoly.LowPolyPalette.Candy,
+            };
+            float[] bWidths = { 7.6f, 6.4f, 8.2f, 6.8f, 7.6f };
+            float[] bHeights = { 4.6f, 5.4f, 4.9f, 5.6f, 4.5f };
+            float bx = midX - 18.0f;
+            for (int i = 0; i < bWidths.Length; i++)
+            {
+                TownShop(bx + bWidths[i] * 0.5f, minZ - 11.2f, bWidths[i], bHeights[i], 5.6f,
+                    walls[i], (i % 2 == 0) ? LowPoly.LowPolyPalette.BurgundyShadow : slateRoofCol, awnings[i]);
+                bx += bWidths[i] + 1.8f;
+            }
+
+            // 3. Flanking west & east town trees & back-promenade tree line.
+            float westTreeX = minX - 4.8f;
+            float eastTreeX = maxX + 4.4f;
+            for (int i = 0; i < 6; i++)
+            {
+                float tz = minZ - 4.2f + i * 4.5f;
+                Tree(westTreeX - (i % 2) * 1.4f, tz, 0.92f + (i % 3) * 0.14f, i);
+                Tree(eastTreeX + (i % 2) * 1.4f, tz, 0.95f + ((i + 1) % 3) * 0.13f, i + 3);
+            }
+            for (int i = 0; i < 7; i++)
+            {
+                float tx = midX - 16.5f + i * 5.6f;
+                Tree(tx, minZ - 6.8f - (i % 2) * 0.9f, 1.0f + (i % 3) * 0.12f, i + 7);
+            }
+            for (int i = 0; i < 6; i++)
+            {
+                float tx = midX - 14.0f + i * 5.6f;
+                Tree(tx, lotZ1 + 7.4f, 0.96f + (i % 2) * 0.14f, i + 13);
+            }
+            for (int i = 0; i < 7; i++)
+            {
+                float px = midX - 15.0f + i * 5.0f;
+                LowPoly.LowPolyKit.CylPart(nb, "BackPost", burgundy, new Vector3(px, 0.52f, minZ - 5.1f), 0.11f, 0.13f, 1.04f, 8);
+                LowPoly.LowPolyKit.EllipsoidPart(nb, "BackPostCap", gold, new Vector3(px, 1.08f, minZ - 5.1f), new Vector3(0.16f, 0.16f, 0.16f));
+            }
+        }
+
         /// <summary>Prototype 2.2 — a ground-standing sprite (bottom-centre pivot),
         /// scaled to a target height in metres. Across-street pieces face the store.</summary>
         static void StandSprite(Transform parent, Sprite sprite, Vector3 pos, float targetH, string name, bool faceStore)
@@ -1029,12 +1172,13 @@ namespace RetailBaron.Store
             var t = car.transform;
             var tint = CarTints[Mathf.Abs(look) % CarTints.Length];
             int shape = Mathf.Abs(look / 3) % 3; // 0 sedan, 1 hatch, 2 pickup
-            var paint = LowPoly.LowPolyPalette.Mat(tint);
-            var paintDark = LowPoly.LowPolyPalette.ShadeMat(tint);
-            var glass = LowPoly.LowPolyPalette.Mat(new Color(0.16f, 0.24f, 0.32f));
+            var paint = LowPoly.LowPolyPalette.GlossMat(tint, 0.56f, 0.22f);
+            var paintDark = LowPoly.LowPolyPalette.GlossMat(
+                new Color(tint.r * 0.72f, tint.g * 0.72f, tint.b * 0.75f), 0.48f, 0.18f);
+            var glass = LowPoly.LowPolyPalette.GlossMat(new Color(0.11f, 0.17f, 0.25f), 0.82f, 0.12f);
             var tyre = LowPoly.LowPolyPalette.Mat(new Color(0.08f, 0.08f, 0.09f));
-            var chrome = LowPoly.LowPolyPalette.Mat(LowPoly.LowPolyPalette.Silver);
-            var gold = LowPoly.LowPolyPalette.GoldMat;
+            var chrome = LowPoly.LowPolyPalette.GlossMat(LowPoly.LowPolyPalette.Silver, 0.84f, 0.85f);
+            var gold = LowPoly.LowPolyPalette.GlossMat(LowPoly.LowPolyPalette.Gold, 0.76f, 0.75f);
 
             BlobShadow(t, new Vector3(0f, 0.02f, 0f), 1.95f, 3.75f);
             // Lower body + hood/trunk shaping (nose +z).
@@ -1277,9 +1421,12 @@ namespace RetailBaron.Store
             var pivot = new GameObject("TagPivot");
             pivot.transform.SetParent(_root, false);
             v.tagPivot = pivot.transform;
-            var backing = Quad(pivot.transform, new Vector3(0, 0, -0.02f), new Vector2(1.7f, 0.34f),
-                VpMat("tagback", null, MaroonMat, Vector2.one), "TagBack");
-            backing.GetComponent<Renderer>().material.color = MaroonMat;
+            var tagBgCol = new Color(0.26f, 0.05f, 0.09f);
+            var backing = Quad(pivot.transform, new Vector3(0, 0, -0.02f), new Vector2(1.74f, 0.34f),
+                VpMat("tagback", null, tagBgCol, Vector2.one), "TagBack");
+            backing.GetComponent<Renderer>().material.color = tagBgCol;
+            Quad(pivot.transform, new Vector3(0, 0.175f, -0.021f), new Vector2(1.78f, 0.032f),
+                VpMat("tagtrim", null, GoldMat, Vector2.one), "TagGoldTrim");
             var tagGo = new GameObject("Tag");
             tagGo.transform.SetParent(pivot.transform, false);
             tagGo.transform.localPosition = Vector3.zero;
@@ -1518,10 +1665,13 @@ namespace RetailBaron.Store
             for (int i = 0; i < _cashierFigures.Count; i++)
             {
                 if (_cashierFigures[i] == null) continue;
-                DressFigure(_cashierFigures[i], StaffLabel(StaffRole.Cashier, i), sashColor, 2.0f);
+                // RB-2.8.3: only Cashier 0 gets the floating role nameplate so multiple
+                // cashiers standing shoulder-to-shoulder behind the till never overlap
+                // into an unreadable text stack; all cashiers still receive their sash.
+                DressFigure(_cashierFigures[i], i == 0 ? StaffLabel(StaffRole.Cashier, i) : null, sashColor, 2.0f);
             }
             foreach (var kv in _stockers)
-                DressFigure(kv.Value.root, StaffLabel(StaffRole.Stocker, kv.Key.Index), new Color(0.45f, 0.3f, 0.16f), 2.0f);
+                DressFigure(kv.Value.root, StaffLabel(StaffRole.Stocker, kv.Key.Index), new Color(0.45f, 0.3f, 0.16f), 2.0f + (kv.Key.Index % 2) * 0.26f);
             if (_baronAnim != null) DressFigure(_baronAnim.gameObject, "THE BARON", GoldMat, 2.45f);
         }
 
@@ -1538,6 +1688,7 @@ namespace RetailBaron.Store
                 sash = go.transform;
             }
             else if (sash != null) sash.GetComponent<Renderer>().material.color = sashColor;
+            if (string.IsNullOrEmpty(label)) return;
             // Labels live under the store root and FOLLOW their figure: parented to a GLB
             // figure they inherit import mirroring/rotation and read backwards half the time.
             bool exists = false;
@@ -1546,14 +1697,14 @@ namespace RetailBaron.Store
             {
                 var go = new GameObject("RoleLabel_" + label);
                 go.transform.SetParent(_root, false);
-                // Backing plate (Cycle-2, from f07/f09 inspection + UI research:
-                // text over a busy scene needs a backing). Bare cream text washed
-                // out on the cream tile floor; a maroon plate keeps role labels
-                // readable at every zoom, matching the product tags.
+                float plateW = Mathf.Max(0.76f, label.Length * 0.095f + 0.18f);
                 var plate = Quad(go.transform, new Vector3(0, 0, -0.012f),
-                    new Vector2(label.Length * 0.088f + 0.14f, 0.21f),
+                    new Vector2(plateW, 0.22f),
                     VpMat("roleplate", null, MaroonMat, Vector2.one), "LabelBack");
                 plate.GetComponent<Renderer>().material.color = MaroonMat;
+                Quad(go.transform, new Vector3(0, 0.115f, -0.013f),
+                    new Vector2(plateW + 0.03f, 0.026f),
+                    VpMat("roletrim", null, GoldMat, Vector2.one), "LabelGoldTrim");
                 var tm = go.AddComponent<TextMesh>();
                 tm.text = label;
                 tm.font = art.displayFont;
@@ -1592,9 +1743,11 @@ namespace RetailBaron.Store
             if (_tagTimer <= 0)
             {
                 _tagTimer = 0.5f;
-                // RB-W6: the floor wears the store's cleanliness (see
-                // FloorTintForCleanliness) — refreshed on this same beat.
-                if (_floorMat != null && _sim != null) _floorMat.color = _floorBase * FloorTintForCleanliness(_sim.Cleanliness);
+                // RB-W6 + RB-2.8.3: preserve LightingFloorTint alongside cleanliness so
+                // the 0.5s poll never wipes out Phase 4 lighting warmth!
+                if (_floorMat != null && _sim != null)
+                    _floorMat.color = _floorBase * FloorTintForCleanliness(_sim.Cleanliness)
+                        * LightingFloorTint(_sim.LightingLevel01);
                 foreach (var kv in _shelves)
                 {
                     var v = kv.Value;

@@ -656,16 +656,9 @@ namespace RetailBaron.Store
             }
         }
 
-        /// <summary>Name · role · level tag text for the nth member of a role.</summary>
+        /// <summary>Concise role tag text for world nameplates (RB-2.8.3: crisp, non-overlapping).</summary>
         string StaffLabel(StaffRole role, int index)
         {
-            int seen = -1;
-            foreach (var m in _sim.Staff)
-            {
-                if (m.role != (int)role) continue;
-                if (++seen == index)
-                    return (_sim.StaffDisplayName(m) + " · " + role + " Lv" + m.Level).ToUpperInvariant();
-            }
             return role.ToString().ToUpperInvariant();
         }
 

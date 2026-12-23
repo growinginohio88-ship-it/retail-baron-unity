@@ -93,8 +93,8 @@ namespace RetailBaron.Store
 
             var camGo = new GameObject("PortraitCam28");
             camGo.transform.SetParent(transform, false);
-            camGo.transform.localPosition = new Vector3(0, 1.62f, 1.8f); // hero portrait crop: hat to waist
-            camGo.transform.localRotation = Quaternion.Euler(6f, 180f, 0);
+            camGo.transform.localPosition = new Vector3(0f, 1.64f, 2.22f); // 2.8.4 icon-faithful bust crop: full top hat crown to chest
+            camGo.transform.localRotation = Quaternion.Euler(3.5f, 180f, 0f);
             var cam = camGo.AddComponent<Camera>();
             cam.targetTexture = _rt;
             cam.fieldOfView = 30f;
@@ -112,6 +112,16 @@ namespace RetailBaron.Store
             spot.intensity = 9f; // was 60 for the LowPoly model; hero shader + spot blew out
             spot.range = 12f; spot.spotAngle = 50f;
             spot.color = new Color(1f, 0.95f, 0.86f);
+
+            // Gentle under-brim warm fill so eyes, monocle and smile sparkle cleanly in the HUD portrait.
+            var fillGo = new GameObject("PortraitFaceFill28");
+            fillGo.transform.SetParent(transform, false);
+            fillGo.transform.localPosition = new Vector3(0.15f, 1.50f, 1.75f);
+            var fill = fillGo.AddComponent<Light>();
+            fill.type = LightType.Point;
+            fill.intensity = 1.15f;
+            fill.range = 4.5f;
+            fill.color = new Color(1f, 0.95f, 0.88f);
         }
 
         void SetBackdrop(Color c)

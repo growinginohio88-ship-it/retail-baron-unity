@@ -39,8 +39,8 @@ namespace RetailBaron.UI
             float footfall = (s.DemandNow().LightingFactor - 1f) * 100f;
             TrayCard(Palette.GoldDeep, "L", Phase4Art.Icon("chandelier"),
                 "Store Lighting",
-                $"{s.LightingGrade} · {s.LightingCoverage01 * 100f:0}% of floor lit",
-                $"+{s.LightingRepRating} Rep · +{footfall:0.0}% footfall · level {s.Sandbox.LightingLevel}",
+                $"{s.LightingGrade} · {s.LightingCoverage01 * 100f:0}% lit",
+                $"+{s.LightingRepRating} Rep · +{footfall:0.0}% footfall",
                 "Why?", () =>
                 {
                     Toast("Lights raise Reputation and footfall. Unlit is fine — " +
@@ -53,12 +53,16 @@ namespace RetailBaron.UI
             {
                 var d = def;
                 string block = s.LightBlockReason(d.kind);
+                string btnLabel = block == null ? "Buy"
+                    : s.Cash < d.cost ? "Need " + UiKit.Money(d.cost)
+                    : s.FirstFreeLightAnchor(d.kind) < 0 ? "All Full"
+                    : "Locked";
                 RectTransform card = null;
                 card = TrayCard(Palette.Candy, d.name.Substring(0, 1),
                     Phase4Art.LightIcon(d.kind), d.name,
                     UiKit.Money(d.cost) + " · " + s.LightPreview(d.kind),
                     d.blurb,
-                    block != null && s.Cash < d.cost ? "Buy" : "Buy",
+                    btnLabel,
                     () =>
                     {
                         if (s.TryBuyLight(d.kind, out var why))
@@ -74,7 +78,7 @@ namespace RetailBaron.UI
                             Toast(why ?? "Can't buy that yet",
                                 new Color(1f, 0.62f, 0.55f), true);
                             Feedback(false);
-                            _shakeCard = card; _shakeT = 0.45f;
+                            ShakeCard(card);
                         }
                         _traySeenKey = "";
                     }, block == null);

@@ -322,7 +322,9 @@ namespace RetailBaron.Simulation
                     if (slot >= 0 && pIdx >= 0 && e.shelfSlots[slot].productIdx == pIdx
                         && StoreSimulation.FixtureOfRow(e.shelfSlots[slot].row) == kind)
                     {
-                        s.CreateShelf(slot, stock);
+                        var sh = s.CreateShelf(slot, 0);
+                        if (s.Sandbox.FixtureStyleFor(s.DeptIndexOfShelf(sh)) == 1) sh.MaxStock += StoreSimulation.PremiumShelfBonus;
+                        sh.Stock = Math.Max(0, Math.Min(sh.MaxStock, stock));
                     }
                     else if (kind != FixtureKind.None && kind != FixtureKind.CashRegister)
                     {
@@ -528,7 +530,9 @@ namespace RetailBaron.Simulation
                     if (def == null || s.OwnedDecorCount(pd[i]) <= s.PlacedDecorCount(pd[i])) continue;
                     // Use the same ownership, wall, overlap and reachability checks as Build.
                     // Invalid pieces remain owned in the tray; never silently destroy a purchase.
-                    s.TryPlaceDecor(new PlacedDecor { DecorId = pd[i], GridX = px[i], GridZ = pz[i], Wall = def.wall }, out _);
+                    // A wall piece saved before its wall moved out follows the wall.
+                    var piece = new PlacedDecor { DecorId = pd[i], GridX = px[i], GridZ = pz[i], Wall = def.wall };
+                    if (!s.TryPlaceDecor(piece, out _)) s.RestoreDecor(piece);
                 }
             }
             else
@@ -546,9 +550,9 @@ namespace RetailBaron.Simulation
                 foreach (var till in extraTills)
                 {
                     if (till == null || s.TillCount >= e.Upgrade(UpgradeId.Cashier).max) continue;
-                    s.ExtraTills.Add(new TillPlacement { x = -999, z = -999 });
-                    if (!s.TryArrangeTill(s.ExtraTills.Count, till.x, till.z, till.rotation, out _)) s.ExtraTills.RemoveAt(s.ExtraTills.Count - 1);
+                    s.RestoreTill(till);
                 }
+            s.ClearStockroomGround();
             s.ValidateGuardPost(); // RB-W4: with the full layout restored, the guard post can be judged
             if (productPrices != null)
                 foreach (var price in productPrices)

@@ -156,6 +156,8 @@ namespace RetailBaron.UI
         // it), so nothing can bleed, and GameLoop.TitleGate holds the sim.
         UiButton _playBtn21;
         Image _loadFill27;
+        Image _titleHalo28;
+        RectTransform _titleArtRt28;
         float _loadShown28;
         RectTransform _loadSlot28;
         Text _loadLabel28;
@@ -164,15 +166,42 @@ namespace RetailBaron.UI
         void BuildMenu21()
         {
             _menu21 = UiKit.Rect("Menu21", _canvas.transform).Stretch();
+            // Rich procedural Baron Deco crimson-to-burgundy vignette + golden sunburst rays
             var bg = _menu21.gameObject.AddComponent<Image>();
-            bg.color = Palette.BurgundyDeep; // opaque: zero HUD behind the title
-            // Gold pinstripe frame, echoing the icon's gilt border.
-            var frame = UiKit.Panel("GoldFrame", _menu21, Palette.Brass);
-            frame.raycastTarget = false;
-            frame.rectTransform.Stretch(36, 36, 36, 36);
-            var inner = UiKit.Panel("Inner", _menu21, Palette.Burgundy);
-            inner.raycastTarget = false;
-            inner.rectTransform.Stretch(40, 40, 40, 40);
+            bg.sprite = UiKit.SunburstBackdropSprite;
+            bg.type = Image.Type.Simple;
+            bg.color = Color.white;
+
+            // Ornate double Art Deco gold pinstripe border + stepped corner brackets
+            var frameOuter = UiKit.Panel("GoldFrameOuter", _menu21, Palette.Brass.WithA(0.85f));
+            frameOuter.raycastTarget = false;
+            frameOuter.rectTransform.Stretch(24, 24, 24, 24);
+            var frameCutout = UiKit.Panel("FrameCutout", _menu21, Color.white, UiKit.SunburstBackdropSprite);
+            frameCutout.type = Image.Type.Simple;
+            frameCutout.raycastTarget = false;
+            frameCutout.rectTransform.Stretch(29, 29, 29, 29);
+            var frameInner = UiKit.Panel("GoldFrameInner", _menu21, Palette.Gold.WithA(0.55f));
+            frameInner.raycastTarget = false;
+            frameInner.rectTransform.Stretch(42, 42, 42, 42);
+            var frameInnerCut = UiKit.Panel("FrameInnerCut", _menu21, Color.white, UiKit.SunburstBackdropSprite);
+            frameInnerCut.type = Image.Type.Simple;
+            frameInnerCut.raycastTarget = false;
+            frameInnerCut.rectTransform.Stretch(45, 45, 45, 45);
+
+            // Corner Art Deco diamond medallions
+            foreach (var (ax, ay, ox, oy) in new[] { (0f, 1f, 44f, -44f), (1f, 1f, -44f, -44f), (0f, 0f, 44f, 44f), (1f, 0f, -44f, 44f) })
+            {
+                var d = UiKit.Panel("CornerGem", _menu21, Palette.Gold);
+                d.raycastTarget = false;
+                d.rectTransform.Anchor(new Vector2(ax, ay), new Vector2(ax, ay), new Vector2(0.5f, 0.5f), new Vector2(ox, oy), new Vector2(22, 22));
+                d.rectTransform.localRotation = Quaternion.Euler(0, 0, 45);
+            }
+
+            // Soft golden radial halo gently pulsing behind the Retail Baron emblem
+            _titleHalo28 = UiKit.Panel("TitleHalo", _menu21, new Color(1f, 0.85f, 0.42f, 0.48f), UiKit.RadialGlowSprite);
+            _titleHalo28.type = Image.Type.Simple;
+            _titleHalo28.raycastTarget = false;
+            _titleHalo28.rectTransform.Anchor(new Vector2(0.5f, 0.67f), new Vector2(0.5f, 0.67f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(980, 980));
 
             // The title art IS the framed icon (it carries the RETAIL BARON
             // lettering) — no duplicate type over it. Type-only fallback keeps
@@ -184,30 +213,38 @@ namespace RetailBaron.UI
                 art28.type = Image.Type.Simple;
                 art28.preserveAspect = true;
                 art28.raycastTarget = false;
-                art28.rectTransform.Anchor(new Vector2(0.5f, 0.68f), new Vector2(0.5f, 0.68f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(740, 740));
-                UiKit.Shadow(art28, 10, 0.45f);
+                _titleArtRt28 = art28.rectTransform;
+                _titleArtRt28.Anchor(new Vector2(0.5f, 0.67f), new Vector2(0.5f, 0.67f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(780, 780));
+                UiKit.Shadow(art28, 14, 0.55f);
             }
             else
             {
                 var title = UiKit.Label("Title", _menu21, "RETAIL\nBARON", 150, Palette.Gold, true, TextAnchor.MiddleCenter);
-                title.rectTransform.Anchor(new Vector2(0.5f, 0.68f), new Vector2(0.5f, 0.68f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(920, 420));
+                title.rectTransform.Anchor(new Vector2(0.5f, 0.67f), new Vector2(0.5f, 0.67f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(920, 420));
             }
 
+            // Decorative gold flourish rule flanking the tagline
+            var rule = UiKit.Panel("TagRule", _menu21, Palette.Gold.WithA(0.65f));
+            rule.raycastTarget = false;
+            rule.rectTransform.Anchor(new Vector2(0.5f, 0.42f), new Vector2(0.5f, 0.42f), new Vector2(0.5f, 0.5f), new Vector2(0, 38), new Vector2(360, 4));
+
             // Store name (when the player has set one) or the tagline, under the art.
-            _menuStoreName = UiKit.Label("Tagline", _menu21, "Your Retail Empire", 42, Palette.Cream, false, TextAnchor.MiddleCenter);
-            _menuStoreName.rectTransform.Anchor(new Vector2(0.5f, 0.40f), new Vector2(0.5f, 0.40f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(920, 64));
+            _menuStoreName = UiKit.Label("Tagline", _menu21, "Your Retail Empire", 48, Palette.Cream, true, TextAnchor.MiddleCenter);
+            _menuStoreName.rectTransform.Anchor(new Vector2(0.5f, 0.39f), new Vector2(0.5f, 0.39f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(920, 72));
+            UiKit.Shadow(_menuStoreName, 3f, 0.55f);
 
             // Loading slot == PLAY slot: progress while booting, then PLAY.
             _loadSlot28 = UiKit.Rect("LoadSlot", _menu21);
-            _loadSlot28.Anchor(new Vector2(0.5f, 0.21f), new Vector2(0.5f, 0.21f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(680, 150));
+            _loadSlot28.Anchor(new Vector2(0.5f, 0.21f), new Vector2(0.5f, 0.21f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(680, 152));
             _loadFill27 = UiKit.Bar("LoadBar", _loadSlot28, Palette.BurgundyDeep, Palette.Gold, out var barRt);
-            barRt.Anchor(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 26), new Vector2(680, 40));
+            barRt.Anchor(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 26), new Vector2(680, 42));
             _loadLabel28 = UiKit.Label("LoadLabel", _loadSlot28, "Waking the Baron…", 34, Palette.Cream, false, TextAnchor.MiddleCenter);
             _loadLabel28.rectTransform.Anchor(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -42), new Vector2(920, 52));
 
             bool returning = game != null && game.Sim != null && (game.Sim.StoreOpen || game.Sim.Served > 0);
             _playBtn21 = UiKit.Button("Play", _menu21, returning ? "\u25B6  CONTINUE" : "\u25B6  PLAY", Palette.GoldDeep, OnMenuPlay21, 64);
-            ((RectTransform)_playBtn21.transform).Anchor(new Vector2(0.5f, 0.21f), new Vector2(0.5f, 0.21f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(680, 150));
+            ((RectTransform)_playBtn21.transform).Anchor(new Vector2(0.5f, 0.21f), new Vector2(0.5f, 0.21f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(680, 154));
+            UiKit.Shadow(_playBtn21.Lip, 10, 0.52f);
             _playBtn21.Highlight = true;
             _playBtn21.gameObject.SetActive(false); // appears when boot is honestly done
 
@@ -223,8 +260,8 @@ namespace RetailBaron.UI
                 ((RectTransform)fresh.transform).Anchor(Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(72, 72), new Vector2(280, 84));
             }
 
-            var ver = UiKit.Label("Ver", _menu21, "v2.8.2 · Your Retail Empire", 26, Palette.Muted, false, TextAnchor.MiddleRight);
-            ver.rectTransform.Anchor(new Vector2(1, 0), new Vector2(1, 0), new Vector2(1, 0), new Vector2(-72, 84), new Vector2(460, 44));
+            var ver = UiKit.Label("Ver", _menu21, "v2.8.4", 26, Palette.Cream.WithA(0.58f), false, TextAnchor.MiddleRight);
+            ver.rectTransform.Anchor(new Vector2(1, 0), new Vector2(1, 0), new Vector2(1, 0), new Vector2(-68, 66), new Vector2(280, 44));
             RefreshMenu21();
         }
 
@@ -554,9 +591,21 @@ namespace RetailBaron.UI
                     if (_playBtn21 != null) _playBtn21.gameObject.SetActive(true);
                 }
             }
-            // PLAY breathes gently (inviting, never noisy).
-            if (titleUp && _playBtn21 != null && _playBtn21.gameObject.activeSelf)
-                _playBtn21.transform.localScale = Vector3.one * (1f + 0.02f * Mathf.Sin(Time.unscaledTime * 2.2f));
+            // PLAY breathes gently and the title emblem & halo shimmer subtly.
+            if (titleUp)
+            {
+                float t = Time.unscaledTime;
+                if (_playBtn21 != null && _playBtn21.gameObject.activeSelf)
+                    _playBtn21.transform.localScale = Vector3.one * (1f + 0.022f * Mathf.Sin(t * 2.4f));
+                if (_titleHalo28 != null)
+                {
+                    float pulse = 0.42f + 0.14f * Mathf.Sin(t * 1.6f);
+                    _titleHalo28.color = new Color(1f, 0.85f, 0.42f, pulse);
+                    _titleHalo28.rectTransform.localScale = Vector3.one * (1f + 0.03f * Mathf.Sin(t * 1.6f));
+                }
+                if (_titleArtRt28 != null)
+                    _titleArtRt28.anchoredPosition = new Vector2(0f, 6f * Mathf.Sin(t * 1.4f));
+            }
 
             // Goods picker follows the layout selection.
             if (store != null)
@@ -573,7 +622,7 @@ namespace RetailBaron.UI
                     if (_pickerShelf == null || !s.Shelves.Contains(_pickerShelf)) ClosePicker21();
                     else
                     {
-                        float y = store.LayoutMode ? 560f : 236f;
+                        float y = store.LayoutMode ? 604f : 236f;
                         if (Mathf.Abs(_picker21.anchoredPosition.y - y) > 1f) _picker21.anchoredPosition = new Vector2(0, y);
                     }
                 }

@@ -3,6 +3,15 @@ using System.Collections.Generic;
 
 namespace RetailBaron.Simulation
 {
+    /// <summary>One flag per grid cell, addressed by the grid's own cell numbers
+    /// (which run negative to the west and back of cell 0,0).</summary>
+    public sealed class CellMap
+    {
+        readonly bool[] _on = new bool[(LayoutGrid.Width - LayoutGrid.MinCellX) * (LayoutGrid.Height - LayoutGrid.MinCellZ)];
+        static int At(int cx, int cz) => (cx - LayoutGrid.MinCellX) * (LayoutGrid.Height - LayoutGrid.MinCellZ) + cz - LayoutGrid.MinCellZ;
+        public bool this[int cx, int cz] { get => _on[At(cx, cz)]; set => _on[At(cx, cz)] = value; }
+    }
+
     /// <summary>
     /// Baron Engine — Placement module. A 1 m grid laid over the store floor, anchored in world
     /// space (the origin never moves, so a saved layout means the same thing at every store tier;
@@ -19,7 +28,14 @@ namespace RetailBaron.Simulation
         // saved fixture cell keeps its world meaning; the six new columns are
         // the east expansion plot (ExpansionSections). Height is unchanged:
         // the front (street) and back land lines already fit the 17 rows.
-        public const int Width = 23, Height = 17;
+        // 2.8.4 review fix: the grid now holds the largest floor the game sells (Rank 8's
+        // 21.5 m + 12 tiles = 27.5 m). Cell 0,0 keeps its world position, so
+        // saves are untouched; the new land is NEGATIVE cells to the west and
+        // back plus three rows at the front. Width/Height are the exclusive
+        // upper bounds; loops start at MinCellX/MinCellZ, and per-cell state
+        // lives in a CellMap (a raw array cannot take a negative index).
+        public const int MinCellX = -6, MinCellZ = -9;
+        public const int Width = 23, Height = 20;
         public const float OriginX = -8.5f, OriginZ = -11.25f;
 
         public float FloorSize { get; private set; }
@@ -47,13 +63,22 @@ namespace RetailBaron.Simulation
         public static int CellZ(float worldZ) => (int)Math.Floor((worldZ - OriginZ) / Cell);
         public static float CentreX(int cx) => OriginX + (cx + 0.5f) * Cell;
         public static float CentreZ(int cz) => OriginZ + (cz + 0.5f) * Cell;
-        public static bool InGrid(int cx, int cz) => cx >= 0 && cz >= 0 && cx < Width && cz < Height;
+        public static bool InGrid(int cx, int cz) => cx >= MinCellX && cz >= MinCellZ && cx < Width && cz < Height;
 
         /// <summary>Inside the current footprint rectangle (with a small wall margin).</summary>
         public bool InFloor(int cx, int cz)
         {
             if (!InGrid(cx, cz)) return false;
             return FloorRect.Contains(CentreX(cx), CentreZ(cz), 0.35f);
+        }
+
+        /// <summary>Every cell of the current floor, west to east then back to
+        /// front: what a "first legal spot" search should walk.</summary>
+        public IEnumerable<(int, int)> FloorCells()
+        {
+            for (int cx = MinCellX; cx < Width; cx++)
+                for (int cz = MinCellZ; cz < Height; cz++)
+                    if (InFloor(cx, cz)) yield return (cx, cz);
         }
 
         /// <summary>The cell shoppers enter through (nearest floor cell to the door).</summary>
@@ -67,8 +92,8 @@ namespace RetailBaron.Simulation
             }
         }
 
-        static int ClampX(int v) => Math.Max(0, Math.Min(Width - 1, v));
-        static int ClampZ(int v) => Math.Max(0, Math.Min(Height - 1, v));
+        static int ClampX(int v) => Math.Max(MinCellX, Math.Min(Width - 1, v));
+        static int ClampZ(int v) => Math.Max(MinCellZ, Math.Min(Height - 1, v));
 
         /// <summary>The checkout's world centre + facing (Baron Engine — Placement: the checkout
         /// is a placeable like everything else; StoreSimulation owns the values, the grid reads them).</summary>
@@ -93,8 +118,12 @@ namespace RetailBaron.Simulation
         public IEnumerable<(int, int)> RegisterCells()
         {
             var p = RegPos;
-            for (int cx = CellX(p.x - 0.84f); cx <= CellX(p.x + 0.84f); cx++)
-                for (int cz = CellZ(p.z - 0.49f); cz <= CellZ(p.z + 0.49f); cz++)
+            // Turned sideways the counter is deep, not wide; without this it
+            // blocked the very cell its shoppers stand in.
+            bool sideways = RegRot % 2 != 0;
+            float hx = sideways ? 0.49f : 0.84f, hz = sideways ? 0.84f : 0.49f;
+            for (int cx = CellX(p.x - hx); cx <= CellX(p.x + hx); cx++)
+                for (int cz = CellZ(p.z - hz); cz <= CellZ(p.z + hz); cz++)
                     if (InGrid(cx, cz)) yield return (cx, cz);
         }
 
@@ -162,9 +191,9 @@ namespace RetailBaron.Simulation
 
         // ------------------------------------------------------------ occupancy + validity
         /// <summary>Blocked cells: register + every footprint in <paramref name="footprints"/>.</summary>
-        public bool[,] BuildBlocked(IEnumerable<(int, int)> footprints)
+        public CellMap BuildBlocked(IEnumerable<(int, int)> footprints)
         {
-            var blocked = new bool[Width, Height];
+            var blocked = new CellMap();
             foreach (var (cx, cz) in RegisterCells()) blocked[cx, cz] = true;
             if (footprints != null)
                 foreach (var (cx, cz) in footprints)
@@ -181,13 +210,13 @@ namespace RetailBaron.Simulation
             return FloorRect.Contains(CentreX(cx), CentreZ(cz), -0.15f);
         }
 
-        public bool Walkable(bool[,] blocked, int cx, int cz) =>
+        public bool Walkable(CellMap blocked, int cx, int cz) =>
             InFloorWalk(cx, cz) && !(blocked != null && blocked[cx, cz]);
 
         /// <summary>Flood fill from the entrance over walkable cells.</summary>
-        public bool[,] Reachable(bool[,] blocked)
+        public CellMap Reachable(CellMap blocked)
         {
-            var seen = new bool[Width, Height];
+            var seen = new CellMap();
             var (ex, ez) = EntryCell;
             if (!Walkable(blocked, ex, ez)) return seen;
             var q = new Queue<(int, int)>();
@@ -203,9 +232,9 @@ namespace RetailBaron.Simulation
 
         static IEnumerable<(int, int)> Neighbours(int cx, int cz)
         {
-            if (cx > 0) yield return (cx - 1, cz);
+            if (cx > MinCellX) yield return (cx - 1, cz);
             if (cx < Width - 1) yield return (cx + 1, cz);
-            if (cz > 0) yield return (cx, cz - 1);
+            if (cz > MinCellZ) yield return (cx, cz - 1);
             if (cz < Height - 1) yield return (cx, cz + 1);
         }
 
@@ -285,7 +314,7 @@ namespace RetailBaron.Simulation
         /// the floor ends at the nearest walkable cell's centre instead, so the final leg
         /// never walks into a shelf or through a wall to reach the literal point.
         /// </summary>
-        public List<Vec2> Route(bool[,] blocked, Vec2 from, Vec2 to)
+        public List<Vec2> Route(CellMap blocked, Vec2 from, Vec2 to)
         {
             var start = NearestWalkable(blocked, CellX(from.x), CellZ(from.z));
             var goal = NearestWalkable(blocked, CellX(to.x), CellZ(to.z));
@@ -317,7 +346,7 @@ namespace RetailBaron.Simulation
             return pts;
         }
 
-        (int, int)? NearestWalkable(bool[,] blocked, int cx, int cz)
+        (int, int)? NearestWalkable(CellMap blocked, int cx, int cz)
         {
             cx = ClampX(cx); cz = ClampZ(cz);
             if (Walkable(blocked, cx, cz)) return (cx, cz);

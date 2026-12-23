@@ -100,7 +100,7 @@ Material:
     - _Blend: 0
     - _BlendModePreserveSpecular: 1
     - _BumpScale: 1
-    - _BumpStrength: 0.02
+    - _BumpStrength: 0.01
     - _ClearCoatMask: 0
     - _ClearCoatSmoothness: 0
     - _Cull: 2
@@ -108,10 +108,10 @@ Material:
     - _DetailAlbedoMapScale: 1
     - _DetailNormalMapScale: 1
     - _DetailScale: 8
-    - _DetailStrength: 0.28
+    - _DetailStrength: 0.16
     - _DstBlend: 0
     - _DstBlendAlpha: 0
-    - _EnvBoost: 0.9
+    - _EnvBoost: 0.82
     - _EnvironmentReflections: 1
     - _GlossMapScale: 0
     - _Glossiness: 0
@@ -122,10 +122,10 @@ Material:
     - _Parallax: 0.005
     - _QueueOffset: 0
     - _ReceiveShadows: 1
-    - _RimStrength: 0.3
+    - _RimStrength: 0.24
     - _SSSStrength: 0
     - _SheenPower: 3
-    - _SheenStrength: 0.38
+    - _SheenStrength: 0.36
     - _Smoothness: 0.58
     - _SmoothnessTextureChannel: 0
     - _SpecularHighlights: 1
@@ -134,16 +134,16 @@ Material:
     - _Surface: 0
     - _UseMaskMap: 0
     - _WorkflowMode: 1
-    - _Wrap: 0.3
+    - _Wrap: 0.32
     - _XRMotionVectorsPass: 1
     - _ZWrite: 1
     m_Colors:
-    - _BaseColor: {r: 0.9, g: 0.17, b: 0.135, a: 1}
-    - _Color: {r: 0.9, g: 0.17, b: 0.135, a: 1}
+    - _BaseColor: {r: 0.86, g: 0.145, b: 0.155, a: 1}
+    - _Color: {r: 0.86, g: 0.145, b: 0.155, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
     - _RimColor: {r: 1, g: 0.78, b: 0.42, a: 1}
     - _SSSColor: {r: 0.55, g: 0.16, b: 0.1, a: 1}
-    - _SheenColor: {r: 1, g: 0.5, b: 0.42, a: 1}
+    - _SheenColor: {r: 1, g: 0.48, b: 0.42, a: 1}
     - _SpecColor: {r: 0.2, g: 0.2, b: 0.2, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

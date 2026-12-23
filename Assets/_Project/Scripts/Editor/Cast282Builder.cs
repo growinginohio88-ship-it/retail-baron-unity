@@ -143,41 +143,36 @@ namespace RetailBaron.EditorTools
                 var hairMat = MakeMaterial(v.name + "_hair", hairTex, hairTint, 0.5f, true);
                 if (v.name == "Baron")
                 {
-                    // Hero pass: 2048 atlas + normal/mask + skin SSS;
-                    // lashes alpha-clipped on the hero shader.
+                    // RB-2.8.4: Complete icon-faithful Baron Hero mesh, face sculpt,
+                    // blink blendshapes, hair, top hat, monocle & bespoke open tailcoat!
                     BaronHeroMaterials.ApplyBody(bodyMat);
                     BaronHeroMaterials.ApplyLashes(hairMat, hairTex);
-                    // Hero props: apply here too — Shader.Find inside
-                    // the FBX import worker does not reliably resolve
-                    // the custom shader, so import-time tuning alone
-                    // left prop materials on URP Lit.
-                    foreach (var smr in root.GetComponentsInChildren<SkinnedMeshRenderer>(true))
-                        foreach (var mat in smr.sharedMaterials)
-                            if (mat != null && mat.name.StartsWith("Brian_Prop"))
-                                BaronHeroMaterials.ApplyProp(mat, mat.name);
+                    BaronHeroBuilder.ApplyToBaronRoot(root, bodyMat, hairMat);
                 }
-
-                foreach (var smr in root.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                else
                 {
-                    string n = smr.name.ToLowerInvariant();
-                    foreach (var hide in v.hide ?? new string[0])
-                        if (n.Contains(hide.ToLowerInvariant()))
-                            smr.gameObject.SetActive(false);
-                    var mats = smr.sharedMaterials;
-                    for (int i = 0; i < mats.Length; i++)
+                    foreach (var smr in root.GetComponentsInChildren<SkinnedMeshRenderer>(true))
                     {
-                        string mn = mats[i] != null ? mats[i].name.ToLowerInvariant() : "";
-                        if (mn.Contains("prop")) continue; // Baron props keep palette mats
-                        else if (mn.Contains("hair") || mn.Contains("eyelash") || mn.Contains("brow"))
-                            mats[i] = hairMat;
-                        else if (mn.Contains("body1")) mats[i] = clothMat;
-                        else if (mn.Contains("topmat")) mats[i] = topMat;
-                        else if (mn.Contains("bottommat")) mats[i] = bottomMat;
-                        else if (mn.Contains("shoesmat")) mats[i] = shoesMat;
-                        else mats[i] = bodyMat;
+                        string n = smr.name.ToLowerInvariant();
+                        foreach (var hide in v.hide ?? new string[0])
+                            if (n.Contains(hide.ToLowerInvariant()))
+                                smr.gameObject.SetActive(false);
+                        var mats = smr.sharedMaterials;
+                        for (int i = 0; i < mats.Length; i++)
+                        {
+                            string mn = mats[i] != null ? mats[i].name.ToLowerInvariant() : "";
+                            if (mn.Contains("prop")) continue; // staff props keep palette mats
+                            else if (mn.Contains("hair") || mn.Contains("eyelash") || mn.Contains("brow"))
+                                mats[i] = hairMat;
+                            else if (mn.Contains("body1")) mats[i] = clothMat;
+                            else if (mn.Contains("topmat")) mats[i] = topMat;
+                            else if (mn.Contains("bottommat")) mats[i] = bottomMat;
+                            else if (mn.Contains("shoesmat")) mats[i] = shoesMat;
+                            else mats[i] = bodyMat;
+                        }
+                        smr.sharedMaterials = mats;
+                        smr.updateWhenOffscreen = false;
                     }
-                    smr.sharedMaterials = mats;
-                    smr.updateWhenOffscreen = false;
                 }
                 CharacterLodSetup.Apply(root);
                 var report = CharacterLodSetup.Measure(root);

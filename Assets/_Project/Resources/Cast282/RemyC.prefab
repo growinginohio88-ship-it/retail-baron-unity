@@ -173,7 +173,7 @@ PrefabInstance:
       addedObject: {fileID: 6124101498222491180}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: cd955c7a1a1aa8c33b99d629c2a07256, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 3079443990461358450}
+      addedObject: {fileID: 5277016736311371373}
   m_SourcePrefab: {fileID: 100100000, guid: cd955c7a1a1aa8c33b99d629c2a07256, type: 3}
 --- !u!1 &2085075902198259418 stripped
 GameObject:
@@ -203,7 +203,7 @@ MonoBehaviour:
   dartMaxYawDeg: 14
   dartMaxPitchDeg: 7
   lookTarget: {fileID: 0}
---- !u!114 &3079443990461358450
+--- !u!114 &5277016736311371373
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

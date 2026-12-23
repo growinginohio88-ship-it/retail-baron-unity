@@ -233,6 +233,9 @@ namespace RetailBaron.UI
             _tidyDot.type = Image.Type.Simple;
             _tidyDot.raycastTarget = false;
             _tidyDot.rectTransform.Anchor(new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(12, 2), new Vector2(34, 34));
+            var tidyGlyph = UiKit.Label("Glyph", _tidyDot.transform, "\u2726", 20, Palette.Cream, true, TextAnchor.MiddleCenter);
+            tidyGlyph.raycastTarget = false;
+            tidyGlyph.rectTransform.Stretch();
             _tidyText = UiKit.Label("Label", tidyBg.transform, "Tidy 100%", 27, Color.white, true, TextAnchor.UpperLeft);
             _tidyText.rectTransform.Stretch(54, 8, 4, 22);
             _tidyFill = UiKit.Bar("TidyBar", tidyBg.transform, Palette.InkNavySoft, Palette.Go, out var tidyBar);
@@ -273,41 +276,37 @@ namespace RetailBaron.UI
             gbar.Anchor(new Vector2(0, 0), new Vector2(1, 0), new Vector2(0.5f, 0), new Vector2(8, 16), new Vector2(-72, 26));
             MakeTappable(goal, () => Toggle(SheetKind.Goals));
 
-            // Bottleneck line: always visible, directly under the goal card (WO2-3).
-            _bnBg = UiKit.Panel("Bottleneck", _safe, Palette.InkNavy.WithA(0.9f), UiKit.PillSprite);
+            // Bottleneck line: sleek compact ribbon directly under the goal lane.
+            _bnBg = UiKit.Panel("Bottleneck", _safe, Palette.InkNavy.WithA(0.88f), UiKit.PillSprite);
             _bnBg.raycastTarget = false;
-            _bnBg.rectTransform.Anchor(new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -312), new Vector2(-48, 58));
-            _bnText = UiKit.Label("Text", _bnBg.transform, "", 29, Palette.Gold, true, TextAnchor.MiddleCenter);
+            _bnBg.rectTransform.Anchor(new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -312), new Vector2(-48, 44));
+            _bnText = UiKit.Label("Text", _bnBg.transform, "", 24, Palette.Gold, true, TextAnchor.MiddleCenter);
             _bnText.rectTransform.Stretch(24, 24, 0, 0);
-            // Long lever lines truncated mid-word in the proof frames; let the line
-            // shrink to fit the pill instead of clipping.
             _bnText.resizeTextForBestFit = true;
-            _bnText.resizeTextMinSize = 17;
-            _bnText.resizeTextMaxSize = 29;
-            // Cycle-1 fix: with Wrap on, best-fit let long lever lines wrap to a
-            // second line that spilled out of the pill (f16). Overflow + best-fit
-            // keeps it one line that shrinks to fit the pill's width.
+            _bnText.resizeTextMinSize = 15;
+            _bnText.resizeTextMaxSize = 24;
             _bnText.horizontalOverflow = HorizontalWrapMode.Overflow;
             _bnText.verticalOverflow = VerticalWrapMode.Truncate;
-            BuildDemandPill(); // Phase 3: parking/rep/footfall, tap for drivers
+            BuildDemandPill(); // Phase 3: parking/light/footfall, tap for drivers
 
-            // Combo meter
-            var combo = UiKit.Panel("Combo", _safe, Palette.InkNavy.WithA(0.85f), UiKit.PillSprite);
+            // Combo meter — sleek golden badge
+            var combo = UiKit.RimmedPanel("Combo", _safe, Palette.InkNavy.WithA(0.90f), UiKit.PillSprite);
             _comboRoot = combo.rectTransform;
-            _comboRoot.Anchor(new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -386), new Vector2(380, 84));
-            _combo = UiKit.Label("Text", combo.transform, "COMBO x1.0", 40, Palette.GoldBright, true, TextAnchor.UpperCenter);
-            _combo.rectTransform.Stretch(10, 10, 2, 26);
+            _comboRoot.Anchor(new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -360), new Vector2(330, 68));
+            UiKit.Shadow(combo, 4, 0.4f);
+            _combo = UiKit.Label("Text", combo.transform, "COMBO x1.0", 34, Palette.GoldBright, true, TextAnchor.UpperCenter);
+            _combo.rectTransform.Stretch(10, 10, 4, 22);
             MakeTappable(combo, () => OpenExplain("Combo",
                 "Scanning customers quickly in a row builds your combo — up to x2.1 on every sale. It resets if you stop scanning for a few seconds."));
             _comboFill = UiKit.Bar("Timer", combo.transform, Palette.InkNavySoft, Palette.GoldBright, out var cbar);
-            cbar.Anchor(new Vector2(0, 0), new Vector2(1, 0), new Vector2(0.5f, 0), new Vector2(0, 12), new Vector2(-60, 18));
+            cbar.Anchor(new Vector2(0, 0), new Vector2(1, 0), new Vector2(0.5f, 0), new Vector2(0, 10), new Vector2(-52, 14));
 
             // Rush banner
-            var rush = UiKit.Panel("Rush", _safe, Palette.BaronRedBright);
+            var rush = UiKit.RimmedPanel("Rush", _safe, Palette.BaronRedBright, UiKit.PillSprite);
             _rushRoot = rush.rectTransform;
-            _rushRoot.Anchor(new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -484), new Vector2(560, 80));
+            _rushRoot.Anchor(new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -438), new Vector2(520, 68));
             UiKit.Shadow(rush);
-            _rush = UiKit.Label("Text", rush.transform, "RUSH HOUR!", 44, Palette.Gold, true, TextAnchor.MiddleCenter);
+            _rush = UiKit.Label("Text", rush.transform, "RUSH HOUR!", 38, Palette.Gold, true, TextAnchor.MiddleCenter);
             _rush.rectTransform.Stretch();
         }
 
@@ -392,10 +391,14 @@ namespace RetailBaron.UI
         {
             _toastBg = UiKit.Panel("Toast", _safe, Palette.InkNavy.WithA(0.92f), UiKit.PillSprite);
             _toastBg.raycastTarget = false; // never eat a tap meant for the store
+            UiKit.Shadow(_toastBg, 4, 0.35f);
             _toast = _toastBg.rectTransform;
-            _toast.Anchor(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 260), new Vector2(900, 110));
-            _toastText = UiKit.Label("Text", _toast, "", 38, Color.white, true, TextAnchor.MiddleCenter);
-            _toastText.rectTransform.Stretch(30, 30, 0, 0);
+            _toast.Anchor(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 260), new Vector2(780, 74));
+            _toastText = UiKit.Label("Text", _toast, "", 30, Color.white, true, TextAnchor.MiddleCenter);
+            _toastText.rectTransform.Stretch(28, 28, 0, 0);
+            _toastText.resizeTextForBestFit = true;
+            _toastText.resizeTextMinSize = 18;
+            _toastText.resizeTextMaxSize = 30;
             _toast.gameObject.SetActive(false);
         }
 
@@ -1161,7 +1164,8 @@ namespace RetailBaron.UI
                 // this the "No cash register" banner lingered over a
                 // placed register.
                 bool immediate = Bottleneck.SwitchImmediately(_bnShownUrgent,
-                    new Bottleneck.Result { Label = _bnCandidate, Urgent = _bnCandidateUrgent });
+                    new Bottleneck.Result { Label = _bnCandidate, Urgent = _bnCandidateUrgent })
+                    || (_bnShown.StartsWith("Parking is full") && s.OccupiedBays < s.ParkingBayCount);
                 if (immediate || _bnCandidateT >= 3f)
                 {
                     _bnShown = _bnCandidate;
@@ -1266,6 +1270,10 @@ namespace RetailBaron.UI
             {
                 var (text, color) = _toasts.Dequeue();
                 _toastText.text = text; _toastBg.color = color.WithA(0.95f);
+                bool lightBg = (color.r * 0.299f + color.g * 0.587f + color.b * 0.114f) > 0.54f;
+                _toastText.color = lightBg ? Palette.MaroonDeep : Palette.Cream;
+                var toastShadow = _toastText.GetComponent<Shadow>();
+                if (toastShadow != null) toastShadow.enabled = !lightBg;
                 _toastT = 2.6f;
                 _toast.gameObject.SetActive(true);
             }

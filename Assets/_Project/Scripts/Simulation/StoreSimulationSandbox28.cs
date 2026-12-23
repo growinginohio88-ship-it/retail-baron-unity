@@ -13,12 +13,12 @@ namespace RetailBaron.Simulation
         // ------------------------------------------------------------ #13 floor tiles
         /// <summary>Tap-to-buy floor expansion (the Retail Store Tycoon 3D form
         /// of expansion, per the corrected benchmark): each owned tile adds half
-        /// a metre to the effective floor, up to the grid's hard extent. Rank
-        /// expansion (TryExpand) still grows the base floor; tiles stack on it.</summary>
+        /// a metre to the effective floor. Rank expansion (TryExpand) still grows
+        /// the base floor; tiles stack on it at every rank (the grid holds both).</summary>
         public const int MaxFloorTiles = 12;
         public const double FloorTileBaseCost = 120;
 
-        public float EffectiveFloorSize => Math.Min(17f, TierDef.floorSize + Sandbox.FloorTiles * 0.5f);
+        public float EffectiveFloorSize => TierDef.floorSize + Sandbox.FloorTiles * 0.5f;
 
         public double FloorTileCost => Sandbox.FloorTiles >= MaxFloorTiles ? 0
             : Math.Round(FloorTileBaseCost * Math.Pow(1.6, Sandbox.FloorTiles));
@@ -47,6 +47,7 @@ namespace RetailBaron.Simulation
         {
             Layout.Grid.SetTier(EffectiveFloorSize);
             Layout.Grid.SetFootprint(Footprint);
+            ClearStockroomGround();
             // RB-2.8.2 Phase 4: a bigger floor dilutes the same lights —
             // coverage (and the demand/Rep it feeds) follows the footprint.
             RefreshLighting();
@@ -176,8 +177,17 @@ namespace RetailBaron.Simulation
             if (shelf.Assigned) { shelf.Product = null; shelf.ProductIdx = -1; shelf.Stock = 0; shelf.StockCost = 0; }
             var def = FixtureDefOf(shelf.Fixture);
             int refund = def != null ? def.cost / 2 : 0;
+            // Nobody may keep walking to, or working on, a fixture that is gone.
+            foreach (var c in Customers) c.Targets.Remove(shelf);
+            foreach (var a in Stockers)
+                if (a.Shelf == shelf) { a.Shelf = null; a.CarryingBox = false; a.Route.Clear(); a.Phase = StockerPhase.Idle; a.Wait = 0; }
+            if (GlovePriorityShelf == shelf) GlovePriorityShelf = null;
+            shelf.Placed = false;
             Shelves.Remove(shelf);
             Cash = RoundMoney(Cash + refund);
+            _blockedDirty = true;
+            InvalidateDerived();
+            OnLayoutChanged?.Invoke();
             return true;
         }
 

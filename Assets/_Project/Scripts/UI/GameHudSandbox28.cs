@@ -235,7 +235,7 @@ namespace RetailBaron.UI
             UiKit.HStack(row, 10);
             var style = UiKit.Button("Style", row, "", Palette.MaroonBright, () =>
             {
-                sb.FixtureStyle[dept] = sb.FixtureStyle[dept] == 0 ? 1 : 0;
+                s.SetFixtureStyle(dept, sb.FixtureStyle[dept] == 0 ? 1 : 0);
                 AudioDirector.Instance?.Play(Sfx.Tap); RefreshSheet28();
             }, 26);
             var helper = UiKit.Button("Helper", row, "", Palette.MaroonBright, () =>

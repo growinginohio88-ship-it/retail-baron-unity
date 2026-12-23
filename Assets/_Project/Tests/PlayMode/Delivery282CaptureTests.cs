@@ -65,8 +65,17 @@ namespace RetailBaron.Tests.PlayMode
         {
             Directory.CreateDirectory(Dir);
 
-            // ---- 09: Baron hero close-up on the bright stage (before the
-            // store scene loads, same staging as BaronHeroCaptureTests).
+            // ---- 09: Baron hero close-up on a clean isolated bright stage
+            // (hide any leftover objects from earlier PlayMode tests in the session).
+            for (int si = 0; si < SceneManager.sceneCount; si++)
+                foreach (var rootGo in SceneManager.GetSceneAt(si).GetRootGameObjects())
+                    rootGo.SetActive(false);
+            var stageScene = SceneManager.CreateScene("DeliveryBaronStage_" + Guid.NewGuid().ToString("N"));
+            SceneManager.SetActiveScene(stageScene);
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color(0.70f, 0.66f, 0.60f);
+            RenderSettings.ambientEquatorColor = new Color(0.62f, 0.56f, 0.48f);
+            RenderSettings.ambientGroundColor = new Color(0.54f, 0.46f, 0.38f);
             var floor = GameObject.CreatePrimitive(PrimitiveType.Plane);
             floor.transform.position = new Vector3(0f, -0.01f, 0f);
             floor.transform.localScale = new Vector3(2f, 1f, 2f);
@@ -214,10 +223,14 @@ namespace RetailBaron.Tests.PlayMode
             var wallsTab = GameObject.Find("Tab6");
             Assert.IsNotNull(wallsTab, "Walls tab present");
             wallsTab.GetComponent<Button>().onClick.Invoke();
-            _view.SetSectionPreview(SectionId.BackHall);
-            _view.SetCameraView(new Vector2(0f, -1.2f), 0.55f);
+            // Tier 6 base floor already covers BackHall; preview EastWingII (+42 m² real gain strip)
+            // so the glowing translucent gold expansion footprint, finials and plaque shine in 05.
+            _view.SetSectionPreview(SectionId.EastWingII);
+            _view.SetCameraView(new Vector2(4.6f, -1.2f), 0.48f);
             yield return new WaitForSecondsRealtime(1.4f);
-            Assert.IsNotNull(GameObject.Find("SectionPreview"), "preview outline up");
+            var previewGo = GameObject.Find("SectionPreview");
+            Assert.IsNotNull(previewGo, "preview outline up");
+            Assert.Greater(previewGo.transform.childCount, 0, "preview outline has visible 3D geometry");
             Snap("05_expansion_preview");
 
             // Buy East Wing + Back Hall; furnish the wing.

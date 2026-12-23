@@ -193,7 +193,7 @@ PrefabInstance:
       addedObject: {fileID: 6419315221085466811}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: aa0f5eeed4c28f60ab841d7fa86dda31, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 3430058800360727663}
+      addedObject: {fileID: 6280258085157375531}
   m_SourcePrefab: {fileID: 100100000, guid: aa0f5eeed4c28f60ab841d7fa86dda31, type: 3}
 --- !u!137 &2985876133788178852 stripped
 SkinnedMeshRenderer:
@@ -228,7 +228,7 @@ MonoBehaviour:
   dartMaxYawDeg: 14
   dartMaxPitchDeg: 7
   lookTarget: {fileID: 0}
---- !u!114 &3430058800360727663
+--- !u!114 &6280258085157375531
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

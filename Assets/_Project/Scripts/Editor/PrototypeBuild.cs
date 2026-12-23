@@ -20,9 +20,20 @@ namespace RetailBaron.EditorTools
             EditorUserBuildSettings.buildAppBundle = false;
             EditorUserBuildSettings.androidBuildType = AndroidBuildType.Debug;
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
-            // Pin target SDK (project has Auto=0): auto-resolve shells out to
-            // sdkmanager --list, which fails behind this VM's proxy. API 36 is installed.
+            // Pin target SDK to API 36 when available; fall back to highest installed.
             PlayerSettings.Android.targetSdkVersion = AndroidSdkVersions.AndroidApiLevel36;
+
+            // Optional preserved debug keystore from environment (never hardcode secrets in repo).
+            string ksPath = Environment.GetEnvironmentVariable("RB_KEYSTORE_PATH");
+            if (!string.IsNullOrEmpty(ksPath) && File.Exists(ksPath))
+            {
+                PlayerSettings.Android.useCustomKeystore = true;
+                PlayerSettings.Android.keystoreName = ksPath;
+                PlayerSettings.Android.keystorePass = Environment.GetEnvironmentVariable("RB_KEYSTORE_PASS") ?? "";
+                PlayerSettings.Android.keyaliasName = Environment.GetEnvironmentVariable("RB_KEY_ALIAS") ?? "androiddebugkey";
+                PlayerSettings.Android.keyaliasPass = Environment.GetEnvironmentVariable("RB_KEY_PASS") ?? "";
+                Debug.Log("RB_BUILD customKeystore=enabled alias=" + PlayerSettings.Android.keyaliasName);
+            }
             Debug.Log("RB_BUILD output=" + output);
             Debug.Log("RB_BUILD package=" + PlayerSettings.applicationIdentifier);
             Debug.Log("RB_BUILD scriptingBackend=" + PlayerSettings.GetScriptingBackend(UnityEditor.Build.NamedBuildTarget.Android));

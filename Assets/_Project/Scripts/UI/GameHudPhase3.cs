@@ -27,14 +27,14 @@ namespace RetailBaron.UI
 
         void BuildDemandPill()
         {
-            _demandBg = UiKit.Panel("Demand", _safe, Palette.Burgundy.WithA(0.96f), UiKit.PillSprite);
+            _demandBg = UiKit.Panel("Demand", _safe, Palette.BurgundyDeep.WithA(0.92f), UiKit.PillSprite);
             _demandBg.rectTransform.Anchor(new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1),
-                new Vector2(0, -378), new Vector2(-48, 58));
-            _demandText = UiKit.Label("Text", _demandBg.transform, "", 29, Palette.Cream, true, TextAnchor.MiddleCenter);
+                new Vector2(0, -356), new Vector2(-48, 42));
+            _demandText = UiKit.Label("Text", _demandBg.transform, "", 23, Palette.Cream, true, TextAnchor.MiddleCenter);
             _demandText.rectTransform.Stretch(24, 24, 0, 0);
             _demandText.resizeTextForBestFit = true;
-            _demandText.resizeTextMinSize = 17;
-            _demandText.resizeTextMaxSize = 29;
+            _demandText.resizeTextMinSize = 15;
+            _demandText.resizeTextMaxSize = 23;
             _demandText.horizontalOverflow = HorizontalWrapMode.Overflow;
             _demandText.verticalOverflow = VerticalWrapMode.Truncate;
             MakeTappable(_demandBg, () => OpenExplain("Why customers come", DemandExplain()));
@@ -59,10 +59,14 @@ namespace RetailBaron.UI
         {
             if (_demandText == null || s == null) return;
             var d = s.DemandNow();
-            string lot = d.LotFull ? "LOT FULL" : $"Parking {d.BaysUsed}/{d.Bays}";
-            _demandText.text = $"{lot} · Rep {s.Rep:0}% · Light {s.LightingCoverage01 * 100f:0}% · ~{d.ExpectedPerMinute:0.0} shoppers/min" +
-                (s.Messes.Count > 0 ? $" · {s.Messes.Count} mess{(s.Messes.Count > 1 ? "es" : "")}" : "");
-            _demandBg.color = d.LotFull ? Palette.BaronRedBright.WithA(0.96f) : Palette.Burgundy.WithA(0.96f);
+            string lot = d.LotFull ? $"LOT FULL ({d.BaysUsed}/{d.Bays})" : $"Parking {d.BaysUsed}/{d.Bays}";
+            string traffic = d.ExpectedPerMinute >= 35f ? "Packed"
+                : d.ExpectedPerMinute >= 18f ? "Bustling"
+                : d.ExpectedPerMinute >= 8f ? "Busy"
+                : d.ExpectedPerMinute >= 3f ? "Steady" : "Quiet";
+            _demandText.text = $"{lot}  ·  Light {s.LightingCoverage01 * 100f:0}%  ·  {traffic}" +
+                (s.Messes.Count > 0 ? $"  ·  {s.Messes.Count} mess{(s.Messes.Count > 1 ? "es" : "")}" : "");
+            _demandBg.color = d.LotFull ? Palette.Candy.WithA(0.94f) : Palette.BurgundyDeep.WithA(0.90f);
             BindPhase3Toasts(s);
             TickPhase4Hud(); // Phase 4: light tap popup hook
             if (_shiftSim != s)

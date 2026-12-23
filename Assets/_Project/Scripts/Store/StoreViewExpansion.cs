@@ -66,9 +66,12 @@ namespace RetailBaron.Store
                     var text = entry.label.GetComponent<TextMesh>();
                     if (text != null)
                     {
-                        text.text = role.ToString().ToUpperInvariant() + " " + (index + 1) + " - " + member.skill.ToString("0");
+                        text.text = role.ToString().ToUpperInvariant();
+                        float w = Mathf.Max(0.76f, text.text.Length * 0.095f + 0.18f);
                         var plate = entry.label.Find("LabelBack");
-                        if (plate != null) plate.localScale = new Vector3(text.text.Length * .088f + .14f, .21f, 1f);
+                        if (plate != null) plate.localScale = new Vector3(w, 0.22f, 1f);
+                        var trim = entry.label.Find("LabelGoldTrim");
+                        if (trim != null) trim.localScale = new Vector3(w + 0.03f, 0.026f, 1f);
                     }
                 }
         }

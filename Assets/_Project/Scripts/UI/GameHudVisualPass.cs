@@ -26,12 +26,12 @@ namespace RetailBaron.UI
         // build tray (Baron Engine — BuildTray)
         RectTransform _layoutBar, _trayContent;
         Text _layReason, _layTitle;
-        UiButton _layRotate, _layTray, _layDone, _layPlace, _layCancel, _layRestock;
+        UiButton _layRotate, _layTray, _layDone, _layPlace, _layCancel, _layRestock, _layQuick;
         readonly UiButton[] _tabBtns = new UiButton[7]; // RB-2.8 (#13) rail + Phase 4 Lights
         int _trayTab; // 0 Shelves, 1 Decor, 2 Fixtures
         int _layoutSeenVersion = -1;
         string _traySeenKey = "";
-        RectTransform _shakeCard; float _shakeT, _traySlide;
+        RectTransform _shakeCard; float _shakeT, _shakeHomeX, _traySlide;
         // rep dots
         readonly Image[] _repDots = new Image[5];
 
@@ -70,37 +70,31 @@ namespace RetailBaron.UI
                 };
             }
 
-            // Rep star dots inside the rep pill (drawn shapes — no font glyph risk).
+            // Rep star dots: neatly tucked at the bottom-right inside the Rep pill, clear of the bar and face dot.
             var repPill = _safe.Find("Rep");
             if (repPill != null)
                 for (int i = 0; i < _repDots.Length; i++)
                 {
                     var dot = UiKit.Panel("RepDot" + i, repPill, Palette.Disabled, UiKit.CircleSprite);
                     dot.raycastTarget = false;
-                    dot.rectTransform.Anchor(new Vector2(1, 1), new Vector2(1, 1), new Vector2(1, 1), new Vector2(-16 - (4 - i) * 30, -58), new Vector2(24, 24));
+                    dot.rectTransform.Anchor(new Vector2(1, 0), new Vector2(1, 0), new Vector2(1, 0), new Vector2(-18 - (4 - i) * 20, 4), new Vector2(12, 12));
                     _repDots[i] = dot;
                 }
 
-            // Camera reset (the double-tap alternative, always findable) + Front view:
-            // a vertical pair on the right edge BELOW the bottleneck bar. They used to
-            // sit at y -262, directly on top of the bar (y -312..-370) — the buttons
-            // covered the middle of the bar's text in every proof frame.
-            // 2.7: the pair drops below the deepest notice-stack band (goal lane +
-            // bottleneck/combo/rush/setup bottom out at −486, toasts at −500..−610)
-            // so they can never sit on top of a notice or the setup checklist (#3).
-            var viewBtn = UiKit.Button("ResetView", _safe, "Reset View", Palette.Burgundy, () =>
+            // Camera reset + Front view: sleek, compact right-edge pills tucked out of the store floor.
+            var viewBtn = UiKit.Button("ResetView", _safe, "Reset", Palette.BurgundyDeep, () =>
             {
                 if (store != null) store.ResetCameraView();
                 AudioDirector.Instance?.Play(Sfx.Tap);
-            }, 30);
-            ((RectTransform)viewBtn.transform).Anchor(new Vector2(1, 1), new Vector2(1, 1), new Vector2(1, 1), new Vector2(-24, -724), new Vector2(196, 84));
+            }, 24);
+            ((RectTransform)viewBtn.transform).Anchor(new Vector2(1, 1), new Vector2(1, 1), new Vector2(1, 1), new Vector2(-18, -536), new Vector2(142, 60));
 
             var frontBtn = UiKit.Button("FrontView", _safe, "Front", Palette.BurgundyBright, () =>
             {
                 if (store != null) store.ToggleExteriorView();
                 AudioDirector.Instance?.Play(Sfx.Tap);
-            }, 30);
-            ((RectTransform)frontBtn.transform).Anchor(new Vector2(1, 1), new Vector2(1, 1), new Vector2(1, 1), new Vector2(-24, -628), new Vector2(196, 84));
+            }, 24);
+            ((RectTransform)frontBtn.transform).Anchor(new Vector2(1, 1), new Vector2(1, 1), new Vector2(1, 1), new Vector2(-18, -468), new Vector2(142, 60));
 
             // Dock additions: Build + Promote join row 2 (Decor lives in the Build tray now).
             var row2 = _dock.Find("Row2");
@@ -218,58 +212,55 @@ namespace RetailBaron.UI
         {
             var bar = UiKit.SkinnedPanel("BuildTray", _safe);
             _layoutBar = bar.rectTransform;
-            _layoutBar.Anchor(new Vector2(0, 0), new Vector2(1, 0), new Vector2(0.5f, 0), new Vector2(0, 16), new Vector2(-32, 526));
-            _layTitle = UiKit.Label("Title", _layoutBar, "BUILD", 38, Palette.Gold, true);
-            _layTitle.rectTransform.Anchor(new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, 1), new Vector2(170, -24), new Vector2(186, 52));
-            _layTitle.resizeTextForBestFit = true; _layTitle.resizeTextMinSize = 24; _layTitle.resizeTextMaxSize = 38;
+            _layoutBar.Anchor(new Vector2(0, 0), new Vector2(1, 0), new Vector2(0.5f, 0), new Vector2(0, 16), new Vector2(-32, 576));
+            _layTitle = UiKit.Label("Title", _layoutBar, "BUILD", 36, Palette.Gold, true);
+            _layTitle.rectTransform.Anchor(new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, 1), new Vector2(148, -22), new Vector2(200, 48));
+            _layTitle.resizeTextForBestFit = true; _layTitle.resizeTextMinSize = 24; _layTitle.resizeTextMaxSize = 36;
             _layTitle.horizontalOverflow = HorizontalWrapMode.Overflow;
-            var paused = UiKit.Label("Paused", _layoutBar, "Store paused — building", 26, Palette.Cream, false);
-            paused.rectTransform.Anchor(new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, 1), new Vector2(356, -30), new Vector2(430, 48));
-            // Reason gets its OWN row (Cycle-1 fix): sharing the title row made
-            // "PLACING…" collide with the paused note and clipped the reason at the
-            // panel's right edge in the f05 proof frame.
-            _layReason = UiKit.Label("Reason", _layoutBar, "", 27, Palette.Cream, false, TextAnchor.UpperLeft);
-            _layReason.rectTransform.Anchor(new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, 1), new Vector2(170, -90), new Vector2(-86, 40));
-            _layReason.resizeTextForBestFit = true; _layReason.resizeTextMinSize = 18; _layReason.resizeTextMaxSize = 27;
-            _layReason.horizontalOverflow = HorizontalWrapMode.Overflow;
+            var paused = UiKit.Label("Paused", _layoutBar, "Store paused — building", 25, Palette.Cream.WithA(0.85f), false);
+            paused.rectTransform.Anchor(new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, 1), new Vector2(354, -28), new Vector2(440, 44));
+            _layReason = UiKit.Label("Reason", _layoutBar, "", 25, Palette.Cream, false, TextAnchor.UpperLeft);
+            _layReason.rectTransform.Anchor(new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, 1), new Vector2(148, -74), new Vector2(-180, 38));
+            _layReason.resizeTextForBestFit = true; _layReason.resizeTextMinSize = 17; _layReason.resizeTextMaxSize = 25;
+            _layReason.horizontalOverflow = HorizontalWrapMode.Wrap;
+            _layReason.verticalOverflow = VerticalWrapMode.Truncate;
 
-            // Prototype 2.3 — the crowned-cart crest stamps the tray header too
-            // (BARON_STYLE §5: the motif, or its gold-rim language, in every view).
             if (art != null && art.vpCrest != null)
             {
                 var crest = UiKit.Panel("Crest", _layoutBar, Color.white, art.vpCrest);
                 crest.type = Image.Type.Simple;
                 crest.raycastTarget = false;
-                crest.rectTransform.Anchor(new Vector2(0, 1), new Vector2(0, 1), new Vector2(0.5f, 1), new Vector2(84, -66), new Vector2(104, 104));
+                crest.rectTransform.Anchor(new Vector2(0, 1), new Vector2(0, 1), new Vector2(0.5f, 1), new Vector2(76, -16), new Vector2(96, 96));
             }
 
             if (UiKit.SkinDivider != null)
             {
                 var div = UiKit.Panel("Divider", _layoutBar, Color.white, UiKit.SkinDivider);
                 div.type = Image.Type.Sliced; div.raycastTarget = false;
-                div.rectTransform.Anchor(new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -212), new Vector2(-56, 22));
+                div.rectTransform.Anchor(new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -190), new Vector2(-56, 18));
             }
             var tabs = UiKit.Rect("Tabs", _layoutBar);
-            tabs.Anchor(new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -140), new Vector2(-48, 66));
-            UiKit.HStack(tabs, 12);
-            // RB-2.8 (#13): the corrected design's category rail — big
-            // picture cards, one per fixture family, plus Decor and Walls & Floor.
+            tabs.Anchor(new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -124), new Vector2(-48, 62));
+            UiKit.HStack(tabs, 10);
             string[] tabNames = { "Shelves", "Cold", "Tables", "Checkout", "Decor", "Lights", "Walls" };
             for (int i = 0; i < 7; i++)
             {
                 int tab = i;
-                _tabBtns[i] = UiKit.Button("Tab" + i, tabs, tabNames[i], Palette.MaroonBright, () => { _trayTab = tab; _traySeenKey = ""; AudioDirector.Instance?.Play(Sfx.Tap); }, 25);
+                _tabBtns[i] = UiKit.Button("Tab" + i, tabs, tabNames[i], Palette.MaroonBright, () => { _trayTab = tab; _traySeenKey = ""; AudioDirector.Instance?.Play(Sfx.Tap); }, 23);
+                _tabBtns[i].Title.resizeTextForBestFit = true;
+                _tabBtns[i].Title.resizeTextMinSize = 15;
+                _tabBtns[i].Title.resizeTextMaxSize = 23;
             }
 
-            // Horizontally scrolling card row (swipe; the right edge fades via the mask).
+            // Horizontally scrolling card row — properly sized to fit 236px cards with zero clipping!
             var view = UiKit.Rect("TrayView", _layoutBar);
-            view.Anchor(new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -218), new Vector2(-40, 198));
+            view.Anchor(new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -210), new Vector2(-40, 248));
             view.gameObject.AddComponent<RectMask2D>();
             var viewImg = view.gameObject.AddComponent<Image>();
-            viewImg.color = new Color(0, 0, 0, 0.12f);
+            viewImg.color = new Color(0, 0, 0, 0.14f);
             _trayContent = UiKit.Rect("TrayContent", view);
-            _trayContent.Anchor(new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(0, 0.5f), Vector2.zero, new Vector2(10, 208));
-            var h = UiKit.HStack(_trayContent, 14, 6, TextAnchor.MiddleLeft);
+            _trayContent.Anchor(new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(0, 0.5f), Vector2.zero, new Vector2(10, 242));
+            var h = UiKit.HStack(_trayContent, 14, 8, TextAnchor.MiddleLeft);
             h.childForceExpandWidth = false; h.childForceExpandHeight = false;
             var fit = _trayContent.gameObject.AddComponent<ContentSizeFitter>();
             fit.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
@@ -279,26 +270,22 @@ namespace RetailBaron.UI
             scroll.movementType = ScrollRect.MovementType.Elastic;
 
             var actions = UiKit.Rect("Actions", _layoutBar);
-            actions.Anchor(new Vector2(0, 0), new Vector2(1, 0), new Vector2(0.5f, 0), new Vector2(0, 14), new Vector2(-48, 92));
-            UiKit.HStack(actions, 10);
-            _layPlace = UiKit.Button("Place", actions, "\u2713 Place", Palette.GoldDeep, () => { store.ConfirmGhost(); AudioDirector.Instance?.Play(Sfx.Purchase); }, 30);
-            _layCancel = UiKit.Button("Cancel", actions, "\u2715 Cancel", Palette.Cream, () => { store.CancelGhost(); AudioDirector.Instance?.Play(Sfx.Tap); }, 30);
-            _layRotate = UiKit.Button("Rotate", actions, "Rotate", Palette.MaroonBright, () => { store.RotateGhostOrSelected(); AudioDirector.Instance?.Play(Sfx.Tap); }, 30);
-            _layTray = UiKit.Button("ToTray", actions, "To Tray", Palette.Walnut, () => { store.RemoveSelectedToTray(); AudioDirector.Instance?.Play(Sfx.Tap); }, 30);
-            UiKit.Button("Quick", actions, "Quick Layout", Palette.Candy, () =>
+            actions.Anchor(new Vector2(0, 0), new Vector2(1, 0), new Vector2(0.5f, 0), new Vector2(0, 18), new Vector2(-48, 86));
+            UiKit.HStack(actions, 12);
+            _layPlace = UiKit.Button("Place", actions, "\u2713 Place", Palette.Go, () => { store.ConfirmGhost(); AudioDirector.Instance?.Play(Sfx.Purchase); }, 30);
+            _layCancel = UiKit.Button("Cancel", actions, "\u2715 Cancel", Palette.Cream, () => { store.CancelGhost(); AudioDirector.Instance?.Play(Sfx.Tap); }, 28);
+            _layRotate = UiKit.Button("Rotate", actions, "Rotate", Palette.MaroonBright, () => { store.RotateGhostOrSelected(); AudioDirector.Instance?.Play(Sfx.Tap); }, 28);
+            _layTray = UiKit.Button("ToTray", actions, "To Tray", Palette.Walnut, () => { store.RemoveSelectedToTray(); AudioDirector.Instance?.Play(Sfx.Tap); }, 28);
+            _layQuick = UiKit.Button("Quick", actions, "Quick", Palette.Candy, () =>
             {
                 game.Sim.QuickLayout();
                 store.RefreshLayoutVisuals();
                 AudioDirector.Instance?.Play(Sfx.Purchase);
-            }, 30);
-            // 2.7 (#20): a Restock action in the Build tray itself — the first
-            // restock OpenBlockReason demands must be performable without leaving
-            // Build mode. It restocks the selected (assigned, placed) shelf and
-            // always reports the result or the reason.
+            }, 28);
             _layRestock = UiKit.Button("Restock", actions, "Restock", Palette.Go, () =>
             {
                 if (store.SelectedShelf != null) RestockShelfWithFeedback27(store.SelectedShelf);
-            }, 30);
+            }, 28);
             _layRestock.OnRefused = () =>
             {
                 var sel = store.SelectedShelf;
@@ -306,11 +293,13 @@ namespace RetailBaron.UI
                     : HudLayout27.RestockReason(game.Sim, sel) ?? "That shelf can't be restocked", new Color(1f, 0.62f, 0.55f), true);
                 Feedback(false, false);
             };
-            _layDone = UiKit.Button("Done", actions, "Done", Palette.GoldDeep, OnLayoutDone, 32);
-            // RB-2.8.1: the Open Store button greys out while opening is
-            // blocked, but a tap on it must still answer plainly — the sim's
-            // OpenBlockReason verbatim (missing register included), never a
-            // silent dead tap.
+            _layDone = UiKit.Button("Done", actions, "Done", Palette.GoldDeep, OnLayoutDone, 30);
+            foreach (var ab in new[] { _layPlace, _layCancel, _layRotate, _layTray, _layQuick, _layRestock, _layDone })
+            {
+                ab.Title.resizeTextForBestFit = true;
+                ab.Title.resizeTextMinSize = 18;
+                ab.Title.resizeTextMaxSize = 30;
+            }
             _layDone.OnRefused = () =>
             {
                 var sim = game.Sim;
@@ -363,6 +352,14 @@ namespace RetailBaron.UI
             store.SetLayoutMode(true);
         }
 
+        /// <summary>Refusal shake, around the card's own place in the row.</summary>
+        void ShakeCard(RectTransform card)
+        {
+            if (card == null) return;
+            if (_shakeCard != null) _shakeCard.anchoredPosition = new Vector2(_shakeHomeX, _shakeCard.anchoredPosition.y);
+            _shakeCard = card; _shakeHomeX = card.anchoredPosition.x; _shakeT = 0.45f;
+        }
+
         // One tray card: big icon block, name, two fact lines, one action button.
         RectTransform TrayCard(Color accent, string iconLetter, string name, string line1, string line2, string action, System.Action onAction, bool affordable)
             => TrayCard(accent, iconLetter, null, name, line1, line2, action, onAction, affordable);
@@ -380,44 +377,48 @@ namespace RetailBaron.UI
             var card = UiKit.Panel("Card", _trayContent, UiKit.SkinCard != null ? Color.white : Palette.Cream, UiKit.SkinCard);
             if (UiKit.SkinCard != null) card.type = Image.Type.Sliced;
             card.raycastTarget = false;
-            card.rectTransform.Size(196, 264);
+            card.rectTransform.Size(236, 224);
             var stripe = UiKit.Panel("Stripe", card.transform, accent);
             stripe.raycastTarget = false;
-            stripe.rectTransform.Anchor(new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), Vector2.zero, new Vector2(0, 18));
+            stripe.rectTransform.Anchor(new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), Vector2.zero, new Vector2(0, 14));
             if (iconSprite != null)
             {
                 var med = UiKit.Panel("Icon", card.transform, Color.white, iconSprite);
                 med.raycastTarget = false;
-                med.rectTransform.Anchor(new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, 1), new Vector2(8, -24), new Vector2(84, 84));
+                med.rectTransform.Anchor(new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, 1), new Vector2(10, -20), new Vector2(70, 70));
             }
             else
             {
                 var icon = UiKit.Panel("Icon", card.transform, accent, UiKit.CircleSprite);
                 icon.raycastTarget = false;
-                icon.rectTransform.Anchor(new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, 1), new Vector2(14, -30), new Vector2(64, 64));
-                var letter = UiKit.Label("Letter", icon.transform, iconLetter, 36, Color.white, true, TextAnchor.MiddleCenter);
+                icon.rectTransform.Anchor(new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, 1), new Vector2(12, -24), new Vector2(60, 60));
+                var letter = UiKit.Label("Letter", icon.transform, iconLetter, 32, Color.white, true, TextAnchor.MiddleCenter);
                 letter.rectTransform.Stretch();
             }
-            var nm = UiKit.Label("Name", card.transform, name, 29, Palette.InkNavy, true);
-            nm.rectTransform.Anchor(new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, 1), new Vector2(iconSprite != null ? 100 : 88, -34), new Vector2(iconSprite != null ? -108 : -96, 62));
-            var l1 = UiKit.Label("L1", card.transform, line1, 25, Palette.InkNavySoft);
-            l1.rectTransform.Anchor(new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, 1), new Vector2(24, -102), new Vector2(-34, 40));
-            l1.resizeTextForBestFit = true; l1.resizeTextMinSize = 17; l1.resizeTextMaxSize = 25; l1.horizontalOverflow = HorizontalWrapMode.Overflow;
-            var l2 = UiKit.Label("L2", card.transform, line2, 25, Palette.GoldDeep, true);
-            l2.rectTransform.Anchor(new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, 1), new Vector2(24, -140), new Vector2(-34, 40));
-            l2.resizeTextForBestFit = true; l2.resizeTextMinSize = 17; l2.resizeTextMaxSize = 25; l2.horizontalOverflow = HorizontalWrapMode.Overflow;
-            var btn = UiKit.Button("Act", card.transform, action, affordable ? Palette.GoldDeep : Palette.Disabled, () => onAction(), 28);
+            var nm = UiKit.Label("Name", card.transform, name, 25, Palette.InkNavy, true);
+            nm.rectTransform.Anchor(new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, 1), new Vector2(iconSprite != null ? 86 : 80, -20), new Vector2(iconSprite != null ? -98 : -92, 66));
+            nm.resizeTextForBestFit = true; nm.resizeTextMinSize = 17; nm.resizeTextMaxSize = 25;
+            nm.horizontalOverflow = HorizontalWrapMode.Wrap; nm.verticalOverflow = VerticalWrapMode.Truncate;
+            var l1 = UiKit.Label("L1", card.transform, line1, 20, new Color(0.26f, 0.15f, 0.10f), true);
+            l1.rectTransform.Anchor(new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, 1), new Vector2(14, -88), new Vector2(-28, 32));
+            l1.resizeTextForBestFit = true; l1.resizeTextMinSize = 13; l1.resizeTextMaxSize = 20;
+            l1.horizontalOverflow = HorizontalWrapMode.Wrap; l1.verticalOverflow = VerticalWrapMode.Truncate;
+            var l2 = UiKit.Label("L2", card.transform, line2, 18, new Color(0.56f, 0.12f, 0.15f), true);
+            l2.rectTransform.Anchor(new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, 1), new Vector2(14, -120), new Vector2(-28, 42));
+            l2.resizeTextForBestFit = true; l2.resizeTextMinSize = 12; l2.resizeTextMaxSize = 18;
+            l2.horizontalOverflow = HorizontalWrapMode.Wrap; l2.verticalOverflow = VerticalWrapMode.Truncate;
+            var btn = UiKit.Button("Act", card.transform, action, affordable ? Palette.GoldDeep : Palette.Disabled, () => onAction(), 25);
+            btn.Title.resizeTextForBestFit = true; btn.Title.resizeTextMinSize = 16; btn.Title.resizeTextMaxSize = 25;
             if (action2 == null)
             {
-                ((RectTransform)btn.transform).Anchor(new Vector2(0, 0), new Vector2(1, 0), new Vector2(0.5f, 0), new Vector2(0, 8), new Vector2(-20, 52));
+                ((RectTransform)btn.transform).Anchor(new Vector2(0, 0), new Vector2(1, 0), new Vector2(0.5f, 0), new Vector2(0, 10), new Vector2(-24, 52));
             }
             else
             {
-                // Two actions share the card's foot: the main verb keeps the
-                // gold majority, the secondary (Sell) is candy beside it.
-                ((RectTransform)btn.transform).Anchor(new Vector2(0, 0), new Vector2(0.55f, 0), new Vector2(0.5f, 0), new Vector2(6, 8), new Vector2(-14, 52));
-                var btn2 = UiKit.Button("Act2", card.transform, action2, Palette.Candy, () => onAction2(), 23);
-                ((RectTransform)btn2.transform).Anchor(new Vector2(0.55f, 0), new Vector2(1, 0), new Vector2(0.5f, 0), new Vector2(-6, 8), new Vector2(-14, 52));
+                ((RectTransform)btn.transform).Anchor(new Vector2(0, 0), new Vector2(0.54f, 0), new Vector2(0.5f, 0), new Vector2(6, 10), new Vector2(-16, 52));
+                var btn2 = UiKit.Button("Act2", card.transform, action2, Palette.Candy, () => onAction2(), 21);
+                btn2.Title.resizeTextForBestFit = true; btn2.Title.resizeTextMinSize = 14; btn2.Title.resizeTextMaxSize = 21;
+                ((RectTransform)btn2.transform).Anchor(new Vector2(0.54f, 0), new Vector2(1, 0), new Vector2(0.5f, 0), new Vector2(-6, 10), new Vector2(-16, 52));
             }
             if (!affordable) btn.OnRefused = () => onAction();
             return card.rectTransform;
@@ -502,7 +503,7 @@ namespace RetailBaron.UI
                     {
                         Toast(why ?? "Can't buy the register yet", new Color(1f, 0.62f, 0.55f), true);
                         Feedback(false);
-                        _shakeCard = card; _shakeT = 0.45f;
+                        ShakeCard(card);
                     }
                 }, s.Cash >= cost);
             }
@@ -597,11 +598,12 @@ namespace RetailBaron.UI
                         var fd = fdef;
                         int cost = s.FixtureCost(fd.kind);
                         var compat = s.CompatibleProducts(fd.kind);
-                        string goods = compat.Count == 0 ? "Unlocks with its department"
+                        bool locked = s.FixtureLockedReason(fd.kind) != null;
+                        string goods = locked ? "Opens at Tier " + s.FirstDepartmentFor(fd.kind)?.tier
                             : "Stocks: " + string.Join(", ", compat.GetRange(0, Math.Min(3, compat.Count)).ConvertAll(i => s.E.products[i].name)) + (compat.Count > 3 ? "…" : "");
                         RectTransform card = null;
                         card = TrayCard(Palette.Maroon, fd.name.Substring(0, 1), art != null ? art.FixtureIcon(fd.kind) : null, fd.name,
-                            UiKit.Money(cost) + " · holds " + fd.cap, goods, "Buy", () =>
+                            UiKit.Money(cost) + " · holds " + fd.cap, goods, locked ? "Locked" : "Buy", () =>
                         {
                             if (s.TryBuyFixture(fd.kind, out var why))
                             {
@@ -615,9 +617,9 @@ namespace RetailBaron.UI
                             {
                                 Toast(why ?? "Can't buy that yet", new Color(1f, 0.62f, 0.55f), true);
                                 Feedback(false);
-                                _shakeCard = card; _shakeT = 0.45f;
+                                ShakeCard(card);
                             }
-                        }, s.Cash >= cost);
+                        }, !locked && s.Cash >= cost);
                     }
                 }
             }
@@ -1025,14 +1027,14 @@ namespace RetailBaron.UI
             {
                 _shakeT -= dt;
                 var ap = _shakeCard.anchoredPosition;
-                ap.x = Mathf.Sin(_shakeT * 60f) * 10f * Mathf.Clamp01(_shakeT * 3f);
+                ap.x = _shakeHomeX + Mathf.Sin(_shakeT * 60f) * 10f * Mathf.Clamp01(_shakeT * 3f);
                 _shakeCard.anchoredPosition = ap;
-                if (_shakeT <= 0) { ap.x = 0; _shakeCard.anchoredPosition = ap; _shakeCard = null; }
+                if (_shakeT <= 0) { ap.x = _shakeHomeX; _shakeCard.anchoredPosition = ap; _shakeCard = null; }
             }
             if (_ftueRoot != null)
             {
                 var ap = _ftueRoot.anchoredPosition;
-                float want = showBar ? 560f : 362f; // tray grew 470 -> 526 tall in the Cycle-1 header fix
+                float want = showBar ? 604f : 362f;
                 if (!Mathf.Approximately(ap.y, want)) _ftueRoot.anchoredPosition = new Vector2(ap.x, want);
             }
             if (showBar)
@@ -1067,11 +1069,22 @@ namespace RetailBaron.UI
                 }
                 _layReason.text = reason;
                 _layReason.color = rc;
-                _layRotate.interactable = store.GhostActive || store.SelectedShelf != null;
+                // Contextual Build bar (UI_ORGANIZATION_MAP §6): placing a ghost shows
+                // 3 wide buttons (Place · Rotate · Cancel); browsing shows 5 wide buttons
+                // (Rotate · To Tray · Quick · Restock · Done) — zero cramped wrapping!
+                bool ghost = store.GhostActive;
+                if (_layPlace.gameObject.activeSelf != ghost) _layPlace.gameObject.SetActive(ghost);
+                if (_layCancel.gameObject.activeSelf != ghost) _layCancel.gameObject.SetActive(ghost);
+                if (_layTray.gameObject.activeSelf != !ghost) _layTray.gameObject.SetActive(!ghost);
+                if (_layQuick != null && _layQuick.gameObject.activeSelf != !ghost) _layQuick.gameObject.SetActive(!ghost);
+                if (_layRestock != null && _layRestock.gameObject.activeSelf != !ghost) _layRestock.gameObject.SetActive(!ghost);
+                if (_layDone.gameObject.activeSelf != !ghost) _layDone.gameObject.SetActive(!ghost);
+
+                _layRotate.interactable = ghost || store.SelectedShelf != null;
                 _layTray.interactable = store.SelectedShelf != null && store.GhostShelf == null;
-                _layPlace.interactable = store.GhostActive && store.GhostReason == null;
+                _layPlace.interactable = ghost && store.GhostReason == null;
                 _layPlace.Highlight = _layPlace.interactable;
-                _layCancel.interactable = store.GhostActive;
+                _layCancel.interactable = ghost;
                 if (_layRestock != null)
                 {
                     var sel = store.SelectedShelf;

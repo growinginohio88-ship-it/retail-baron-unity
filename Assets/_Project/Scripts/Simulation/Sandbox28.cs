@@ -181,6 +181,17 @@ namespace RetailBaron.Simulation
             else e.percent = percent;
         }
 
+        /// <summary>Take the other store's free choices — looks, music and
+        /// comfort — but nothing that was bought (tiles, parcels, gear, tiers).</summary>
+        public void CopyPreferences(SandboxSettings from)
+        {
+            SignStyle = from.SignStyle; SignSize = from.SignSize; SignColor = from.SignColor;
+            WallColor = from.WallColor; FloorColor = from.FloorColor; RoofColor = from.RoofColor; TrimColor = from.TrimColor;
+            UniformColor = from.UniformColor; MusicChoice = from.MusicChoice;
+            DayLength = from.DayLength; CarryAid = from.CarryAid; OfflineCapIdx = from.OfflineCapIdx;
+            HelperHints = from.HelperHints; AutoCollect = from.AutoCollect;
+        }
+
         public SandboxSettings Copy()
         {
             var c = (SandboxSettings)MemberwiseClone();

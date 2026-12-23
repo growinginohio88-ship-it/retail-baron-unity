@@ -1,0 +1,54 @@
+using System.Collections.Generic;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+
+namespace RetailBaron.Tests
+{
+    /// <summary>
+    /// RB-2.8.4 Baron Hero invariants: verifies the bespoke icon-faithful
+    /// Baron prefab carries every tailored skinned mesh, real eyelid blink
+    /// blendshapes, RB/BaronHero shader, zero missing refs, and zero canes.
+    /// </summary>
+    public class BaronHero284Tests
+    {
+        const string PrefabPath = "Assets/_Project/Resources/Cast282/Baron.prefab";
+
+        [Test]
+        public void BaronHeroPrefabHasAllTailoredPartsAndBlinkShapes()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
+            Assert.IsNotNull(prefab, "Baron.prefab must exist at " + PrefabPath);
+
+            var smrs = prefab.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+            var names = new HashSet<string>();
+            SkinnedMeshRenderer body0 = null;
+            foreach (var smr in smrs)
+            {
+                Assert.IsNotNull(smr.sharedMesh, $"SMR {smr.name} must have a valid mesh");
+                Assert.Greater(smr.sharedMesh.vertexCount, 0, $"SMR {smr.name} mesh must be non-empty");
+                Assert.IsNotNull(smr.sharedMaterial, $"SMR {smr.name} must have a valid material");
+                names.Add(smr.name);
+                if (smr.name == "Ch01_Body_LOD0") body0 = smr;
+            }
+
+            string[] required =
+            {
+                "Ch01_Body_LOD0", "BaronHair_LOD0", "BaronHat_LOD0", "BaronHatBand_LOD0",
+                "BaronMonocle_LOD0", "BaronMonocleGlass_LOD0", "BaronShirt_LOD0", "BaronTie_LOD0",
+                "BaronWaistcoat_LOD0", "BaronCoat_LOD0", "BaronLapels_LOD0", "BaronGold_LOD0",
+                "BaronPocketSquare_LOD0", "BaronPants_LOD0", "BaronShoes_LOD0", "BaronSocks_LOD0",
+            };
+            foreach (var req in required)
+                Assert.IsTrue(names.Contains(req), "Missing tailored 2.8.4 Baron mesh: " + req);
+
+            Assert.IsNotNull(body0, "Ch01_Body_LOD0 missing");
+            Assert.AreEqual("RB/BaronHero", body0.sharedMaterial.shader.name, "Baron body must use RB/BaronHero");
+            Assert.GreaterOrEqual(body0.sharedMesh.GetBlendShapeIndex("Eye_Blink_L"), 0, "Eye_Blink_L blendshape required");
+            Assert.GreaterOrEqual(body0.sharedMesh.GetBlendShapeIndex("Eye_Blink_R"), 0, "Eye_Blink_R blendshape required");
+
+            foreach (var tr in prefab.GetComponentsInChildren<Transform>(true))
+                Assert.IsFalse(tr.name.ToLowerInvariant().Contains("cane"), "Baron must NEVER carry a cane");
+        }
+    }
+}

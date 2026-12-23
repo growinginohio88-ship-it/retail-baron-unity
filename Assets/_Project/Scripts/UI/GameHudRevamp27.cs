@@ -23,9 +23,9 @@ namespace RetailBaron.UI
         // Reserved lanes (1080-wide reference space, offsets measured down from the
         // safe area's top edge, exactly like the rest of the HUD).
         public const float Margin = 24f;
-        public const float TopBarHeight = 124f;
-        public const float LaneGap = 8f;
-        public const float GoalLaneHeight = 104f;
+        public const float TopBarHeight = 122f;
+        public const float LaneGap = 6f;
+        public const float GoalLaneHeight = 96f;
         /// <summary>Y offset (negative = down) of the goal lane's top edge.</summary>
         public const float GoalLaneTop = -(TopBarHeight + LaneGap);
         /// <summary>Y offset of the bottom edge of the goal lane — the notice stack starts here.</summary>
@@ -151,10 +151,10 @@ namespace RetailBaron.UI
             var list = new List<NoticeSlot>();
             float y = GoalLaneBottom - LaneGap;
             void Add(string id, bool on, float h) { if (!on) return; list.Add(new NoticeSlot { Id = id, Top = y, Height = h }); y -= h + LaneGap; }
-            Add("bottleneck", bottleneck, 58f);
-            Add("demand", demand, 58f); // Phase 3: parking/rep/footfall, always on
-            Add("combo", combo, 84f);
-            Add("rush", rush, 80f);
+            Add("bottleneck", bottleneck, 44f);
+            Add("demand", demand, 42f); // Phase 3: parking/lighting/footfall, sleek compact ribbon
+            Add("combo", combo, 68f);
+            Add("rush", rush, 68f);
             Add("setup", setup, 176f);
             return list;
         }
@@ -355,7 +355,12 @@ namespace RetailBaron.UI
             // draw over the _rep label, whose rect stretched the pill's full
             // width — "Rep 73% · rising" started underneath it. Inset the
             // label past the dot instead (72 = 12 offset + 52 dot + 8 gap).
-            if (_rep != null) _rep.rectTransform.Stretch(72, 12, 8, 40);
+            if (_rep != null) _rep.rectTransform.Stretch(72, 12, 8, 42);
+            if (_repFill != null && _repFill.transform.parent != null)
+            {
+                var rbar = (RectTransform)_repFill.transform.parent;
+                rbar.Anchor(new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 0), new Vector2(72, 16), new Vector2(-88, 22));
+            }
 
             // Rank chip (slot 2): crown + rank name; the old free-floating tier label
             // moves inside it so it can never drift over the portrait again.
@@ -394,6 +399,9 @@ namespace RetailBaron.UI
                 _repFace27.type = Image.Type.Simple;
                 _repFace27.raycastTarget = false;
                 _repFace27.rectTransform.Anchor(new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(12, 0), new Vector2(52, 52));
+                var repStar = UiKit.Label("Star", _repFace27.transform, "\u2605", 30, Palette.Cream, true, TextAnchor.MiddleCenter);
+                repStar.raycastTarget = false;
+                repStar.rectTransform.Stretch();
                 // Rep pill tap = the four-factor breakdown (map §3), in plain words.
                 var repImg = repT.GetComponent<Image>();
                 if (repImg != null)
@@ -495,7 +503,7 @@ namespace RetailBaron.UI
                 // Below the deepest possible notice stack (bottleneck+combo+rush
                 // bottom out at −482; bottleneck+setup at −486), so a toast can
                 // never cover a notice, the medallion, or the dock.
-                _toast.anchoredPosition = new Vector2(0, -566); // +66 for the Phase 3 demand pill
+                _toast.anchoredPosition = new Vector2(0, -476); // sleekly below the tightened notice stack
             }
 
             LayoutNotices27(true);

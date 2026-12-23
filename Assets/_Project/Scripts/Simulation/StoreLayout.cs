@@ -25,11 +25,13 @@ namespace RetailBaron.Simulation
         /// <summary>BFS route over the grid, destination clamped to walkable
         /// ground (LayoutGrid.Route). Empty = unreachable; there is no
         /// fixture-ignoring fallback any more.</summary>
-        public List<Vec2> Route(bool[,] blocked, Vec2 from, Vec2 to) => Grid.Route(blocked, from, to);
+        public List<Vec2> Route(CellMap blocked, Vec2 from, Vec2 to) => Grid.Route(blocked, from, to);
 
         public float CorridorZ(int row) => _e.shelfRows[row] + 0.9f;
         public Vec2 StockerHome => new Vec2(4.6f, CorridorZ(1));
-        public Vec2 DoorPos(TierDef tier) => new Vec2(-3.6f, tier.floorSize / 2f - 0.45f);
+        /// <summary>Where shoppers arrive and leave: on the pavement outside the
+        /// entrance, however far floor tiles have pushed the front wall.</summary>
+        public Vec2 DoorPos(TierDef tier) => new Vec2(-3.6f, System.Math.Max(tier.floorSize / 2f - 0.45f, Grid.FloorRect.MaxZ + 0.8f));
         public Vec2 ShelfPos(ShelfSlotDef slot) => new Vec2(_e.shelfColumns[slot.col], _e.shelfRows[slot.row]);
 
         public static Vec2 QueueSlotPos(int i)

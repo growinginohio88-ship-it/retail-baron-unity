@@ -197,9 +197,10 @@ namespace RetailBaron.Simulation
 
         static void Publish(StoreSimulation main, StoreSimulation b)
         {
-            // Ledger, warehouse and supplier choice are shared references; cash is the
-            // one value type that has to be written back.
+            // Ledger and warehouse are shared references; cash and the supplier
+            // choice are value types that have to be written back.
             main.Cash = b.Cash;
+            main.CompareSuppliers = b.CompareSuppliers; // toggled from a branch visit, it is still the company's one choice
         }
 
         /// <summary>Trade every branch once, in order, against the shared company state.</summary>
@@ -270,9 +271,9 @@ namespace RetailBaron.Simulation
             // first legal spot on the floor. No legal spot, no charge.
             var (ax, az) = LayoutGrid.AnchorForCentre(b.Layout.ShelfPos(shelf.Slot), 0);
             bool placed = b.TryPlaceShelf(shelf, ax, az, 0, out _);
-            for (int cx = 0; cx < LayoutGrid.Width && !placed; cx++)
-                for (int cz = 0; cz < LayoutGrid.Height && !placed; cz++)
-                    placed = b.TryPlaceShelf(shelf, cx, cz, 0, out _);
+            if (!placed)
+                foreach (var (cx, cz) in b.Layout.Grid.FloorCells())
+                    if (b.TryPlaceShelf(shelf, cx, cz, 0, out _)) { placed = true; break; }
             if (!placed) { b.Shelves.Remove(shelf); reason = "No room for it in that store right now."; Publish(main, b); return false; }
             double stockInvoice = StoreSimulation.RoundMoney(shelf.MaxStock * shelf.Product.unitCost);
             b.Cash = StoreSimulation.RoundMoney(b.Cash - price);
@@ -384,10 +385,12 @@ namespace RetailBaron.Simulation
                 foreach (var lot in b.Warehouse.Snapshot())
                     if (lot.recovered) main.Warehouse.ReturnOwned(lot.productId, lot.units, lot.cost);
                 b.GoalIdx = main.E.goals.Count;
-                b.StoreOpen = true; b.SetupDone = true; b.IsBranch = true;
+                b.StoreOpen = b.RegisterPlaced; b.SetupDone = true; b.IsBranch = true; // no till, no trading (and no bills)
                 b.HighestRankBonused = main.E.tiers.Count;
+                main.Cash = StoreSimulation.RoundMoney(main.Cash + b.Cash); // a branch has no wallet: a till refunded by Restore is company money
                 if (string.IsNullOrWhiteSpace(b.StoreName)) b.StoreName = "Branch " + (company._branches.Count + 1);
                 Attach(main, b);
+                b.ClearStockroomGround(); // the shared warehouse may have grown since this store was laid out
                 company._branches.Add(b);
             }
             // RB-W5: ownership is restored up to the hard cap regardless of the

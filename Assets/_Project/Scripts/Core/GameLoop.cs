@@ -196,6 +196,7 @@ namespace RetailBaron.Core
             SaveService.Delete();
             var fresh = StoreSimulation.NewGame(Economy);
             fresh.BeginPlacement();
+            Economy.maxOfflineMins = fresh.Sandbox.OfflineCapHours * 60f; // the old game's cap must not outlive it
             SetSim(fresh);
             Save();
         }

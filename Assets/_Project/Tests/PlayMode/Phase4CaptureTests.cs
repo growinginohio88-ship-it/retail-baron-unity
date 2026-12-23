@@ -90,11 +90,11 @@ namespace RetailBaron.Tests.PlayMode
                 var go = GameObject.Find("Play");
                 return go != null && go.activeInHierarchy;
             }, 20f, "title PLAY");
-            // Title carries the 2.8.2 label.
+            // Title carries the shipped version.
             bool sawVersion = false;
             foreach (var t in UnityEngine.Object.FindObjectsByType<Text>(FindObjectsSortMode.None))
-                if (t.text != null && t.text.Contains("v2.8.2")) sawVersion = true;
-            Assert.IsTrue(sawVersion, "title shows v2.8.2");
+                if (t.text != null && t.text.Contains("v" + Application.version)) sawVersion = true;
+            Assert.IsTrue(sawVersion, "title shows the app version");
             Sim.FtueStep = FtueTracker.DoneStep;
             Sim.CameraCoachShown = true;
             Sim.CashierCoachShown = true;

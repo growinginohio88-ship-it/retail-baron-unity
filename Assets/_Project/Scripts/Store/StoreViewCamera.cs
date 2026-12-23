@@ -190,16 +190,17 @@ namespace RetailBaron.Store
             if (_gridOverlay != null) { Destroy(_gridOverlay); _gridOverlay = null; _overlayTier = -1; }
             if (!LayoutMode || _sim == null || _root == null) return;
             _overlayTier = _sim.Tier;
-            // RB-2.8.2: overlay covers the whole 23x17 grid; cells light by
+            // RB-2.8.2: overlay covers the whole grid; cells light by
             // the footprint rect (parcels included) via Grid.InFloor.
-            int px = LayoutGrid.Width * 32, pz = LayoutGrid.Height * 32;
+            int cols32 = LayoutGrid.Width - LayoutGrid.MinCellX, rows32 = LayoutGrid.Height - LayoutGrid.MinCellZ;
+            int px = cols32 * 32, pz = rows32 * 32;
             var tex = new Texture2D(px, pz, TextureFormat.RGBA32, false);
             var cols = new Color32[px * pz];
             var line = new Color32(242, 193, 78, 150);
             // Placement highlights (Mark's spec): with an item in hand, every cell is coloured
             // by the SAME validity function the commit uses — legal anchors glow gold-green,
             // illegal floor cells dim red. No parallel guesswork.
-            bool[,] glow = null;
+            CellMap glow = null;
             if (GhostActive && GhostLight == null) glow = ComputeGlow(); // lights glow by anchor discs
             var origCells = new System.Collections.Generic.HashSet<(int, int)>();
             if (_hasOrig)
@@ -211,7 +212,7 @@ namespace RetailBaron.Store
             for (int y = 0; y < pz; y++)
                 for (int x = 0; x < px; x++)
                 {
-                    int cellX = x / 32, cellZ = y / 32;
+                    int cellX = x / 32 + LayoutGrid.MinCellX, cellZ = y / 32 + LayoutGrid.MinCellZ;
                     bool inFloor = _sim.Layout.Grid.InFloor(cellX, cellZ);
                     bool onLine = x % 32 < 2 || y % 32 < 2;
                     var col = inFloor && onLine ? line : new Color32(0, 0, 0, 0);
@@ -229,20 +230,18 @@ namespace RetailBaron.Store
             var mat = new Material(Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard"))
             { mainTexture = tex };
             mat.SetFloat("_Surface", 1f); mat.SetOverrideTag("RenderType", "Transparent"); mat.renderQueue = 2900; mat.SetInt("_ZWrite", 0);
-            _gridOverlay = Quad(_root, new Vector3(LayoutGrid.OriginX + LayoutGrid.Width / 2f, 0.05f, LayoutGrid.OriginZ + LayoutGrid.Height / 2f), new Vector2(LayoutGrid.Width, LayoutGrid.Height), mat, "GridOverlay");
+            _gridOverlay = Quad(_root, new Vector3(LayoutGrid.OriginX + LayoutGrid.MinCellX + cols32 / 2f, 0.05f, LayoutGrid.OriginZ + LayoutGrid.MinCellZ + rows32 / 2f), new Vector2(cols32, rows32), mat, "GridOverlay");
             _gridOverlay.transform.localRotation = Quaternion.Euler(-90, 0, 0);
         }
 
         // ---------------------------------------------------------------- ghost lifecycle
         /// <summary>Per-cell legal-anchor map for the item in hand, computed from the very
         /// reason functions Place/✓ will use (single source of truth).</summary>
-        bool[,] ComputeGlow()
+        CellMap ComputeGlow()
         {
-            var glow = new bool[LayoutGrid.Width, LayoutGrid.Height];
-            for (int cx = 0; cx < LayoutGrid.Width; cx++)
-                for (int cz = 0; cz < LayoutGrid.Height; cz++)
+            var glow = new CellMap();
+            foreach (var (cx, cz) in _sim.Layout.Grid.FloorCells())
                 {
-                    if (!_sim.Layout.Grid.InFloor(cx, cz)) continue;
                     string r;
                     if (GhostShelf != null) r = _sim.ShelfPlacementReason(GhostShelf, cx, cz, _ghostRot);
                     else if (GhostCheckout) r = _sim.CheckoutPlacementReason(cx, cz, _ghostRot);

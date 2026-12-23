@@ -98,7 +98,77 @@ namespace RetailBaron.UI
             var f = Panel("Face", rim.transform, face, sprite);
             f.raycastTarget = false;
             f.rectTransform.Stretch(3, 3, 3, 3);
+            var gleam = Panel("Gleam", f.transform, new Color(1f, 0.98f, 0.92f, 0.08f), sprite ?? RoundSprite);
+            gleam.raycastTarget = false;
+            gleam.rectTransform.Anchor(new Vector2(0, 0.56f), new Vector2(1, 1), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(-10, -6));
             return rim;
+        }
+
+        static Sprite _sunburstSprite;
+        /// <summary>Procedural Baron Deco title backdrop: radial crimson-to-burgundy vignette
+        /// with soft golden Art Deco sunburst rays radiating from the emblem centre.</summary>
+        public static Sprite SunburstBackdropSprite
+        {
+            get
+            {
+                if (_sunburstSprite != null) return _sunburstSprite;
+                const int W = 256, H = 448;
+                var tex = new Texture2D(W, H, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+                var px = new Color32[W * H];
+                float cx = W * 0.5f, cy = H * 0.67f;
+                for (int y = 0; y < H; y++)
+                {
+                    for (int x = 0; x < W; x++)
+                    {
+                        float dx = (x + 0.5f - cx) / (W * 0.5f);
+                        float dy = (y + 0.5f - cy) / (H * 0.5f);
+                        float dist = Mathf.Sqrt(dx * dx + dy * dy * 1.15f);
+                        // Warm candy-apple radial centre fading to rich deep burgundy edges
+                        float rad = Mathf.Clamp01(dist * 0.85f);
+                        Color baseCol = Color.Lerp(new Color(0.84f, 0.19f, 0.21f), new Color(0.36f, 0.05f, 0.10f), rad * rad);
+                        // Subtle 16-ray Art Deco golden sunburst behind the emblem
+                        float angle = Mathf.Atan2(dy, dx);
+                        float ray = 0.5f + 0.5f * Mathf.Cos(angle * 16f);
+                        ray = ray * ray * ray;
+                        float rayFade = Mathf.Clamp01(1f - dist * 0.68f) * Mathf.Clamp01(dist * 3.2f);
+                        Color col = Color.Lerp(baseCol, new Color(0.98f, 0.78f, 0.34f), ray * rayFade * 0.22f);
+                        // Soft warm core glow behind the crest
+                        float glow = Mathf.Exp(-dist * dist * 4.2f);
+                        col = Color.Lerp(col, new Color(1f, 0.86f, 0.48f), glow * 0.32f);
+                        px[y * W + x] = (Color32)col;
+                    }
+                }
+                tex.SetPixels32(px);
+                tex.Apply(false, true);
+                _sunburstSprite = Sprite.Create(tex, new Rect(0, 0, W, H), new Vector2(0.5f, 0.5f));
+                return _sunburstSprite;
+            }
+        }
+
+        static Sprite _radialGlowSprite;
+        public static Sprite RadialGlowSprite
+        {
+            get
+            {
+                if (_radialGlowSprite != null) return _radialGlowSprite;
+                const int N = 128;
+                var tex = new Texture2D(N, N, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+                var px = new Color32[N * N];
+                for (int y = 0; y < N; y++)
+                    for (int x = 0; x < N; x++)
+                    {
+                        float dx = (x + 0.5f) / N * 2f - 1f;
+                        float dy = (y + 0.5f) / N * 2f - 1f;
+                        float d = Mathf.Sqrt(dx * dx + dy * dy);
+                        float a = Mathf.Clamp01(1f - d);
+                        a = a * a * (3f - 2f * a);
+                        px[y * N + x] = new Color32(255, 232, 160, (byte)(a * 255));
+                    }
+                tex.SetPixels32(px);
+                tex.Apply(false, true);
+                _radialGlowSprite = Sprite.Create(tex, new Rect(0, 0, N, N), new Vector2(0.5f, 0.5f));
+                return _radialGlowSprite;
+            }
         }
 
         public static void Init(Font display, Font body)
@@ -228,22 +298,27 @@ namespace RetailBaron.UI
         public static UiButton Button(string name, Transform parent, string title, Color face, UnityAction onClick, int titleSize = 30)
         {
             var root = Rect(name, parent);
-            var lip = Panel("Lip", root, Color.Lerp(face, Color.black, 0.45f));
+            var lip = Panel("Lip", root, Color.Lerp(face, Color.black, 0.50f));
             lip.raycastTarget = false;
-            lip.rectTransform.Stretch(0, 0, 6, 0);
+            lip.rectTransform.Stretch(0, 0, 7, 0);
             var group = Rect("FaceGroup", root);
-            group.Stretch(0, 0, 0, 6);
+            group.Stretch(0, 0, 0, 7);
             var rim = Panel("Rim", group, UiButton.RimFor(face));
             rim.raycastTarget = false;
             rim.rectTransform.Stretch();
             var faceImg = Panel("Face", group, face);
             faceImg.rectTransform.Stretch(3, 3, 3, 3);
-            var gloss = Panel("Gloss", group, new Color(1, 1, 1, 0.09f), PillSprite);
+            var gloss = Panel("Gloss", group, new Color(1f, 0.99f, 0.94f, 0.16f), PillSprite);
             gloss.type = Image.Type.Sliced;
             gloss.raycastTarget = false;
-            gloss.rectTransform.Anchor(new Vector2(0, 0.58f), new Vector2(1, 1), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(-24, -14));
+            gloss.rectTransform.Anchor(new Vector2(0, 0.55f), new Vector2(1, 1), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(-18, -10));
+            var shade = Panel("BottomShade", group, new Color(0.12f, 0.02f, 0.04f, 0.14f), RoundSprite);
+            shade.type = Image.Type.Sliced;
+            shade.raycastTarget = false;
+            shade.rectTransform.Anchor(new Vector2(0, 0), new Vector2(1, 0.28f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(-8, -6));
             var title_ = Label("Title", faceImg.transform, title, titleSize, UiButton.TitleFor(face), true, TextAnchor.MiddleCenter);
             title_.rectTransform.Stretch(10, 10, 4, 4);
+            if (UiButton.TitleFor(face) == Palette.Cream) Shadow(title_, 2f, 0.42f);
             var b = root.gameObject.AddComponent<UiButton>();
             b.Setup(faceImg, lip, rim, group, title_, face, onClick);
             return b;
@@ -260,6 +335,9 @@ namespace RetailBaron.UI
             f.fillMethod = Image.FillMethod.Horizontal;
             f.fillOrigin = 0;
             f.fillAmount = 0;
+            var gleam = Panel("BarGleam", bg.transform, new Color(1f, 1f, 1f, 0.18f), PillSprite);
+            gleam.raycastTarget = false;
+            gleam.rectTransform.Anchor(new Vector2(0, 0.52f), new Vector2(1, 1), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(-10, -6));
             return f;
         }
 

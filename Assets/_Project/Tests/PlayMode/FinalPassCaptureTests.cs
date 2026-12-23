@@ -177,7 +177,7 @@ namespace RetailBaron.Tests.PlayMode
             // ---- the tidiness pill follows Cleanliness ----
             var tidy = GameObject.Find("Tidy");
             Assert.IsNotNull(tidy, "the Tidy pill exists in the HUD (FINAL-2.5 VFX-1)");
-            var tidyLabel = tidy.GetComponentInChildren<Text>(true);
+            var tidyLabel = tidy.transform.Find("Label")?.GetComponent<Text>(); // the first Text in the pill is its icon
             Assert.IsNotNull(tidyLabel);
             Sim.Cleanliness = 95f;
             yield return new WaitForSecondsRealtime(0.4f);
