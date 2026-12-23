@@ -72,6 +72,7 @@ namespace RetailBaron.UI
                             Toast(d.name + " bought — tap a glowing anchor to hang it",
                                 Palette.GoldDeep, true);
                             AudioDirector.Instance?.Play(Sfx.Purchase);
+                            _traySeenKey = "";
                         }
                         else
                         {
@@ -80,7 +81,6 @@ namespace RetailBaron.UI
                             Feedback(false);
                             ShakeCard(card);
                         }
-                        _traySeenKey = "";
                     }, block == null);
             }
 

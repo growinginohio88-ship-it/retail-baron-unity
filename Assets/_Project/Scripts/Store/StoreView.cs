@@ -1165,7 +1165,7 @@ namespace RetailBaron.Store
             var tier = _sim.TierDef;
             float half = tier.floorSize / 2f;
             float centreZ = -tier.floorSize * 0.25f + 1.5f;
-            float backZ = centreZ - half, frontZ = centreZ + half;
+            float frontZ = _sim.Footprint.MaxZ;
             switch (i)
             {
                 case 1:

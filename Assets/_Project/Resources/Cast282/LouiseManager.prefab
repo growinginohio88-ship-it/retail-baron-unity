@@ -181,7 +181,7 @@ PrefabInstance:
       addedObject: {fileID: 4900076617080390757}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 742f93472f1faa81896a53377f5be863, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 7519062434199795467}
+      addedObject: {fileID: 8534995704225488344}
   m_SourcePrefab: {fileID: 100100000, guid: 742f93472f1faa81896a53377f5be863, type: 3}
 --- !u!1 &1359315833242825286 stripped
 GameObject:
@@ -211,7 +211,7 @@ MonoBehaviour:
   dartMaxYawDeg: 14
   dartMaxPitchDeg: 7
   lookTarget: {fileID: 0}
---- !u!114 &7519062434199795467
+--- !u!114 &8534995704225488344
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -220,6 +220,6 @@ MonoBehaviour:
   m_GameObject: {fileID: 1359315833242825286}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
+  m_Script: {fileID: 11500000, guid: 4eac64789066e8e4cba43a9aa5c4cd09, type: 3}
   m_Name: 
   m_EditorClassIdentifier: RetailBaron.Game::RetailBaron.Characters.CharacterAnimatorDriver

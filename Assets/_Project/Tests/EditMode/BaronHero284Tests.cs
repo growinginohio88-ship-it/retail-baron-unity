@@ -50,5 +50,22 @@ namespace RetailBaron.Tests
             foreach (var tr in prefab.GetComponentsInChildren<Transform>(true))
                 Assert.IsFalse(tr.name.ToLowerInvariant().Contains("cane"), "Baron must NEVER carry a cane");
         }
+
+        [Test]
+        public void AllCast282PrefabsHaveValidScriptsAndNoMissingBehaviours()
+        {
+            var guids = AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/_Project/Resources/Cast282" });
+            Assert.GreaterOrEqual(guids.Length, 34, "expected all 34 Cast282 prefabs");
+            foreach (var guid in guids)
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                var go = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                Assert.IsNotNull(go, "could not load " + path);
+                int missing = GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(go);
+                Assert.AreEqual(0, missing, $"{path} has {missing} missing MonoBehaviour script(s)");
+                Assert.IsNotNull(go.GetComponent<RetailBaron.Characters.CharacterLifeLayer>(), path + " missing CharacterLifeLayer");
+                Assert.IsNotNull(go.GetComponent<RetailBaron.Characters.CharacterAnimatorDriver>(), path + " missing CharacterAnimatorDriver");
+            }
+        }
     }
 }

@@ -93,7 +93,7 @@ namespace RetailBaron.Store
             float size = tier != null ? tier.floorSize : 11f;
             float half = size / 2f;
             float centreZ = -size * 0.25f + 1.5f;
-            float frontZ = centreZ + half;
+            float frontZ = _sim != null ? _sim.Footprint.MaxZ : (centreZ + half);
             var door = _sim != null ? _sim.Layout.DoorPos(tier) : new Vec2(-3.6f, 0f);
             return new Vector3(door.x + 1.4f, 0, frontZ - 1.3f);
         }

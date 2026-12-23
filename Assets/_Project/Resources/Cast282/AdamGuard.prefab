@@ -205,7 +205,7 @@ PrefabInstance:
       addedObject: {fileID: 4948837573333282138}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: beb2a61c11ca935caa47afb1dfa0ed04, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 8123106417389240580}
+      addedObject: {fileID: 6858544052943718409}
   m_SourcePrefab: {fileID: 100100000, guid: beb2a61c11ca935caa47afb1dfa0ed04, type: 3}
 --- !u!137 &761242928131320119 stripped
 SkinnedMeshRenderer:
@@ -260,7 +260,7 @@ MonoBehaviour:
   dartMaxYawDeg: 14
   dartMaxPitchDeg: 7
   lookTarget: {fileID: 0}
---- !u!114 &8123106417389240580
+--- !u!114 &6858544052943718409
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -269,7 +269,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 4623995446230669367}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
+  m_Script: {fileID: 11500000, guid: 4eac64789066e8e4cba43a9aa5c4cd09, type: 3}
   m_Name: 
   m_EditorClassIdentifier: RetailBaron.Game::RetailBaron.Characters.CharacterAnimatorDriver
 --- !u!137 &5125767984607943406 stripped

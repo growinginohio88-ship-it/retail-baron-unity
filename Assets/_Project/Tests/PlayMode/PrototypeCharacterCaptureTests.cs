@@ -24,6 +24,10 @@ namespace RetailBaron.Tests.PlayMode
 
         GameObject LoadPrototype(string name, Vector3 pos, float yawDeg)
         {
+            var fbx = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(
+                CharacterPipeline.IncomingFolder + "/" + name + ".fbx");
+            if (fbx == null)
+                Assert.Ignore($"Legacy pre-Mixamo prototype FBX '{name}.fbx' not present (superseded by Cast282).");
             var prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(
                 CharacterPipeline.PrefabsFolder + "/" + name + ".prefab");
             Assert.IsNotNull(prefab, "prototype prefab built (Build Prefabs From Incoming): " + name);

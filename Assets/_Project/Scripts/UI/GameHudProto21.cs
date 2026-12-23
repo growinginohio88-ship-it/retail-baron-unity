@@ -260,7 +260,7 @@ namespace RetailBaron.UI
                 ((RectTransform)fresh.transform).Anchor(Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(72, 72), new Vector2(280, 84));
             }
 
-            var ver = UiKit.Label("Ver", _menu21, "v2.8.4", 26, Palette.Cream.WithA(0.58f), false, TextAnchor.MiddleRight);
+            var ver = UiKit.Label("Ver", _menu21, "v" + Application.version, 26, Palette.Cream.WithA(0.58f), false, TextAnchor.MiddleRight);
             ver.rectTransform.Anchor(new Vector2(1, 0), new Vector2(1, 0), new Vector2(1, 0), new Vector2(-68, 66), new Vector2(280, 44));
             RefreshMenu21();
         }
