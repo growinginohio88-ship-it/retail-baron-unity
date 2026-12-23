@@ -46,7 +46,7 @@ namespace RetailBaron.UI
         Image _bnBg;
         Text _bnText;
         string _bnShown = "", _bnCandidate = "";
-        bool _bnShownUrgent, _bnCandidateUrgent;
+        bool _bnShownUrgent, _bnCandidateUrgent, _bnShownOk;
         float _bnCandidateT, _bnEvalT;
 
         // FTUE card + coach card (WO2-3)
@@ -1192,7 +1192,7 @@ namespace RetailBaron.UI
                 _bnEvalT = 0.5f;
                 var bn = Bottleneck.Evaluate(s);
                 if (bn.Label != _bnCandidate) { _bnCandidate = bn.Label; _bnCandidateUrgent = bn.Urgent; _bnCandidateT = 0; }
-                if (_bnShown == "") { _bnShown = bn.Label; _bnShownUrgent = bn.Urgent; _bnText.text = bn.Label; _bnBg.color = bn.Ok ? Palette.Maroon.WithA(0.96f) : Palette.InkNavy.WithA(0.9f); _bnText.color = bn.Ok ? Palette.Cream : Palette.Gold; }
+                if (_bnShown == "") { _bnShown = bn.Label; _bnShownUrgent = bn.Urgent; _bnShownOk = bn.Ok; _bnText.text = bn.Label; _bnBg.color = bn.Ok ? Palette.Maroon.WithA(0.96f) : Palette.InkNavy.WithA(0.9f); _bnText.color = bn.Ok ? Palette.Cream : Palette.Gold; }
             }
             if (_bnCandidate != _bnShown)
             {
@@ -1209,6 +1209,7 @@ namespace RetailBaron.UI
                     _bnShown = _bnCandidate;
                     _bnShownUrgent = _bnCandidateUrgent;
                     var bn = Bottleneck.Evaluate(s);
+                    _bnShownOk = bn.Ok;
                     _bnText.text = bn.Label;
                     _bnBg.color = bn.Ok ? Palette.Maroon.WithA(0.96f) : Palette.InkNavy.WithA(0.9f);
                     _bnText.color = bn.Ok ? Palette.Cream : Palette.Gold;

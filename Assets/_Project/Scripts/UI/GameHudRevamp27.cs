@@ -515,12 +515,26 @@ namespace RetailBaron.UI
         void LayoutNotices27(bool force = false)
         {
             if (_goalLane27 == null) return;
+            var sim = game != null ? game.Sim : null;
+            bool lotFull = sim != null && sim.OccupiedBays >= sim.ParkingBayCount;
+            bool redundantLot = lotFull && _bnShown != null && _bnShown.StartsWith("Parking is full");
+            // Hide the bottleneck ribbon during smooth non-rush play or when the red
+            // Demand pill directly beneath it already announces LOT FULL — reclaims ~50 px
+            // of vertical viewport and eliminates duplicate full-lot messaging.
+            bool showBn = !string.IsNullOrEmpty(_bnShown)
+                && (!_bnShownOk || (sim != null && sim.Rushing))
+                && !redundantLot;
+            if (_bnBg != null && _bnBg.gameObject.activeSelf != showBn)
+                _bnBg.gameObject.SetActive(showBn);
+
             bool comboOn = _comboRoot != null && _comboRoot.gameObject.activeSelf;
             bool rushOn = _rushRoot != null && _rushRoot.gameObject.activeSelf;
             bool setupOn = _setupCard != null && _setupCard.gameObject.activeSelf;
-            var slots = HudLayout27.NoticeStack(true, comboOn, rushOn, setupOn);
+            var slots = HudLayout27.NoticeStack(showBn, comboOn, rushOn, setupOn);
+            float bottomY = HudLayout27.GoalLaneBottom;
             foreach (var slot in slots)
             {
+                bottomY = Mathf.Min(bottomY, slot.Top - slot.Height);
                 RectTransform rt = slot.Id == "bottleneck" ? (_bnBg != null ? _bnBg.rectTransform : null)
                     : slot.Id == "demand" ? (_demandBg != null ? _demandBg.rectTransform : null)
                     : slot.Id == "combo" ? _comboRoot
@@ -535,6 +549,12 @@ namespace RetailBaron.UI
                     rt.anchorMin = new Vector2(rt.anchorMin.x, 1); rt.anchorMax = new Vector2(rt.anchorMax.x, 1);
                     rt.anchoredPosition = new Vector2(rt.anchoredPosition.x, slot.Top);
                 }
+            }
+            if (_toast != null)
+            {
+                float toastY = bottomY - 10f;
+                if (force || !Mathf.Approximately(_toast.anchoredPosition.y, toastY))
+                    _toast.anchoredPosition = new Vector2(0, toastY);
             }
         }
 

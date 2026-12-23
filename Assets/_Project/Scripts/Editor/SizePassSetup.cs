@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEditor.Build;
+using UnityEditor.U2D;
 using UnityEngine;
+using UnityEngine.U2D;
 
 namespace RetailBaron.EditorTools
 {
@@ -38,7 +40,9 @@ namespace RetailBaron.EditorTools
                     dirty = true;
                 }
                 string file = System.IO.Path.GetFileNameWithoutExtension(path);
-                int cap = (path.Contains("/Cast282/Textures/") && !KeepBig.Contains(file)) ? 512 : 1024;
+                bool smallCharTex = (path.Contains("/Cast282/Textures/") || path.Contains("/Characters/Incoming/"))
+                    && !KeepBig.Contains(file);
+                int cap = smallCharTex ? 512 : 1024;
                 if (s.maxTextureSize > cap && !KeepBig.Contains(file))
                 {
                     s.maxTextureSize = cap;
@@ -92,6 +96,109 @@ namespace RetailBaron.EditorTools
             so.ApplyModifiedPropertiesWithoutUndo();
             Debug.Log("RB_SIZE splash set to " + splashPath);
             AssetDatabase.SaveAssets();
+        }
+
+        /// <summary>Prunes dead legacy 2D puppet sprites/prefabs from Proto2Atlas and ArtCatalog,
+        /// and strips duplicate _LOD1 / _Store_Assembled GLBs from rival fixture arrays.</summary>
+        [MenuItem("Retail Baron/Prune Unused Build Assets")]
+        public static void PruneUnusedBuildAssets()
+        {
+            var cat = AssetDatabase.LoadAssetAtPath<RetailBaron.Data.ArtCatalog>("Assets/_Project/Data/ArtCatalog.asset");
+            if (cat == null) { Debug.LogError("RB_PRUNE ArtCatalog.asset missing"); return; }
+
+            // 1. Strip _LOD1 duplicates and whole-room _Store_Assembled scenes from rival aisle fixtures.
+            int rivalRemoved = 0;
+            if (cat.rivals != null)
+            {
+                foreach (var r in cat.rivals)
+                {
+                    if (r == null || r.fixtures == null) continue;
+                    var clean = new List<GameObject>();
+                    foreach (var f in r.fixtures)
+                    {
+                        if (f == null) continue;
+                        string n = f.name;
+                        if (n.EndsWith("_LOD1", StringComparison.OrdinalIgnoreCase)
+                            || n.IndexOf("Store_Assembled", StringComparison.OrdinalIgnoreCase) >= 0)
+                        {
+                            rivalRemoved++;
+                            continue;
+                        }
+                        clean.Add(f);
+                    }
+                    r.fixtures = clean.ToArray();
+                }
+            }
+
+            // 2. Clear dead legacy 2D/GLB prefab slots superseded by UseLowPoly + Cast282.
+            // Keeps all live UI/icon sprites, floor/wall textures, decor prefabs (minus retired DrinksFridge),
+            // rival art, Baron portraits, fonts, and SoundBank intact.
+            cat.gondolaPerDepartment = new GameObject[0];
+            cat.register = null;
+            cat.floorTilePerTier = new GameObject[0];
+            cat.baron = null;
+            cat.baronHi = null;
+            cat.baronAges = new GameObject[0];
+            cat.baronShopkeeper = null;
+            cat.shoppers = new GameObject[0];
+            cat.cashier = null;
+            cat.stocker = null;
+            cat.p2Cars = new GameObject[0];
+            cat.p2Storefront = null;
+            cat.products = new RetailBaron.Data.ArtCatalog.ProductArt[0];
+            if (cat.decor != null)
+            {
+                var liveDecor = new List<GameObject>();
+                foreach (var d in cat.decor)
+                    if (d != null && !d.name.Contains("DrinksFridge")) liveDecor.Add(d);
+                cat.decor = liveDecor.ToArray();
+            }
+            EditorUtility.SetDirty(cat);
+
+            // 3. Rebuild Proto2Atlas packables with ONLY deduplicated live sprites under Art/Proto2
+            // referenced by ArtCatalog (drops 715 entries / 401 sprites / 19 pages -> ~55 icons / 1-2 pages).
+            string atlasPath = "Assets/_Project/Art/Proto2/Proto2Atlas.spriteatlas";
+            var atlas = AssetDatabase.LoadAssetAtPath<SpriteAtlas>(atlasPath);
+            int beforePack = 0, afterPack = 0;
+            if (atlas != null)
+            {
+                var oldPack = atlas.GetPackables();
+                beforePack = oldPack != null ? oldPack.Length : 0;
+                if (oldPack != null && oldPack.Length > 0) atlas.Remove(oldPack);
+
+                var keep = new List<UnityEngine.Object>();
+                var seen = new HashSet<string>();
+                void KeepSprite(Sprite sp)
+                {
+                    if (sp == null) return;
+                    string p = AssetDatabase.GetAssetPath(sp);
+                    if (string.IsNullOrEmpty(p) || !p.StartsWith("Assets/_Project/Art/Proto2/", StringComparison.OrdinalIgnoreCase)) return;
+                    // Skip giant full-screen splash/menu boards from the icon atlas so the atlas stays tiny.
+                    if (p.IndexOf("splash_art", StringComparison.OrdinalIgnoreCase) >= 0
+                        || p.IndexOf("menu_art", StringComparison.OrdinalIgnoreCase) >= 0) return;
+                    string key = p + ":" + sp.name;
+                    if (seen.Add(key)) keep.Add(sp);
+                }
+
+                KeepSprite(cat.vpHero); KeepSprite(cat.vpPanel); KeepSprite(cat.vpButton);
+                KeepSprite(cat.vpHeader); KeepSprite(cat.vpRug);
+                KeepSprite(cat.vp2Header); KeepSprite(cat.vp2ButtonMaroon);
+                KeepSprite(cat.vp2Card); KeepSprite(cat.vp2Divider);
+                KeepSprite(cat.p22Carpet); KeepSprite(cat.p22Hedge); KeepSprite(cat.p22Neighbour);
+                KeepSprite(cat.p23CheckoutIcon); KeepSprite(cat.dockStaffIcon); KeepSprite(cat.dockShopIcon);
+                if (cat.p22DockIcons != null) foreach (var s in cat.p22DockIcons) KeepSprite(s);
+                if (cat.p22ProductIcons != null) foreach (var s in cat.p22ProductIcons) KeepSprite(s);
+                if (cat.p23FixtureIcons != null) foreach (var s in cat.p23FixtureIcons) KeepSprite(s);
+                if (cat.p23DecorIcons != null) foreach (var s in cat.p23DecorIcons) KeepSprite(s);
+
+                if (keep.Count > 0) atlas.Add(keep.ToArray());
+                afterPack = keep.Count;
+                EditorUtility.SetDirty(atlas);
+                SpriteAtlasUtility.PackAtlases(new[] { atlas }, BuildTarget.Android);
+            }
+
+            AssetDatabase.SaveAssets();
+            Debug.Log($"RB_PRUNE rivalRemoved={rivalRemoved} atlasPackables={beforePack}->{afterPack}");
         }
     }
 }

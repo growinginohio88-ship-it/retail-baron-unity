@@ -107,5 +107,52 @@ namespace RetailBaron.Tests
             s.CleanMess(m);
             Assert.AreEqual(100f, s.EffectiveCleanliness, 0.01f, "cleaning restores EffectiveCleanliness");
         }
+
+        [Test]
+        public void ArtCatalogRivalsExcludeLod1AndAssembledScenes()
+        {
+            var cat = AssetDatabase.LoadAssetAtPath<RetailBaron.Data.ArtCatalog>(
+                "Assets/_Project/Data/ArtCatalog.asset");
+            Assert.IsNotNull(cat, "ArtCatalog.asset");
+            Assert.IsNotNull(cat.rivals);
+            foreach (var r in cat.rivals)
+            {
+                if (r == null || r.fixtures == null) continue;
+                Assert.Greater(r.fixtures.Length, 0, "rival should keep live aisle fixtures: " + r.rivalId);
+                foreach (var f in r.fixtures)
+                {
+                    Assert.IsNotNull(f, "null rival fixture in " + r.rivalId);
+                    Assert.IsFalse(f.name.EndsWith("_LOD1", System.StringComparison.OrdinalIgnoreCase),
+                        "duplicate LOD1 in rival fixtures: " + f.name);
+                    Assert.IsFalse(f.name.IndexOf("Store_Assembled", System.StringComparison.OrdinalIgnoreCase) >= 0,
+                        "whole assembled store should not be placed as an aisle fixture: " + f.name);
+                }
+            }
+        }
+
+        [Test]
+        public void Proto2AtlasPackablesAreLeanAndDeduplicated()
+        {
+            var atlas = AssetDatabase.LoadAssetAtPath<UnityEngine.U2D.SpriteAtlas>(
+                "Assets/_Project/Art/Proto2/Proto2Atlas.spriteatlas");
+            Assert.IsNotNull(atlas, "Proto2Atlas.spriteatlas");
+            var packables = UnityEditor.U2D.SpriteAtlasExtensions.GetPackables(atlas);
+            Assert.IsNotNull(packables);
+            Assert.Greater(packables.Length, 30, "live UI/product/tray icons remain packed");
+            Assert.LessOrEqual(packables.Length, 90,
+                "Proto2Atlas must stay pruned of legacy 2D puppet sprites (was 715 entries / 45 MB)");
+        }
+
+        [Test]
+        public void NoticeStackReclaimsSpaceWhenBottleneckHidden()
+        {
+            var withBn = RetailBaron.UI.HudLayout27.NoticeStack(true, false, false, false, true);
+            var withoutBn = RetailBaron.UI.HudLayout27.NoticeStack(false, false, false, false, true);
+            Assert.AreEqual(2, withBn.Count);
+            Assert.AreEqual(1, withoutBn.Count);
+            Assert.AreEqual("demand", withoutBn[0].Id);
+            Assert.Greater(withoutBn[0].Top, withBn[1].Top + 40f,
+                "hiding bottleneck shifts demand upward and reclaims vertical store space");
+        }
     }
 }

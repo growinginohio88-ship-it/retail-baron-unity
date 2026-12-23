@@ -15,6 +15,7 @@ namespace RetailBaron.Store
     {
         readonly Dictionary<string, Material> _vpMats = new Dictionary<string, Material>();
         Material _floorMat;          // RB-W6: the dressed floor's material (cleanliness tint target)
+        Material _blobShadowMat;     // shared contact-shadow material (no per-car/per-prop leak)
         Color _floorBase = Color.white; // RB-W6: the floor tint DressFloor chose before cleanliness
         readonly Dictionary<PlacedDecor, GameObject> _decorViews = new Dictionary<PlacedDecor, GameObject>();
         readonly List<(Transform label, Transform target, float height)> _roleLabels = new List<(Transform, Transform, float)>();
@@ -1357,11 +1358,25 @@ namespace RetailBaron.Store
         {
             var go = Prim(PrimitiveType.Cylinder, parent, pos, new Vector3(rx, 0.012f, rz), new Color(0.12f, 0.06f, 0.04f), "ContactShadow");
             var r = go.GetComponent<Renderer>();
-            var m = new Material(Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard"));
-            m.color = new Color(0.1f, 0.05f, 0.03f, 0.32f);
-            m.SetFloat("_Surface", 1f); m.SetOverrideTag("RenderType", "Transparent"); m.renderQueue = 2500; m.SetInt("_ZWrite", 0);
-            r.material = m;
+            if (_blobShadowMat == null)
+            {
+                _blobShadowMat = new Material(Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard")) { name = "ContactShadowMat" };
+                _blobShadowMat.color = new Color(0.1f, 0.05f, 0.03f, 0.32f);
+                _blobShadowMat.SetFloat("_Surface", 1f);
+                _blobShadowMat.SetOverrideTag("RenderType", "Transparent");
+                _blobShadowMat.renderQueue = 2500;
+                _blobShadowMat.SetInt("_ZWrite", 0);
+            }
+            r.sharedMaterial = _blobShadowMat;
             Destroy(go.GetComponent<Collider>());
+        }
+
+        void DisposeVisualPassMaterials()
+        {
+            if (_blobShadowMat != null) { Destroy(_blobShadowMat); _blobShadowMat = null; }
+            if (_floorMat != null) { Destroy(_floorMat); _floorMat = null; }
+            foreach (var m in _vpMats.Values) if (m != null) Destroy(m);
+            _vpMats.Clear();
         }
 
         // ------------------------------------------------------------------ shelves
@@ -1369,8 +1384,12 @@ namespace RetailBaron.Store
         {
             if (art == null) return;
             // Hanging department sign over the shelf (moves and turns with it).
-            int deptIdx = _sim.E.departments.FindIndex(d => d.row == s.Row);
-            var dept = deptIdx >= 0 ? _sim.E.departments[deptIdx] : null;
+            // Match the assigned product's actual department when stocked so
+            // Electronics / Household / Garden shelves never display Fresh Market produce signs.
+            int deptIdx = s.Product != null
+                ? _sim.DeptIndexOfShelf(s)
+                : _sim.E.departments.FindIndex(d => d.row == s.Row);
+            var dept = deptIdx >= 0 && deptIdx < _sim.E.departments.Count ? _sim.E.departments[deptIdx] : null;
             var signSprite = art.vpDeptSigns != null && deptIdx >= 0 && deptIdx < art.vpDeptSigns.Length ? art.vpDeptSigns[deptIdx] : null;
             if (signSprite != null)
             {

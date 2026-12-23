@@ -223,7 +223,10 @@ namespace RetailBaron.EditorTools
             {
                 var path = AssetDatabase.GUIDToAssetPath(guid);
                 var n = Path.GetFileNameWithoutExtension(path);
-                if (!n.StartsWith(prefix) || n.Contains("Outlined") || !seen.Add(n)) continue;
+                if (!n.StartsWith(prefix) || n.Contains("Outlined")
+                    || n.EndsWith("_LOD1", System.StringComparison.OrdinalIgnoreCase)
+                    || n.IndexOf("Store_Assembled", System.StringComparison.OrdinalIgnoreCase) >= 0
+                    || !seen.Add(n)) continue;
                 list.Add(AssetDatabase.LoadAssetAtPath<GameObject>(path));
             }
             list.Sort((a, b) => string.CompareOrdinal(a.name, b.name));

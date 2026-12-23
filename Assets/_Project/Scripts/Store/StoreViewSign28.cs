@@ -14,6 +14,7 @@ namespace RetailBaron.Store
     public partial class StoreView
     {
         Transform _signGroup28;
+        Material _signMat28;
         float _signFrontZ28; Vec2 _signDoor28;
         string _signKey28 = "";
 
@@ -33,10 +34,16 @@ namespace RetailBaron.Store
             RebuildSign28();
         }
 
+        void DisposeSign28Materials()
+        {
+            if (_signMat28 != null) { Destroy(_signMat28); _signMat28 = null; }
+        }
+
         void RebuildSign28()
         {
             if (_frontGroup == null || _sim == null) return;
             if (_signGroup28 != null) Destroy(_signGroup28.gameObject);
+            DisposeSign28Materials();
             var sb = _sim.Sandbox;
             // Phase 3: purchased sign tier (or preview) drives size/trim/
             // crests/bulbs on top of the player's style choices.
@@ -58,22 +65,24 @@ namespace RetailBaron.Store
             if (style == 2) // Neon: the board itself glows
             {
                 var sh = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
-                var m = new Material(sh);
-                m.SetColor("_BaseColor", boardCol);
-                if (m.HasProperty("_Color")) m.SetColor("_Color", boardCol);
-                m.SetColor("_EmissionColor", boardCol * 1.35f);
-                m.EnableKeyword("_EMISSION");
-                board.GetComponent<Renderer>().material = m;
+                DisposeSign28Materials();
+                _signMat28 = new Material(sh);
+                _signMat28.SetColor("_BaseColor", boardCol);
+                if (_signMat28.HasProperty("_Color")) _signMat28.SetColor("_Color", boardCol);
+                _signMat28.SetColor("_EmissionColor", boardCol * 1.35f);
+                _signMat28.EnableKeyword("_EMISSION");
+                board.GetComponent<Renderer>().sharedMaterial = _signMat28;
             }
             if (tier >= 3) // Grand Marquee: the board itself glows warm
             {
                 var sh2 = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
-                var m2 = new Material(sh2);
-                m2.SetColor("_BaseColor", boardCol);
-                if (m2.HasProperty("_Color")) m2.SetColor("_Color", boardCol);
-                m2.SetColor("_EmissionColor", new Color(0.14f, 0.08f, 0.02f));
-                m2.EnableKeyword("_EMISSION");
-                board.GetComponent<Renderer>().material = m2;
+                DisposeSign28Materials();
+                _signMat28 = new Material(sh2);
+                _signMat28.SetColor("_BaseColor", boardCol);
+                if (_signMat28.HasProperty("_Color")) _signMat28.SetColor("_Color", boardCol);
+                _signMat28.SetColor("_EmissionColor", new Color(0.14f, 0.08f, 0.02f));
+                _signMat28.EnableKeyword("_EMISSION");
+                board.GetComponent<Renderer>().sharedMaterial = _signMat28;
             }
             if (style == 1 || style == 3 || style == 5 || tier >= 1) // gold frame bars (carved sign and up)
             {

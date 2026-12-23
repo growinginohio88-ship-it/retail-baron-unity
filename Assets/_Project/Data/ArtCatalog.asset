@@ -12,21 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dcc01db84e739a1f5a357f1dfca4ee60, type: 3}
   m_Name: ArtCatalog
   m_EditorClassIdentifier: RetailBaron.Game::RetailBaron.Data.ArtCatalog
-  gondolaPerDepartment:
-  - {fileID: 5952239700414615749, guid: e77f4dcb4a633e63e813e1c16724effd, type: 3}
-  - {fileID: 333725450177646595, guid: db95e7a8ad0bc836fa36d4f0587fa0ce, type: 3}
-  - {fileID: 8010399390944247469, guid: dd4aebc394f090d0c882c23e11f68c7f, type: 3}
-  - {fileID: 3483412042272686944, guid: 33abb060a9302b2d08e0c457c6c44c53, type: 3}
-  - {fileID: 4723344654516444312, guid: 8ff94b0580f111cbc8093a80bc90ebc8, type: 3}
-  - {fileID: 4096232095668878963, guid: 3c8e6d56be33c1f53b86da0fe004cb27, type: 3}
-  - {fileID: 8280395254394725107, guid: 441622bca69bb1b88923a817c5303a61, type: 3}
-  register: {fileID: 7860298035349817097, guid: bca821c656d6ad8c4b7ec01abfbc263c, type: 3}
-  floorTilePerTier:
-  - {fileID: 7465686487677444549, guid: 24f5ac8b15e131d5da8f9f8ff4f6f99d, type: 3}
-  - {fileID: -3354553504553449641, guid: 17b05433eda7166ffaecc61ca942ba3e, type: 3}
-  - {fileID: -438503990285992148, guid: d15aea8fc5784e509ba2852ac954d681, type: 3}
-  - {fileID: -761040628189057917, guid: 1cd866596562994be9fd7f7d95124c5a, type: 3}
-  - {fileID: -6966222441568072183, guid: 5a8bd6408e58bb97eaea9d015cb83949, type: 3}
+  gondolaPerDepartment: []
+  register: {fileID: 0}
+  floorTilePerTier: []
   floorTileSize: 2
   lowStockMarker: {fileID: -637713965173516948, guid: 81818e7ad8f1cfcbf8972721f4f77608, type: 3}
   patienceGreen: {fileID: 7990923624605399740, guid: 5e538ef13e2e654c4b8eca2771d4dd7d, type: 3}
@@ -56,7 +44,6 @@ MonoBehaviour:
   - {fileID: 6824849896851929102, guid: a2cb071f4227fd834b85fefd1010b46c, type: 3}
   - {fileID: 727530038829865904, guid: e88eb9074d0adc1bd8376f720843edb8, type: 3}
   - {fileID: 2894582647425620963, guid: 26892387d39fbc572885af978a2039da, type: 3}
-  - {fileID: 8648179235788416507, guid: 9a2e616e2c04e938690bd0f045b94c43, type: 3}
   - {fileID: 5050492408614739582, guid: ce08200ab16eac46b93959bbaf688a43, type: 3}
   - {fileID: 5560686220511769917, guid: 3d17ce2f79d53682880a6ca3a8c9f721, type: 3}
   - {fileID: 895655854662196942, guid: 13cb676354614bb36bfa73135a14cc3c, type: 3}
@@ -79,35 +66,21 @@ MonoBehaviour:
     counter: {fileID: -6264808247043167785, guid: 9fb4bda3d389a4184b8db5bf9ace4a75, type: 3}
     fixtures:
     - {fileID: 5521866542593875099, guid: 721e0c7b29c0e926d84e72744a986973, type: 3}
-    - {fileID: 5521866542593875099, guid: 382b7ca32cc0730e780d3fcd7e386171, type: 3}
     - {fileID: 5859575348014182256, guid: 8af9fe78b59e7851aa26afd689d12aee, type: 3}
-    - {fileID: 5859575348014182256, guid: c2872401af73b484c93ac7a0fc016d9a, type: 3}
-    - {fileID: -791996857895855911, guid: 3f60b009c0d5c9287bd8e6129fca0ca7, type: 3}
     storefront: {fileID: 0}
   - rivalId: bloom
     counter: {fileID: -6621966687718208600, guid: e58e929851b490201ad1d184c8a6a4a3, type: 3}
     fixtures:
     - {fileID: 7540834870047192830, guid: a4f742ce991168e66a212d29d9a5deed, type: 3}
-    - {fileID: 7540834870047192830, guid: dd9fa84521714585eb1cc5c76f578ca3, type: 3}
     - {fileID: 7631919246934874741, guid: 520bcf11a5168af4bab0bed49798669f, type: 3}
-    - {fileID: 7631919246934874741, guid: 3672f8937cb4b91cbb7345b52ae9a422, type: 3}
     - {fileID: 2869175302687058954, guid: 8e37fed0eb161410ea680e41a88e009d, type: 3}
-    - {fileID: 2869175302687058954, guid: 7b11eb2645ba0697ca0a1738e2188b5f, type: 3}
     - {fileID: -3009127134936924291, guid: 170b60faeb87045ae8b4185bc41ab1b6, type: 3}
-    - {fileID: -3009127134936924291, guid: 78509176b383f5b1cb98325178bc3a42, type: 3}
     - {fileID: 2455433003850007579, guid: f748ebf8a7325e0e3aff61734e716a86, type: 3}
-    - {fileID: 2455433003850007579, guid: 2a024af134625eb57b8e5ae3b1c61394, type: 3}
     - {fileID: 2455433003850007579, guid: 3fbf0431214f77ad891ee1a58c4cf520, type: 3}
-    - {fileID: 2455433003850007579, guid: fa4fea777231b0501a5acf411924f66d, type: 3}
     - {fileID: 2455433003850007579, guid: 31834d61fb986637aa2bfdedd345a522, type: 3}
-    - {fileID: 2455433003850007579, guid: f7fd466dfbc7bab86811b8a7ccfac56d, type: 3}
     - {fileID: 2455433003850007579, guid: 5c4e9f594bca592deae1cf1f01747f10, type: 3}
-    - {fileID: 2455433003850007579, guid: f5d033622a3cda6f099fa84d20e0b97e, type: 3}
     - {fileID: 2455433003850007579, guid: 724527b51f3adf42ea0c5e535cec19e8, type: 3}
-    - {fileID: 2455433003850007579, guid: b5ebc795506d451c681f192488c054d7, type: 3}
     - {fileID: 2455433003850007579, guid: c506b874771a0ae8db0eb559533fcb59, type: 3}
-    - {fileID: 2455433003850007579, guid: d1be771c8c9e4f6a193262b61b3425e3, type: 3}
-    - {fileID: -3640948922520274402, guid: 18fbc1cb23c546039b9589163f842b9c, type: 3}
     storefront: {fileID: -7249767860754194181, guid: 6611401f072072751ace748e4e120ee5, type: 3}
   vpHero: {fileID: 21300000, guid: be77b312efd28ecac949c784a277557f, type: 3}
   vpPanel: {fileID: 21300000, guid: 451b0c4301fd9f9fe8d905d48e7cdcbf, type: 3}
@@ -127,7 +100,7 @@ MonoBehaviour:
   - {fileID: -8968551360101516063, guid: e6bae58d3457679bb850995eb63f7859, type: 3}
   - {fileID: -4862569339295125383, guid: 9e45228553c219a36ab7e0a97b8302ef, type: 3}
   - {fileID: 4491772342947944005, guid: 43782a9c10bb9af4e92d7df7377177ea, type: 3}
-  baronHi: {fileID: 7743435102638499301, guid: 85ecd26da911d5d13ac7057c4e1ba33e, type: 3}
+  baronHi: {fileID: 0}
   vp2Header: {fileID: 21300000, guid: 6fb312dd04c961971a84e564438dae0e, type: 3}
   vp2ButtonMaroon: {fileID: 21300000, guid: a0cf0e927bf2142d89fd1ae7a6532fd7, type: 3}
   vp2Card: {fileID: 21300000, guid: 2769cd359273b3889a66418f4e541a41, type: 3}
@@ -137,20 +110,14 @@ MonoBehaviour:
   vpAsphaltTex: {fileID: 2800000, guid: 8d0a20511f5d02d36bb80ad4a75f3459, type: 3}
   vpPegboardTex: {fileID: 2800000, guid: a6387459e6343feadb09747ea81452d6, type: 3}
   flat2D: 1
-  baronAges:
-  - {fileID: 7743435102638499301, guid: 85ecd26da911d5d13ac7057c4e1ba33e, type: 3}
-  - {fileID: 5483035623688312349, guid: 8b1ed0620b002fc8c89b01fe7084ce00, type: 3}
-  - {fileID: 3706354339493728192, guid: eee91561299d35b3b91cf2dd33f44605, type: 3}
-  baronShopkeeper: {fileID: 2561170021336162081, guid: c683952a50f2218da9abe82df28890e0, type: 3}
+  baronAges: []
+  baronShopkeeper: {fileID: 0}
   baronAgePortraits:
   - {fileID: 2800000, guid: 49d794b049053290183eba46307be822, type: 3}
   - {fileID: 2800000, guid: ebb60350a29515f3c9749aa165e1ece3, type: 3}
   - {fileID: 2800000, guid: 6ded97fc003a9d7e2a86aaea62b00cd9, type: 3}
-  p2Cars:
-  - {fileID: 8748982068239491804, guid: 101e134336bfa39ff8af742084950424, type: 3}
-  - {fileID: 8925796369337626617, guid: 1d06198904391790e9acfbea011c0c53, type: 3}
-  - {fileID: 6147258111326652206, guid: f1e06a045378f3678949c113737a6d39, type: 3}
-  p2Storefront: {fileID: 21300000, guid: fcfcb6ef6cf4614c985119a4762c7d97, type: 3}
+  p2Cars: []
+  p2Storefront: {fileID: 0}
   p2FloorTex: {fileID: 2800000, guid: 72a6ddff32e5df5bd87eb1d0de01e0a5, type: 3}
   p2WallTex: {fileID: 2800000, guid: 9d5c69e4e6685c114982433c721c799e, type: 3}
   p2Splash: {fileID: 21300000, guid: 085454d335ea08737a90ef9562e1b61b, type: 2}
@@ -263,20 +230,10 @@ MonoBehaviour:
   - 0.82
   shelfUsableWidth: 1.3
   shelfFrontZ: 0.1
-  baron: {fileID: 7743435102638499301, guid: 85ecd26da911d5d13ac7057c4e1ba33e, type: 3}
-  shoppers:
-  - {fileID: 1499134033842270702, guid: 7fc2f010fa59a4b6196256a2d3d2e699, type: 3}
-  - {fileID: 7613465857159861987, guid: d4555680046ac74c8ae96a7ac8f923e9, type: 3}
-  - {fileID: 2580899030964525757, guid: 0d80eeec26c7288178a435954b9a5620, type: 3}
-  - {fileID: 4192843518883714005, guid: 75a2a7fc9f791bbbcb9ccacef69bd263, type: 3}
-  - {fileID: 9130952816196977063, guid: f4aeb34a3e85b8361863edefa6c44343, type: 3}
-  - {fileID: 6106599509240009992, guid: 1208c34f4fcfbf2f5b67a2d94aaad68f, type: 3}
-  - {fileID: 2294284927242728553, guid: 117e41c9b15444b548a460d1a63c9d14, type: 3}
-  - {fileID: 5672418547407001927, guid: 809051421569beb5981272cb5e205897, type: 3}
-  - {fileID: 1309806800381839806, guid: e1ee2ad83b2b5856b94956472def33d0, type: 3}
-  - {fileID: 2780818313367880742, guid: 2cd2f9c3649a20fa2bb5477eaba8ee43, type: 3}
-  cashier: {fileID: 2620708559273067532, guid: ecb8a16b39c494771b487a49bab63133, type: 3}
-  stocker: {fileID: 4001262528990032859, guid: 98370930e68484bba807e810c99a295e, type: 3}
+  baron: {fileID: 0}
+  shoppers: []
+  cashier: {fileID: 0}
+  stocker: {fileID: 0}
   basketProp: {fileID: 2969742170358673292, guid: d4f76cb9cc31bd46a828537fd97f6aa1, type: 3}
   paperBagProp: {fileID: 0}
   handbagProp: {fileID: 0}
@@ -284,50 +241,4 @@ MonoBehaviour:
   baronDelighted: {fileID: 2800000, guid: 49d794b049053290183eba46307be822, type: 3}
   baronThinking: {fileID: 2800000, guid: 49d794b049053290183eba46307be822, type: 3}
   baronWorried: {fileID: 2800000, guid: 49d794b049053290183eba46307be822, type: 3}
-  products:
-  - productId: apples
-    prefab: {fileID: 5825930651975092754, guid: 1274a9c644eb914eaadfc792b626e8e1, type: 3}
-  - productId: greens
-    prefab: {fileID: 3551992738329807083, guid: ccf687d098de8646c8d8e71db3b94a53, type: 3}
-  - productId: berries
-    prefab: {fileID: 8716281805893861331, guid: 984ad2355bb2e58b49e98ea77ccf185b, type: 3}
-  - productId: soda
-    prefab: {fileID: 743182108801118806, guid: 4ec060cd87b35a4119b47bbf7b953582, type: 3}
-  - productId: cereal
-    prefab: {fileID: 8901492225383245194, guid: 402a69c9c90fd804cae14e713f412e64, type: 3}
-  - productId: pasta
-    prefab: {fileID: 6477406601806186362, guid: 0b42aabfa5b983f499bc1cb41191cffa, type: 3}
-  - productId: bread
-    prefab: {fileID: 8516761818539552775, guid: 08577d013519ac5f3a14877535db3bc5, type: 3}
-  - productId: pastry
-    prefab: {fileID: 4561446294252513541, guid: e1dd57a2917e74afd98f0349b89bbfbc, type: 3}
-  - productId: cake
-    prefab: {fileID: 3003797264506785273, guid: 6123fae1d1af83078990a80195656929, type: 3}
-  - productId: honey
-    prefab: {fileID: 8574301706167317037, guid: 3d668e98d94451e0bb1789b970772763, type: 3}
-  - productId: nectar
-    prefab: {fileID: 207137199820349333, guid: 1f70f7ee7b45c522d9b6083d8bd2cba0, type: 3}
-  - productId: cheese
-    prefab: {fileID: 4779255394245112222, guid: 51f6b1224e33374a49909f918f557c54, type: 3}
-  - productId: headphones
-    prefab: {fileID: 9205536669911811064, guid: 1b9064ecb747142bab68272ec06a24ee, type: 3}
-  - productId: phone
-    prefab: {fileID: 6558782903525337919, guid: acbf15d43b3e3bf38b87b0039a610d2e, type: 3}
-  - productId: speaker
-    prefab: {fileID: 1442198711763880510, guid: 0af157231f5d6a353ad6a5f4ee2a3d74, type: 3}
-  - productId: tire
-    prefab: {fileID: 7849009722007510879, guid: 703171c57de540569ad2bb79417f2c87, type: 3}
-  - productId: battery
-    prefab: {fileID: 2713563444461890565, guid: 58db7b29aa3a5a58aaedee97a01cfe11, type: 3}
-  - productId: oil
-    prefab: {fileID: 1460987336258920996, guid: 469de9ba133c47108b84fbde77272f10, type: 3}
-  - productId: seedlings
-    prefab: {fileID: 7965479708854326988, guid: 6ca383f6aa9a5a7269b0ad839662983c, type: 3}
-  - productId: tools
-    prefab: {fileID: 75309354890011362, guid: 5f365276b6c9d427caf28d2e39b7b955, type: 3}
-  - productId: blooms
-    prefab: {fileID: 6458473709181858962, guid: 9fe108d8383752793994d6e5b4631a66, type: 3}
-  - productId: icecream
-    prefab: {fileID: 4524849212329418373, guid: 20d816b4924c5763a82a7e3368467205, type: 3}
-  - productId: frostpeas
-    prefab: {fileID: 3206846623305129041, guid: 60feb4a9e55ac12a0b9f1e44673ed0f2, type: 3}
+  products: []

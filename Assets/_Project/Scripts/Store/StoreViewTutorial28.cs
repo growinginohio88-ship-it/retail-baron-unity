@@ -14,9 +14,16 @@ namespace RetailBaron.Store
     public partial class StoreView
     {
         GameObject _ghostBaron28, _ghostShelf28, _bulb28;
-        Material _ghostBaronMat28, _ghostShelfMat28;
+        Material _ghostBaronMat28, _ghostShelfMat28, _bulbMat28;
         float _bulbT28;
         int _ghostStep28 = -1;
+
+        void DisposeTutorial28Materials()
+        {
+            if (_ghostBaronMat28 != null) { Destroy(_ghostBaronMat28); _ghostBaronMat28 = null; }
+            if (_ghostShelfMat28 != null) { Destroy(_ghostShelfMat28); _ghostShelfMat28 = null; }
+            if (_bulbMat28 != null) { Destroy(_bulbMat28); _bulbMat28 = null; }
+        }
 
         static Material GhostMat(Color c)
         {
@@ -122,11 +129,14 @@ namespace RetailBaron.Store
                 bulb.transform.SetParent(_bulb28.transform, false);
                 bulb.transform.localScale = Vector3.one * 0.30f;
                 var sh = Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Unlit/Color");
-                var m = new Material(sh);
-                m.SetColor("_BaseColor", new Color(1f, 0.85f, 0.25f));
-                if (m.HasProperty("_Color")) m.SetColor("_Color", new Color(1f, 0.85f, 0.25f));
-                bulb.GetComponent<Renderer>().sharedMaterial = m;
-                stem.GetComponent<Renderer>().sharedMaterial = m;
+                if (_bulbMat28 == null)
+                {
+                    _bulbMat28 = new Material(sh);
+                    _bulbMat28.SetColor("_BaseColor", new Color(1f, 0.85f, 0.25f));
+                    if (_bulbMat28.HasProperty("_Color")) _bulbMat28.SetColor("_Color", new Color(1f, 0.85f, 0.25f));
+                }
+                bulb.GetComponent<Renderer>().sharedMaterial = _bulbMat28;
+                stem.GetComponent<Renderer>().sharedMaterial = _bulbMat28;
                 _bulb28.transform.SetParent(_baronAnim.transform, false);
                 _bulb28.transform.localPosition = new Vector3(0, 2.45f, 0);
             }

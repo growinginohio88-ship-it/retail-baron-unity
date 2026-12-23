@@ -144,7 +144,14 @@ namespace RetailBaron.Store
 
         void OnEnable() { if (game != null) game.SimChanged += Bind; }
         void OnDisable() { if (game != null) game.SimChanged -= Bind; RestoreShadowReach(); }
-        void OnDestroy() { DisposeGridOverlayResources(); DisposeExpansion282Materials(); }
+        void OnDestroy()
+        {
+            DisposeGridOverlayResources();
+            DisposeExpansion282Materials();
+            DisposeVisualPassMaterials();
+            DisposeSign28Materials();
+            DisposeTutorial28Materials();
+        }
         void Start() { if (game != null && game.Sim != null) Bind(game.Sim); }
 
         void Bind(StoreSimulation sim)
