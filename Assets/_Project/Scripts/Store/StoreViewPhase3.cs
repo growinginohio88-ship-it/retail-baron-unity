@@ -476,7 +476,7 @@ namespace RetailBaron.Store
             while (_janitorViews.Count < _sim.Janitors.Count)
             {
                 int i = _janitorViews.Count;
-                var v = MakeCast282Person(_root, Vector3.zero, "Janitor", "janitor", i * 11 + 5, "Janitor" + i)
+                var v = MakeCast282Person(_root, Vector3.zero, RetailBaron.Characters.Cast282.JanitorFor(i), "janitor", i * 11 + 5, "Janitor" + i)
                     ?? MakeLowPolyJanitor(Vector3.zero, i);
                 var props = BuildMopBucket();
                 props.transform.SetParent(v.root.transform, false);

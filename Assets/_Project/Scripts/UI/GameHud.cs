@@ -7,6 +7,7 @@ using RetailBaron.Simulation;
 using RetailBaron.Store;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
@@ -1006,6 +1007,12 @@ namespace RetailBaron.UI
             var resetBtn = UiKit.Button("Reset", reset, "Start over (deletes progress)", Palette.Candy, () =>
                 ShowModal("Start over?", "This deletes your store, upgrades and Town businesses. It can't be undone.", "Delete and restart", () => { game.ResetGame(); Toggle(SheetKind.None); }, "Keep my store"), 32);
             ((RectTransform)resetBtn.transform).Stretch(20, 20, 16, 16);
+
+            var about = Card(140);
+            var aboutTitle = UiKit.Label("AboutTitle", about, $"Retail Baron  v{Application.version}", 34, Palette.InkNavy, true);
+            aboutTitle.rectTransform.Anchor(new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, 1), new Vector2(28, -14), new Vector2(-56, 48));
+            var aboutBody = UiKit.Label("AboutBody", about, "100% offline — your store saves only on this device. No personal data is collected or shared.", 25, Palette.InkNavySoft);
+            aboutBody.rectTransform.Anchor(new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, 1), new Vector2(28, -64), new Vector2(-56, 68));
         }
 
         void ToggleRow(string text, Func<bool> get, Action<bool> set)
@@ -1047,6 +1054,30 @@ namespace RetailBaron.UI
             Feedback(ok);
         }
 
+        string _shownSaveError;
+
+        void HandleBackButton()
+        {
+            if (Keyboard.current == null || !Keyboard.current.escapeKey.wasPressedThisFrame) return;
+            if (_modal != null && _modal.gameObject.activeSelf) { CancelModal(); return; }
+            if (_open != SheetKind.None) { Toggle(SheetKind.None); return; }
+            if (store != null && store.LayoutMode)
+            {
+                if (store.GhostActive) store.CancelGhost();
+                else store.SetLayoutMode(false);
+                return;
+            }
+            if (store != null && store.BaronMode) { store.ExitBaronMode(); return; }
+            if (_visiting != null) { EndVisit(); return; }
+            if (game != null && game.VisitingBranch) { game.VisitBranch(game.Flagship); return; }
+            if (_menu21 != null && _menu21.gameObject.activeSelf) { Application.Quit(); return; }
+            ShowModal("Leave Retail Baron?", "Your store will be saved before exiting.", "Save & Exit", () =>
+            {
+                game?.Save();
+                Application.Quit();
+            }, "Keep Playing");
+        }
+
         // ------------------------------------------------------------------ per frame
         void Update()
         {
@@ -1054,6 +1085,13 @@ namespace RetailBaron.UI
             var s = game.Sim;
             Hook(s);
             ApplySafeArea();
+            HandleBackButton();
+            if (SaveService.LastSaveError != _shownSaveError)
+            {
+                _shownSaveError = SaveService.LastSaveError;
+                if (!string.IsNullOrEmpty(_shownSaveError))
+                    Toast("Could not save progress — check device storage space.", Palette.BaronRedBright, true);
+            }
             float dt = Time.unscaledDeltaTime;
 
             // Baron mood decays back to his welcome face.
@@ -1081,11 +1119,11 @@ namespace RetailBaron.UI
             _repFill.fillAmount = Mathf.Lerp(_repFill.fillAmount, s.Rep / 100f, dt * 6);
             _repFill.color = s.Rep >= 60 ? Palette.Gold : s.Rep >= 30 ? Palette.Brass : Palette.BaronRedBright;
 
-            // FINAL-2.5: the tidiness pill tracks Cleanliness on the same beat
-            // (bands mirror the Rep drift's own: kind at 70+, worrying under 40).
+            // FINAL-2.5: the tidiness pill tracks EffectiveCleanliness (syncing with active floor messes
+            // so the pill never reads 100% while visible messes sit on the floor).
             if (_tidyText != null)
             {
-                float cl = s.Cleanliness;
+                float cl = s.EffectiveCleanliness;
                 _tidyText.text = (cl >= 70f ? "Tidy " : cl >= 40f ? "Messy " : "Dirty ") + $"{cl:0}%";
                 var tidyCol = cl >= 70f ? Palette.Go : cl >= 40f ? Palette.Gold : Palette.BaronRedBright;
                 _tidyDot.color = tidyCol;

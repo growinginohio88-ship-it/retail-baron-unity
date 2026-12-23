@@ -26,6 +26,9 @@ namespace RetailBaron.Core
             catch (Exception ex) { Debug.LogWarning("Invalid save " + Path.GetFileName(path) + ": " + ex.Message); return null; }
         }
 
+        /// <summary>Last save error message, or null if the most recent save succeeded.</summary>
+        public static string LastSaveError { get; private set; }
+
         public static void Save(SaveData data, string slot = "store")
         {
             try
@@ -33,7 +36,7 @@ namespace RetailBaron.Core
                 string path = PathFor(slot), tmp = path + ".tmp", backup = path + ".bak";
                 File.WriteAllText(tmp, JsonUtility.ToJson(data));
                 if (ReadValid(tmp) == null) throw new IOException("Temporary save did not validate.");
-                if (!File.Exists(path)) { File.Move(tmp, path); return; }
+                if (!File.Exists(path)) { File.Move(tmp, path); LastSaveError = null; return; }
 
                 // Never replace a healthy backup with a damaged primary.
                 bool primaryValid = ReadValid(path) != null;
@@ -44,8 +47,9 @@ namespace RetailBaron.Core
                     File.Delete(path);
                     File.Move(tmp, path);
                 }
+                LastSaveError = null;
             }
-            catch (Exception ex) { Debug.LogWarning("Save failed: " + ex.Message); }
+            catch (Exception ex) { LastSaveError = ex.Message; Debug.LogWarning("Save failed: " + ex.Message); }
         }
 
         /// <summary>Version of the save most recently loaded (0 = none). The HUD shows the What's New card once per upgrade.</summary>

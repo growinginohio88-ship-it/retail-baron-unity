@@ -172,12 +172,24 @@ namespace RetailBaron.Simulation
         }
 
         /// <summary>Phase 4 hook: exterior lamp anchor points along the
-        /// storefront sidewalk and the parking-lot edge.</summary>
+        /// storefront sidewalk and the parking-lot edge. Anchors that would
+        /// otherwise land directly in front of the entrance doorway/awning
+        /// (x = -3.6) shift cleanly to flank it.</summary>
         public static List<Vec2> ExteriorLampAnchors(FootprintRect r)
         {
+            const float doorX = -3.6f;
+            const float clearance = 1.65f;
             var pts = new List<Vec2>();
             for (float x = r.MinX + 1f; x <= r.MaxX - 0.9f; x += 4.5f)
-                pts.Add(new Vec2(x, r.MaxZ + 1.1f)); // sidewalk line
+            {
+                float lx = x;
+                if (Math.Abs(lx - doorX) < clearance)
+                {
+                    float shifted = lx <= doorX ? doorX - 1.85f : doorX + 1.85f;
+                    lx = Math.Max(r.MinX + 0.25f, Math.Min(r.MaxX - 0.25f, shifted));
+                }
+                pts.Add(new Vec2(lx, r.MaxZ + 1.1f)); // sidewalk line
+            }
             return pts;
         }
     }

@@ -16,7 +16,7 @@ namespace RetailBaron.Core
         public EconomyAsset economyAsset;
         [Tooltip("Game speed multiplier for testing. 1 = normal.")]
         [Range(0.5f, 20f)] public float timeScale = 1f;
-        public float autosaveSeconds = 5f;
+        public float autosaveSeconds = 15f;
 
         public StoreSimulation Sim { get; private set; }
         public StoreSimulation Flagship { get; private set; }

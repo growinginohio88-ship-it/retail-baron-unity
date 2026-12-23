@@ -67,5 +67,45 @@ namespace RetailBaron.Tests
                 Assert.IsNotNull(go.GetComponent<RetailBaron.Characters.CharacterAnimatorDriver>(), path + " missing CharacterAnimatorDriver");
             }
         }
+
+        [Test]
+        public void JanitorResolvesToRealCast282Prefab()
+        {
+            for (int i = 0; i < 3; i++)
+            {
+                string variant = RetailBaron.Characters.Cast282.JanitorFor(i);
+                var prefab = Resources.Load<GameObject>("Cast282/" + variant);
+                Assert.IsNotNull(prefab, "Janitor variant must resolve to a real Cast282 prefab: " + variant);
+            }
+        }
+
+        [Test]
+        public void SidewalkLampsNeverBlockEntranceAwning()
+        {
+            var e = RetailBaron.Simulation.EconomyDefaults.Create();
+            foreach (var tier in e.tiers)
+            {
+                var r = RetailBaron.Simulation.ExpansionSections.BaseRect(tier.floorSize);
+                var anchors = RetailBaron.Simulation.ExpansionSections.ExteriorLampAnchors(r);
+                Assert.IsNotEmpty(anchors);
+                foreach (var a in anchors)
+                    Assert.GreaterOrEqual(System.Math.Abs(a.x - (-3.6f)), 1.60f,
+                        $"Lamp at x={a.x:0.00} blocks entrance doorway (-3.6) at floorSize {tier.floorSize}");
+            }
+        }
+
+        [Test]
+        public void EffectiveCleanlinessReflectsActiveFloorMesses()
+        {
+            var s = RetailBaron.Simulation.StoreSimulation.NewGameClassic(
+                RetailBaron.Simulation.EconomyDefaults.Create(), new RetailBaron.Simulation.SystemRandom(42));
+            s.Cleanliness = 100f;
+            Assert.AreEqual(100f, s.EffectiveCleanliness, 0.01f);
+            var m = s.SpawnMess(new RetailBaron.Simulation.Vec2(0, 0), RetailBaron.Simulation.MessKind.Spill);
+            Assert.IsNotNull(m);
+            Assert.Less(s.EffectiveCleanliness, 100f, "active mess must reduce EffectiveCleanliness below 100%");
+            s.CleanMess(m);
+            Assert.AreEqual(100f, s.EffectiveCleanliness, 0.01f, "cleaning restores EffectiveCleanliness");
+        }
     }
 }

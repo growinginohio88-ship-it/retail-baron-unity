@@ -12,7 +12,7 @@ namespace RetailBaron.Store
         public Customer customer; // RB-W4: a tappable person (a thief — tap-to-catch)
         public SectionId section; // RB-2.8.2: which parcel this pad previews
         public Mess mess; // RB-2.8.2 Phase 3: the mess to clean
-        public LightFixture light; // RB-2.8.2 Phase 4: the placed light to move/sell
+        public new LightFixture light; // RB-2.8.2 Phase 4: the placed light to move/sell
 
         public void Init(Kind k, Shelf s) { kind = k; shelf = s; }
         public void InitCustomer(Customer c) { kind = Kind.Customer; customer = c; }

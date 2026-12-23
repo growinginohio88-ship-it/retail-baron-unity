@@ -221,6 +221,21 @@ namespace RetailBaron.Simulation
         // ------------------------------------------------------------ messes
         public readonly List<Mess> Messes = new List<Mess>();
         public int MessesCleaned;
+
+        /// <summary>Total grime currently sitting on the shop floor from active messes.</summary>
+        public float ActiveMessGrime
+        {
+            get
+            {
+                float sum = 0f;
+                for (int i = 0; i < Messes.Count; i++) sum += Messes[i].grime;
+                return sum;
+            }
+        }
+
+        /// <summary>Effective cleanliness for HUD display: agrees with active floor messes
+        /// so the Tidy pill never reads 100% while visible messes sit on the floor.</summary>
+        public float EffectiveCleanliness => Math.Max(0f, Math.Min(Cleanliness, 100f - ActiveMessGrime));
         int _nextMessId;
         public const int MaxMesses = 14;
         public event Action<Mess> OnMessSpawned;

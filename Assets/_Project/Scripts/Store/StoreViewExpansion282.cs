@@ -30,6 +30,7 @@ namespace RetailBaron.Store
         // ------------------------------------------------------------ pads + preview
         Transform _padsGroup;
         Transform _previewGroup;
+        Material _previewFillMat;
         public SectionId? PreviewSection { get; private set; }
         public event Action<SectionId> SectionPadTapped;
 
@@ -144,6 +145,7 @@ namespace RetailBaron.Store
         {
             PreviewSection = id;
             if (_previewGroup != null) Destroy(_previewGroup.gameObject);
+            if (_previewFillMat != null) { Destroy(_previewFillMat); _previewFillMat = null; }
             _previewGroup = null;
             if (id == null || _sim == null || _root == null) return;
             var def = ExpansionSections.Def(id.Value);
@@ -162,6 +164,7 @@ namespace RetailBaron.Store
             }
             // Translucent gold fill over the exact gain strip (or unlock boundary band).
             var fillMat = new Material(Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Standard"));
+            _previewFillMat = fillMat;
             fillMat.SetColor("_BaseColor", new Color(0.98f, 0.78f, 0.28f, unlockOnly ? 0.24f : 0.36f));
             if (fillMat.HasProperty("_Color")) fillMat.SetColor("_Color", new Color(0.98f, 0.78f, 0.28f, unlockOnly ? 0.24f : 0.36f));
             MakeTransparent(fillMat, 2950);
@@ -207,6 +210,7 @@ namespace RetailBaron.Store
         float _buildMomentT = -1f;
         FootprintRect _buildStrip;
         Transform _buildFlash;
+        Material _buildFlashMat;
 
         void OnSectionBuiltView(SectionId id)
         {
@@ -236,6 +240,7 @@ namespace RetailBaron.Store
             {
                 _buildMomentT = -1f;
                 if (_buildFlash != null) Destroy(_buildFlash.gameObject);
+                if (_buildFlashMat != null) { Destroy(_buildFlashMat); _buildFlashMat = null; }
                 _buildFlash = null;
                 return;
             }
@@ -244,7 +249,9 @@ namespace RetailBaron.Store
             if (_buildFlash != null && _buildFlash.childCount == 0)
             {
                 var r = _sim.Footprint;
+                if (_buildFlashMat != null) Destroy(_buildFlashMat);
                 var mat = new Material(Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Standard"));
+                _buildFlashMat = mat;
                 mat.SetColor("_BaseColor", new Color(1f, 0.85f, 0.4f, 0.35f));
                 if (mat.HasProperty("_Color")) mat.SetColor("_Color", new Color(1f, 0.85f, 0.4f, 0.35f));
                 MakeTransparent(mat, 2960);
@@ -276,27 +283,40 @@ namespace RetailBaron.Store
         }
 
         // ------------------------------------------------------------ front-wall cutaway
-        readonly Dictionary<Renderer, Color> _frontBaseColors = new Dictionary<Renderer, Color>();
+        readonly Dictionary<Renderer, (Material mat, Color col)> _frontBaseColors = new Dictionary<Renderer, (Material, Color)>();
+        readonly List<Material> _frontClonedMats = new List<Material>();
         float _frontAlpha = -1f; // -1 = uninitialised (snap on first tick)
+
+        void DisposeExpansion282Materials()
+        {
+            if (_previewFillMat != null) { Destroy(_previewFillMat); _previewFillMat = null; }
+            if (_buildFlashMat != null) { Destroy(_buildFlashMat); _buildFlashMat = null; }
+            foreach (var m in _frontClonedMats) if (m != null) Destroy(m);
+            _frontClonedMats.Clear();
+            _frontBaseColors.Clear();
+        }
 
         /// <summary>Clone front-group materials into transparent variants and
         /// record base colours, so the fade never touches shared interior
         /// materials. Called at the end of BuildExterior.</summary>
         void PrepareFrontFade()
         {
+            foreach (var m in _frontClonedMats) if (m != null) Destroy(m);
+            _frontClonedMats.Clear();
             _frontBaseColors.Clear();
             if (_frontGroup == null) return;
             foreach (var rend in _frontGroup.GetComponentsInChildren<Renderer>(true))
             {
-                if (rend is TextMesh) continue;
                 var tm = rend.GetComponent<TextMesh>();
                 if (tm != null) continue; // sign lettering fades via TextMesh.color
                 var src = rend.sharedMaterial;
                 if (src == null) continue;
                 var mat = new Material(src);
                 MakeTransparent(mat);
-                rend.material = mat;
-                _frontBaseColors[rend] = src.HasProperty("_BaseColor") ? src.GetColor("_BaseColor") : src.color;
+                rend.sharedMaterial = mat;
+                _frontClonedMats.Add(mat);
+                var baseCol = src.HasProperty("_BaseColor") ? src.GetColor("_BaseColor") : src.color;
+                _frontBaseColors[rend] = (mat, baseCol);
             }
             _frontAlpha = -1f;
             _exteriorColorKey28 = ""; // repaint sandbox colours into the registry next tick
@@ -306,7 +326,8 @@ namespace RetailBaron.Store
         /// chosen colour here so the fade multiplies the right base.</summary>
         internal void NoteFrontBaseColor(Renderer rend, Color c)
         {
-            if (rend != null && _frontBaseColors.ContainsKey(rend)) _frontBaseColors[rend] = c;
+            if (rend != null && _frontBaseColors.TryGetValue(rend, out var entry))
+                _frontBaseColors[rend] = (entry.mat, c);
         }
 
         public float FrontWallAlphaNow => Mathf.Max(0f, _frontAlpha);
@@ -322,11 +343,11 @@ namespace RetailBaron.Store
             if (!show) return;
             foreach (var kv in _frontBaseColors)
             {
-                if (kv.Key == null) continue;
-                var c = kv.Value;
-                c.a = kv.Value.a * _frontAlpha;
-                kv.Key.material.color = c;
-                if (kv.Key.material.HasProperty("_BaseColor")) kv.Key.material.SetColor("_BaseColor", c);
+                if (kv.Key == null || kv.Value.mat == null) continue;
+                var c = kv.Value.col;
+                c.a = kv.Value.col.a * _frontAlpha;
+                kv.Value.mat.color = c;
+                if (kv.Value.mat.HasProperty("_BaseColor")) kv.Value.mat.SetColor("_BaseColor", c);
             }
             foreach (var tm in _frontGroup.GetComponentsInChildren<TextMesh>(true))
             {

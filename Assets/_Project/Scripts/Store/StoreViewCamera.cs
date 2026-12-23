@@ -159,7 +159,17 @@ namespace RetailBaron.Store
         int _ghostCx, _ghostCz, _ghostRot;
         string _ghostReason;
         GameObject _gridOverlay;
+        Texture2D _gridOverlayTex;
+        Material _gridOverlayMat;
         int _overlayTier = -1;
+
+        void DisposeGridOverlayResources()
+        {
+            if (_gridOverlay != null) { Destroy(_gridOverlay); _gridOverlay = null; }
+            if (_gridOverlayMat != null) { Destroy(_gridOverlayMat); _gridOverlayMat = null; }
+            if (_gridOverlayTex != null) { Destroy(_gridOverlayTex); _gridOverlayTex = null; }
+            _overlayTier = -1;
+        }
 
         public bool GhostCheckout { get; private set; }
         // RB-W4: the guard-post ghost — placing/moving the guard's post is the
@@ -194,7 +204,12 @@ namespace RetailBaron.Store
             // the footprint rect (parcels included) via Grid.InFloor.
             int cols32 = LayoutGrid.Width - LayoutGrid.MinCellX, rows32 = LayoutGrid.Height - LayoutGrid.MinCellZ;
             int px = cols32 * 32, pz = rows32 * 32;
-            var tex = new Texture2D(px, pz, TextureFormat.RGBA32, false);
+            if (_gridOverlayTex == null || _gridOverlayTex.width != px || _gridOverlayTex.height != pz)
+            {
+                if (_gridOverlayTex != null) Destroy(_gridOverlayTex);
+                _gridOverlayTex = new Texture2D(px, pz, TextureFormat.RGBA32, false);
+            }
+            var tex = _gridOverlayTex;
             var cols = new Color32[px * pz];
             var line = new Color32(242, 193, 78, 150);
             // Placement highlights (Mark's spec): with an item in hand, every cell is coloured
@@ -227,10 +242,13 @@ namespace RetailBaron.Store
                 for (int x = 0; x < px; x++)
                     flipped[(pz - 1 - y) * px + x] = cols[y * px + x];
             tex.SetPixels32(flipped); tex.Apply();
-            var mat = new Material(Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard"))
-            { mainTexture = tex };
-            mat.SetFloat("_Surface", 1f); mat.SetOverrideTag("RenderType", "Transparent"); mat.renderQueue = 2900; mat.SetInt("_ZWrite", 0);
-            _gridOverlay = Quad(_root, new Vector3(LayoutGrid.OriginX + LayoutGrid.MinCellX + cols32 / 2f, 0.05f, LayoutGrid.OriginZ + LayoutGrid.MinCellZ + rows32 / 2f), new Vector2(cols32, rows32), mat, "GridOverlay");
+            if (_gridOverlayMat == null)
+            {
+                _gridOverlayMat = new Material(Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard"));
+                _gridOverlayMat.SetFloat("_Surface", 1f); _gridOverlayMat.SetOverrideTag("RenderType", "Transparent"); _gridOverlayMat.renderQueue = 2900; _gridOverlayMat.SetInt("_ZWrite", 0);
+            }
+            _gridOverlayMat.mainTexture = tex;
+            _gridOverlay = Quad(_root, new Vector3(LayoutGrid.OriginX + LayoutGrid.MinCellX + cols32 / 2f, 0.05f, LayoutGrid.OriginZ + LayoutGrid.MinCellZ + rows32 / 2f), new Vector2(cols32, rows32), _gridOverlayMat, "GridOverlay");
             _gridOverlay.transform.localRotation = Quaternion.Euler(-90, 0, 0);
         }
 

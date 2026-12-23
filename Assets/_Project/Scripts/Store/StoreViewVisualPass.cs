@@ -1,3 +1,4 @@
+#pragma warning disable CS0162 // UseLowPoly is a compile-time switch keeping legacy 2D paths intact
 using System.Collections.Generic;
 using RetailBaron.Simulation;
 using UnityEngine;
@@ -1112,7 +1113,7 @@ namespace RetailBaron.Store
                 flatName.transform.localPosition = new Vector3(door.x, fy, frontZ + 0.42f);
                 flatName.transform.localRotation = Quaternion.Euler(0, 180, 0);
                 var ftm = flatName.AddComponent<TextMesh>();
-                ftm.text = (string.IsNullOrEmpty(_sim.StoreName) ? "The Baron's" : _sim.StoreName).ToUpperInvariant();
+                ftm.text = (string.IsNullOrEmpty(_sim.StoreName) ? "The Baron's Market" : _sim.StoreName).ToUpperInvariant();
                 ftm.font = art != null ? art.displayFont : null;
                 ftm.fontSize = 64; ftm.characterSize = 0.05f + tier * 0.006f;
                 ftm.anchor = TextAnchor.MiddleCenter; ftm.alignment = TextAlignment.Center;
@@ -1148,7 +1149,7 @@ namespace RetailBaron.Store
             nameGo.transform.localPosition = new Vector3(door.x, y, frontZ + 0.42f);
             nameGo.transform.localRotation = Quaternion.Euler(0, 180, 0); // readable from the lot (TextMesh -z face)
             var tm = nameGo.AddComponent<TextMesh>();
-            tm.text = (string.IsNullOrEmpty(_sim.StoreName) ? "The Baron's" : _sim.StoreName).ToUpperInvariant();
+            tm.text = (string.IsNullOrEmpty(_sim.StoreName) ? "The Baron's Market" : _sim.StoreName).ToUpperInvariant();
             tm.font = art != null ? art.displayFont : null;
             tm.fontSize = 64; tm.characterSize = 0.05f;
             tm.anchor = TextAnchor.MiddleCenter; tm.alignment = TextAlignment.Center;
@@ -1257,6 +1258,7 @@ namespace RetailBaron.Store
                         new Vector3(sx * 1.04f, 0.34f, sz), 0.16f, 0.16f, 0.26f, 10,
                         new Vector3(0f, 0f, 90f));
                 }
+            car.transform.localScale = Vector3.one * 0.88f; // crisp breathing room inside 14-bay lots
             return car;
         }
 
@@ -1422,9 +1424,8 @@ namespace RetailBaron.Store
             pivot.transform.SetParent(_root, false);
             v.tagPivot = pivot.transform;
             var tagBgCol = new Color(0.26f, 0.05f, 0.09f);
-            var backing = Quad(pivot.transform, new Vector3(0, 0, -0.02f), new Vector2(1.74f, 0.34f),
+            Quad(pivot.transform, new Vector3(0, 0, -0.02f), new Vector2(1.74f, 0.34f),
                 VpMat("tagback", null, tagBgCol, Vector2.one), "TagBack");
-            backing.GetComponent<Renderer>().material.color = tagBgCol;
             Quad(pivot.transform, new Vector3(0, 0.175f, -0.021f), new Vector2(1.78f, 0.032f),
                 VpMat("tagtrim", null, GoldMat, Vector2.one), "TagGoldTrim");
             var tagGo = new GameObject("Tag");

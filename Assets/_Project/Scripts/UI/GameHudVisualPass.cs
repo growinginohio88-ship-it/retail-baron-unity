@@ -902,7 +902,7 @@ namespace RetailBaron.UI
             bg.sprite = UiKit.RoundSprite; bg.type = Image.Type.Sliced; bg.color = Color.white;
             var textComp = UiKit.Label("Text", fieldGo, "", 36, Palette.InkNavy, true);
             textComp.rectTransform.Stretch(18, 18, 6, 6);
-            var ph = UiKit.Label("Placeholder", fieldGo, string.IsNullOrEmpty(s.StoreName) ? "The Baron's" : s.StoreName, 36, new Color(0, 0, 0, 0.35f));
+            var ph = UiKit.Label("Placeholder", fieldGo, string.IsNullOrEmpty(s.StoreName) ? "The Baron's Market" : s.StoreName, 36, new Color(0, 0, 0, 0.35f));
             ph.rectTransform.Stretch(18, 18, 6, 6);
             var input = fieldGo.gameObject.AddComponent<InputField>();
             input.textComponent = textComp;

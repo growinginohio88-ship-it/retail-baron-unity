@@ -146,5 +146,11 @@ namespace RetailBaron.Store
             _modelRoot.localPosition = new Vector3(0, 0.02f + bob, 0);
             SetBackdrop(mood == 1 ? new Color(0.98f, 0.83f, 0.45f) : mood == 2 ? new Color(0.62f, 0.66f, 0.72f) : new Color(0.98f, 0.95f, 0.89f));
         }
+
+        void OnDestroy()
+        {
+            if (_rt != null) { _rt.Release(); Destroy(_rt); _rt = null; }
+            if (_backdropMat != null) { Destroy(_backdropMat); _backdropMat = null; }
+        }
     }
 }

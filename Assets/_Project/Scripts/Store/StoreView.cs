@@ -1,3 +1,4 @@
+#pragma warning disable CS0162 // UseLowPoly is a compile-time switch keeping legacy 2D paths intact
 using System;
 using System.Collections.Generic;
 using RetailBaron.Core;
@@ -143,6 +144,7 @@ namespace RetailBaron.Store
 
         void OnEnable() { if (game != null) game.SimChanged += Bind; }
         void OnDisable() { if (game != null) game.SimChanged -= Bind; RestoreShadowReach(); }
+        void OnDestroy() { DisposeGridOverlayResources(); DisposeExpansion282Materials(); }
         void Start() { if (game != null && game.Sim != null) Bind(game.Sim); }
 
         void Bind(StoreSimulation sim)

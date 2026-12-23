@@ -31,6 +31,10 @@ namespace RetailBaron.Characters
         };
         public static readonly string[] Cashiers = { "MeganCashier", "AdamCashier" };
         public static readonly string[] Managers = { "LouiseManager", "MarthaManager" };
+        public static readonly string[] Janitors = { "PeteStocker", "AdamB", "LeonardB" };
+
+        public static string JanitorFor(int index) =>
+            Janitors[Mathf.Abs(index) % Janitors.Length];
 
         static readonly System.Collections.Generic.Dictionary<string, GameObject> Cache =
             new System.Collections.Generic.Dictionary<string, GameObject>();
@@ -85,12 +89,20 @@ namespace RetailBaron.Characters
         // ---- accessories: cap / sun hat / glasses / shoulder bag,
         // seed-picked, fitted to head/hips bones. Simple modeled shapes
         // in Baron palette materials; customers only.
+        static Shader _litShader;
+        static readonly System.Collections.Generic.Dictionary<(Color32, int, int), Material> MatCache =
+            new System.Collections.Generic.Dictionary<(Color32, int, int), Material>();
+
         static Material Mat(Color c, float smoothness = 0.4f, float metallic = 0f)
         {
-            var m = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+            var key = ((Color32)c, Mathf.RoundToInt(smoothness * 100f), Mathf.RoundToInt(metallic * 100f));
+            if (MatCache.TryGetValue(key, out var cached) && cached != null) return cached;
+            if (_litShader == null) _litShader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
+            var m = new Material(_litShader);
             m.SetColor("_BaseColor", c);
             m.SetFloat("_Smoothness", smoothness);
             m.SetFloat("_Metallic", metallic);
+            MatCache[key] = m;
             return m;
         }
 

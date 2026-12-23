@@ -127,7 +127,7 @@ namespace RetailBaron.Store
             nameGo.transform.localPosition = new Vector3(door.x, y, frontZ + 0.44f);
             nameGo.transform.localRotation = Quaternion.Euler(0, 180, 0);
             var tm = nameGo.AddComponent<TextMesh>();
-            tm.text = (string.IsNullOrEmpty(_sim.StoreName) ? "The Baron's" : _sim.StoreName).ToUpperInvariant();
+            tm.text = (string.IsNullOrEmpty(_sim.StoreName) ? "The Baron's Market" : _sim.StoreName).ToUpperInvariant();
             tm.font = art != null ? art.displayFont : null;
             tm.fontSize = 64; tm.characterSize = 0.052f + size * 0.009f;
             tm.anchor = TextAnchor.MiddleCenter; tm.alignment = TextAlignment.Center;
