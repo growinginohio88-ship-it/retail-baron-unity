@@ -766,6 +766,14 @@ namespace RetailBaron.Store
                     ? Spawn(art.basketProp, v.root.transform, new Vector3(0.3f, 0.36f, 0.05f), "Basket")
                     : Prim(PrimitiveType.Cube, v.root.transform, new Vector3(0.3f, 0.36f, 0.05f), Vector3.one * 0.18f, new Color(0.98f, 0.8f, 0.08f), "Basket");
                 foreach (var col in v.basket.GetComponentsInChildren<Collider>()) Destroy(col);
+                // RB-B03.5 item 5: visible carried goods peeking from the basket.
+                foreach (var off in new[] { new Vector3(-0.05f, 0.10f, 0f), new Vector3(0.06f, 0.13f, 0.03f) })
+                {
+                    var mini = Prim(PrimitiveType.Cube, v.basket.transform, off,
+                        new Vector3(0.09f, 0.14f, 0.07f),
+                        ShirtColors[(look + (off.x > 0 ? 2 : 0)) % ShirtColors.Length], "CarriedGoods35");
+                    foreach (var col in mini.GetComponentsInChildren<Collider>()) Destroy(col);
+                }
                 // Carry-prop variety: alternate looks carry a paper bag instead of the basket.
                 var bagPrefab = art != null ? (look % 3 == 2 && art.handbagProp != null ? art.handbagProp : art.paperBagProp) : null;
                 if (bagPrefab != null)
@@ -884,6 +892,7 @@ namespace RetailBaron.Store
             TickTutorial28(); // RB-2.8: ghost cast + lightbulb gag
             TickUniform28(); // RB-2.8: staff uniforms follow the sandbox choice (incl. new hires)
             TickSign28(); // RB-2.8: the storefront sign follows the sandbox choices
+            TickPolish35(Time.deltaTime); // RB-B03.5 visual appeal dressing
             if (_builtTier != _sim.Tier) { BuildFloor(); BuildDressing(); FitCamera(); }
             float dt = Time.deltaTime;
 

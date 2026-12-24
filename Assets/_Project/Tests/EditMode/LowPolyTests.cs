@@ -389,21 +389,49 @@ namespace RetailBaron.Tests
         }
 
         // ------------------------------------------------------------- shelves + products
+        // RB-B03 Wave 1 (Mark, 2026-12-24): open-top simple Standard shelf;
+        // fancy dressing only on Premium. No header/top panel either way,
+        // so top-board stock and fullness read from the camera above.
         [Test]
-        public void ShelfUnitIsFourBoardsMaroonGoldCream()
+        public void ShelfUnitIsOpenTopSimpleStandardFancyPremium()
         {
             var shelf = Track(ShelfUnitModel.Build(RetailBaron.Simulation.FixtureKind.OpenShelf));
             Assert.AreEqual(4, ShelfUnitModel.BoardHeights.Length);
             for (int i = 0; i < 4; i++) Assert.IsNotNull(Find(shelf, "Board" + i), "board " + i);
-            Assert.IsNotNull(Find(shelf, "EndCapCart"), "crowned-cart end-cap");
-            var header = Find(shelf, "Header").GetComponent<MeshRenderer>().sharedMaterial;
-            Assert.AreEqual(LowPolyPalette.Maroon, header.color);
+            Assert.IsNull(Find(shelf, "Header"), "open-top: no header/top panel");
+            Assert.IsNull(Find(shelf, "EndCapCart"), "Standard is simple: no end-cap");
+            Assert.IsNull(Find(shelf, "BoardTrim0"), "Standard is simple: no gold trim");
             var board = Find(shelf, "Board0").GetComponent<MeshRenderer>().sharedMaterial;
             Assert.AreEqual(LowPolyPalette.Cream, board.color);
-            var trim = Find(shelf, "BoardTrim0").GetComponent<MeshRenderer>().sharedMaterial;
-            Assert.AreEqual(LowPolyPalette.Gold, trim.color);
-            Assert.Greater(CombinedBounds(shelf).size.y, 1.6f, "shelf is taller than the characters");
+            Assert.LessOrEqual(CombinedBounds(shelf).size.y, ShelfUnitModel.OpenFrameHeight + 0.02f,
+                "frame ends just above the top board");
             Assert.LessOrEqual(LowPolyKit.TriangleCount(shelf), 3000, "prop triangle budget (spec ≤ 3k)");
+
+            var premium = Track(ShelfUnitModel.Build(RetailBaron.Simulation.FixtureKind.OpenShelf, 1));
+            Assert.IsNull(Find(premium, "Header"), "Premium is open-top too");
+            Assert.IsNotNull(Find(premium, "EndCapCart"), "Premium earns the crowned-cart end-cap");
+            var trim = Find(premium, "BoardTrim0").GetComponent<MeshRenderer>().sharedMaterial;
+            Assert.AreEqual(LowPolyPalette.Gold, trim.color);
+            Assert.Greater(LowPolyKit.TriangleCount(premium), LowPolyKit.TriangleCount(shelf),
+                "Premium dressing is real extra geometry, not a recolour");
+        }
+
+        [Test]
+        public void Wave1GoodsHaveDistinctSilhouettes()
+        {
+            string[] ids = { "farmmilk", "butterblock", "yogurtpots", "crowncola",
+                "berryfizz", "goldenlemonade", "icedtea", "cinnamonswirl",
+                "seededroll", "headphones", "phone", "speaker" };
+            var sizes = new HashSet<Vector3>();
+            foreach (var id in ids)
+            {
+                var unit = Track(ShelfUnitModel.BuildProduct(id, "#c1272d"));
+                var b = CombinedBounds(unit).size;
+                sizes.Add(new Vector3(Mathf.Round(b.x * 50f), Mathf.Round(b.y * 50f), Mathf.Round(b.z * 50f)));
+                Assert.LessOrEqual(LowPolyKit.TriangleCount(unit), 500, id + " product triangle budget (spec ≤ 500)");
+                Assert.Greater(b.y, 0.08f, id + " has real height");
+            }
+            Assert.GreaterOrEqual(sizes.Count, 10, "Wave 1 goods read as distinct shapes, not one box recoloured");
         }
 
         [Test]
@@ -419,6 +447,40 @@ namespace RetailBaron.Tests
             // And those materials are distinct objects.
             Assert.AreNotSame(LowPolyPalette.LabelMat(new Color(0.96f, 0.62f, 0.04f)),
                               LowPolyPalette.LabelMat(new Color(0.22f, 0.75f, 0.97f)));
+        }
+
+
+        [Test]
+        public void B035GoodsDistinctAndNoBakedFakeGoods()
+        {
+            string[] ids = { "x28_toyblocks", "x28_toytrain", "x28_plushbear", "x28_toydrum", "x28_yoyo", "x28_toycastle", "x28_dollhouse", "x28_foamsword", "x28_toyrobot", "x28_playtent", "x28_toycrown", "x28_toothpaste", "x28_toothbrush", "x28_hairbrush", "x28_sunscreen", "x28_hairties", "x28_facemask", "x28_puzzlebox", "x28_boardgame", "x28_waterblaster", "x28_kite", "x28_racecarset", "x28_marbleset", "x28_handsoap", "x28_shampoo", "x28_bodylotion", "x28_facecream", "x28_lipbalm", "x28_bathsalts", "x28_cottonpads", "x28_nailkit", "x28_perfumemist", "x28_handcream", "x28_bathtowel", "x28_fishflakes", "x28_chewbone", "x28_leash", "x28_petbed", "x28_squeaktoy", "x28_hamsterwheel", "x28_scratchpost", "x28_petbowl", "x28_travelcrate", "x28_petball", "x28_sippycup", "x28_nightlight", "x28_bathtoy", "x28_kidssocks", "x28_kidscap", "x28_dogkibble", "x28_catkibble", "x28_birdseed", "x28_petshampoo", "x28_catlitter", "x28_aquariumplant", "x28_pettreats", "x28_nappies", "x28_babywipes", "x28_babyfoodjar", "x28_kidsshampoo", "x28_storybook", "x28_crayonset", "x28_kidsbackpack", "x28_lunchbox", "x28_waterbottle", "x28_stickerpack", "x28_colouringbook", "x28_playdough" };
+            Assert.AreEqual(68, ids.Length);
+            var sizes = new HashSet<Vector3>();
+            var shapes = new HashSet<(Vector3, int)>();
+            foreach (var id in ids)
+            {
+                var unit = Track(ShelfUnitModel.BuildProduct(id, "#2e7d6b"));
+                var b = CombinedBounds(unit).size;
+                var q = new Vector3(Mathf.Round(b.x * 40f), Mathf.Round(b.y * 40f), Mathf.Round(b.z * 40f));
+                int tris = LowPolyKit.TriangleCount(unit);
+                sizes.Add(q);
+                shapes.Add((q, tris));
+                Assert.LessOrEqual(tris, 500, id + " tri budget");
+                Assert.Greater(b.y, 0.05f, id + " real height");
+            }
+            Assert.GreaterOrEqual(sizes.Count, 22, "68 goods span >=22 distinct quantized bounding boxes");
+            Assert.GreaterOrEqual(shapes.Count, 24, "68 goods span >=24 distinct silhouettes (AABB + tri count), not recolours");
+            foreach (var kind in new[] { RetailBaron.Simulation.FixtureKind.BakeryCounter,
+                RetailBaron.Simulation.FixtureKind.DrinksVending, RetailBaron.Simulation.FixtureKind.DairyCase,
+                RetailBaron.Simulation.FixtureKind.HouseholdShelf, RetailBaron.Simulation.FixtureKind.BakeryCase,
+                RetailBaron.Simulation.FixtureKind.ElectronicsRack, RetailBaron.Simulation.FixtureKind.AutoRack,
+                RetailBaron.Simulation.FixtureKind.GardenBench })
+            {
+                var unit = Track(ShelfUnitModel.Build(kind));
+                foreach (var fake in new[] { "BakeryLoaf", "VendingCan", "MilkBottle", "HouseBottle",
+                    "BakeryCaseLoaf", "HeadphoneBand", "TyreStack", "SeedlingStem", "WateringCan" })
+                    Assert.IsNull(Find(unit, fake), kind + " must not bake fake goods (" + fake + ")");
+            }
         }
 
         static void AssertProductHasLabel(GameObject product, string hex)

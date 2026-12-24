@@ -185,7 +185,9 @@ namespace RetailBaron.Store
         /// contracts of the gondola path in AddShelf exactly.</summary>
         bool BuildLowPolyShelfView(Shelf s, ShelfView v, string shelfName)
         {
-            v.root = ShelfUnitModel.Build(s.Fixture);
+            int fixtureStyle = _sim != null && s.Product != null
+                ? _sim.Sandbox.FixtureStyleFor(_sim.DeptIndexOfShelf(s)) : 0;
+            v.root = ShelfUnitModel.Build(s.Fixture, fixtureStyle);
             v.root.name = shelfName;
             v.root.transform.SetParent(_root, false);
             v.root.transform.localPosition = new Vector3(s.Position.x, 0, s.Position.z);
@@ -205,8 +207,8 @@ namespace RetailBaron.Store
             }
 
             // Goods tell the story: one model per unit of stock, laid out where the high
-            // camera sees it. An open unit fills its top first (five across, two deep),
-            // then the boards from the top down; a glass case keeps everything inside.
+            // camera sees it. Open shelves fill the top board first, then down;
+            // a glass case keeps everything inside.
             bool cased = s.Fixture == FixtureKind.Fridge || s.Fixture == FixtureKind.Freezer;
             for (int i = 0; i < s.MaxStock; i++)
             {
@@ -242,11 +244,14 @@ namespace RetailBaron.Store
                 int per = Mathf.Max(cols, Mathf.CeilToInt(max / (float)boards.Length));
                 return new Vector3(X(i % per, per), boards[Mathf.Max(0, boards.Length - 1 - i / per)], ShelfUnitModel.FrontZ);
             }
-            if (i < cols * 2) return new Vector3(X(i % cols, cols), ShelfUnitModel.Height, i < cols ? 0.12f : -0.18f);
-            i -= cols * 2;
-            int lower = boards.Length - 1; // the top board sits hidden under the header
-            int across = Mathf.Max(cols, Mathf.CeilToInt((max - cols * 2) / (float)lower));
-            return new Vector3(X(i % across, across), boards[Mathf.Max(0, lower - 1 - i / across)], 0.17f);
+            // RB-B03 open-top: stock stands on all 4 boards, top board
+            // first, so fullness reads from the camera above. Nothing
+            // sits on a header/top panel any more.
+            int perBoard = Mathf.Max(1, Mathf.CeilToInt(max / (float)boards.Length));
+            int board = Mathf.Min(boards.Length - 1, i / perBoard);
+            int inBoard = i - board * perBoard;
+            int across = Mathf.Max(1, Mathf.Min(perBoard, max - board * perBoard));
+            return new Vector3(X(inBoard, across), boards[boards.Length - 1 - board], 0.10f);
         }
 
         // ------------------------------------------------------------------ checkout

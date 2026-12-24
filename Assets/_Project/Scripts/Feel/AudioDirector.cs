@@ -31,6 +31,13 @@ namespace RetailBaron.Feel
         int _musicCur;
         AudioSource _music => _musicSrc[_musicCur];
         AudioSource _rush, _amb;
+        // RB-B03.5 audio integration: crowd quiet/busy crossfade + cold fixture hum + one-shot pools
+        AudioSource _crowdQuiet, _crowdBusy, _fridgeHum;
+        AudioClip[] _restockThunks35;
+        AudioClip[] _tillCombos35;
+        AudioClip _deptUnlockSting35, _goalComplete35;
+        float _crowdBusyTarget, _fridgeHumTarget;
+        int _restockThunkIdx;
         float _modeScale = 0.9f;   // title/town sit a touch under the store level
         float _rushTarget;
         float _lastStepAt = -1f;
@@ -61,6 +68,53 @@ namespace RetailBaron.Feel
             }
             _rush = gameObject.AddComponent<AudioSource>(); _rush.loop = true; _rush.playOnAwake = false; _rush.volume = 0;
             _amb = gameObject.AddComponent<AudioSource>(); _amb.loop = true; _amb.playOnAwake = false; _amb.volume = 0;
+            _crowdQuiet = gameObject.AddComponent<AudioSource>(); _crowdQuiet.loop = true; _crowdQuiet.playOnAwake = false; _crowdQuiet.volume = 0;
+            _crowdBusy = gameObject.AddComponent<AudioSource>(); _crowdBusy.loop = true; _crowdBusy.playOnAwake = false; _crowdBusy.volume = 0;
+            _fridgeHum = gameObject.AddComponent<AudioSource>(); _fridgeHum.loop = true; _fridgeHum.playOnAwake = false; _fridgeHum.volume = 0;
+            LoadB035Audio();
+        }
+
+        void LoadB035Audio()
+        {
+            var cq = Resources.Load<AudioClip>("B035Audio/RB_SFX_AmbCrowdQuiet_Loop");
+            var cb = Resources.Load<AudioClip>("B035Audio/RB_SFX_AmbCrowdBusy_Loop");
+            var fh = Resources.Load<AudioClip>("B035Audio/RB_SFX_AmbFridgeHum_Loop");
+            if (cq != null) { _crowdQuiet.clip = cq; _crowdQuiet.Play(); }
+            if (cb != null) { _crowdBusy.clip = cb; _crowdBusy.Play(); }
+            if (fh != null) { _fridgeHum.clip = fh; _fridgeHum.Play(); }
+            _restockThunks35 = new[]
+            {
+                Resources.Load<AudioClip>("B035Audio/RB_SFX_RestockThunk_A"),
+                Resources.Load<AudioClip>("B035Audio/RB_SFX_RestockThunk_B"),
+                Resources.Load<AudioClip>("B035Audio/RB_SFX_RestockThunk_C"),
+            };
+            _tillCombos35 = new[]
+            {
+                Resources.Load<AudioClip>("B035Audio/RB_SFX_TillBeep_Combo1"),
+                Resources.Load<AudioClip>("B035Audio/RB_SFX_TillBeep_Combo2"),
+                Resources.Load<AudioClip>("B035Audio/RB_SFX_TillBeep_Combo3"),
+            };
+            _deptUnlockSting35 = Resources.Load<AudioClip>("B035Audio/RB_MUS_Sting_DeptUnlock");
+            _goalComplete35 = Resources.Load<AudioClip>("B035Audio/RB_MUS_Sting_GoalComplete35");
+        }
+
+        /// <summary>RB-B03.5: crossfade crowd quiet/busy ambience by active shopper count
+        /// and enable gentle fridge hum when cold fixtures are placed.</summary>
+        public void SetCrowdLevel(int shoppers, bool hasColdFixture)
+        {
+            _crowdBusyTarget = Mathf.Clamp01((shoppers - 4f) / 10f);
+            _fridgeHumTarget = hasColdFixture ? 1f : 0f;
+        }
+
+        /// <summary>RB-B03.5: dedicated department-unlock celebration stinger.</summary>
+        public void PlayDeptUnlock()
+        {
+            if (!Settings.Sound) return;
+            var clip = _deptUnlockSting35 != null ? _deptUnlockSting35 : FromBank(Sfx.Goal, 0);
+            if (clip == null) return;
+            var v = _voices[_next = (_next + 1) % _voices.Length];
+            v.pitch = 1f;
+            v.PlayOneShot(clip, sfxVolume);
         }
 
         void Start()
@@ -169,6 +223,11 @@ namespace RetailBaron.Feel
             // Ambience is room tone, not music: it follows the Sound toggle.
             float a = Settings.Sound ? ambienceVolume : 0;
             _amb.volume = Mathf.MoveTowards(_amb.volume, a, Time.unscaledDeltaTime);
+            // RB-B03.5: quiet/busy crowd crossfade + low-gain fridge hum (~-18/-24 dB under music)
+            float crowdGain = Settings.Sound && !_titleMode && !_inTown ? ambienceVolume * 0.72f : 0f;
+            if (_crowdQuiet != null) _crowdQuiet.volume = Mathf.MoveTowards(_crowdQuiet.volume, crowdGain * (1f - _crowdBusyTarget), 0.5f * Time.unscaledDeltaTime);
+            if (_crowdBusy != null) _crowdBusy.volume = Mathf.MoveTowards(_crowdBusy.volume, crowdGain * _crowdBusyTarget, 0.5f * Time.unscaledDeltaTime);
+            if (_fridgeHum != null) _fridgeHum.volume = Mathf.MoveTowards(_fridgeHum.volume, (Settings.Sound && !_titleMode && !_inTown ? 0.06f * _fridgeHumTarget : 0f), 0.5f * Time.unscaledDeltaTime);
             // Store rotation: when the current store arrangement wraps back to
             // the top of its loop, crossfade to the other arrangement (A <-> B).
             // RB-2.8.1: only in Auto/House Band (-1/0); Quiet/Classical are
@@ -258,11 +317,23 @@ namespace RetailBaron.Feel
             {
                 case Sfx.Coin: return bank.coinDrop.Length > 0 ? bank.coinDrop[UnityEngine.Random.Range(0, bank.coinDrop.Length)] : null;
                 case Sfx.Drawer: return bank.registerDrawer;
-                case Sfx.Scan: return bank.scanBeep.Length > 0 ? bank.scanBeep[Mathf.Clamp(step, 0, bank.scanBeep.Length - 1)] : null;
-                case Sfx.Restock: return bank.restockThud;
+                case Sfx.Scan:
+                    if (step >= 1 && _tillCombos35 != null)
+                    {
+                        var comboClip = _tillCombos35[Mathf.Clamp(step - 1, 0, _tillCombos35.Length - 1)];
+                        if (comboClip != null) return comboClip;
+                    }
+                    return bank.scanBeep.Length > 0 ? bank.scanBeep[Mathf.Clamp(step, 0, bank.scanBeep.Length - 1)] : null;
+                case Sfx.Restock:
+                    if (_restockThunks35 != null)
+                    {
+                        var thunk = _restockThunks35[_restockThunkIdx++ % _restockThunks35.Length];
+                        if (thunk != null) return thunk;
+                    }
+                    return bank.restockThud;
                 case Sfx.Error: return bank.uiError;
                 case Sfx.Walkout: return bank.walkoutGrumble;
-                case Sfx.Goal: return bank.stingGoal;
+                case Sfx.Goal: return _goalComplete35 != null ? _goalComplete35 : bank.stingGoal;
                 case Sfx.TierUp: return bank.stingTierUp;
                 case Sfx.Buyout: return bank.stingBuyout;
                 case Sfx.Franchise: return bank.stingFranchise;

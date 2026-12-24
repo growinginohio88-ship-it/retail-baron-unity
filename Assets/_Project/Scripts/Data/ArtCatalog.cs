@@ -98,8 +98,20 @@ namespace RetailBaron.Data
         public string[] p23DecorIconIds = new string[0];
         public Sprite p23CheckoutIcon;                       // the till medallion (Walls & Till tab)
 
+        static readonly System.Collections.Generic.Dictionary<string, Sprite> _b035IconCache =
+            new System.Collections.Generic.Dictionary<string, Sprite>();
+
         public Sprite ProductIcon(string id)
         {
+            if (!string.IsNullOrEmpty(id))
+            {
+                if (!_b035IconCache.TryGetValue(id, out var b035))
+                {
+                    b035 = Resources.Load<Sprite>("B035Icons/" + id);
+                    _b035IconCache[id] = b035;
+                }
+                if (b035 != null) return b035;
+            }
             var expanded = ExpansionArt.Product(id);
             if (expanded != null) return expanded;
             if (p22ProductIcons == null || p22ProductIconIds == null) return null;
