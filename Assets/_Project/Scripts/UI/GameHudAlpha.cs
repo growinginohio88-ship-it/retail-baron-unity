@@ -37,9 +37,13 @@ namespace RetailBaron.UI
 
         RectTransform LaneCard(string name, float height)
         {
-            var p = UiKit.Panel(name, _safe, Palette.Cream);
+            // RB-B02.6 (WO-10): unified Baron Deco gold-rimmed cream card with candy accent top bar.
+            var p = UiKit.RimmedPanel(name, _safe, Palette.Cream);
             UiKit.Shadow(p, 8, 0.45f);
             p.rectTransform.Anchor(new Vector2(0, 0), new Vector2(1, 0), new Vector2(0.5f, 0), new Vector2(0, LaneY), new Vector2(-32, height));
+            var stripe = UiKit.Panel("AccentStripe", p.transform, Palette.Candy);
+            stripe.raycastTarget = false;
+            stripe.rectTransform.Anchor(new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -3), new Vector2(-6, 10));
             p.gameObject.SetActive(false);
             return p.rectTransform;
         }
@@ -70,8 +74,8 @@ namespace RetailBaron.UI
         {
             // ---- shelf card
             _shelfCard = LaneCard("ShelfCard", 262);
-            _shelfTitle = TopLine(_shelfCard, "Title", 42, Palette.InkNavy, true, 14, 56);
-            _shelfSub = TopLine(_shelfCard, "Sub", 29, Palette.InkNavySoft, false, 70, 44);
+            _shelfTitle = TopLine(_shelfCard, "Title", 42, Palette.InkNavy, true, 16, 56);
+            _shelfSub = TopLine(_shelfCard, "Sub", 29, Palette.InkNavy, false, 72, 44);
             CloseButton(_shelfCard);
             var row = ButtonRow(_shelfCard, 18, 116);
             _shelfRestock = UiKit.Button("ShelfRestock", row, "Restock", Palette.Go, () => RestockShelfWithFeedback27(_cardShelf), 30);
@@ -117,8 +121,9 @@ namespace RetailBaron.UI
 
             // ---- shopper card
             _shopperCard = LaneCard("ShopperCard", 206);
-            _shopperTitle = TopLine(_shopperCard, "Title", 40, Palette.InkNavy, true, 12, 54);
-            _shopperBody = TopLine(_shopperCard, "Body", 30, Palette.InkNavySoft, false, 70, 120, 40);
+            _shopperTitle = TopLine(_shopperCard, "Title", 40, Palette.InkNavy, true, 16, 54);
+            _shopperBody = TopLine(_shopperCard, "Body", 30, Palette.InkNavy, false, 72, 118, 40);
+            _shopperBody.fontStyle = FontStyle.Bold;
             CloseButton(_shopperCard);
 
             // ---- the crate in his hands

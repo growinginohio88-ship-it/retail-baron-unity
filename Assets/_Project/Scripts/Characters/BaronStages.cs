@@ -20,7 +20,6 @@ namespace RetailBaron.Characters
         static readonly Color Linen = new Color(0.93f, 0.89f, 0.80f);
         static readonly Color Charcoal = new Color(0.13f, 0.12f, 0.13f);
         static readonly Color Walnut = new Color(0.26f, 0.15f, 0.09f);
-        static readonly Color FirstGrey = new Color(0.335f, 0.245f, 0.185f); // the hair's own brown, a touch salted
         static readonly Color CandyRed = new Color(0.76f, 0.06f, 0.10f);
         const float JacketHem = 0.93f; // metres above the floor: no swallowtails before stage 4
 
@@ -36,7 +35,11 @@ namespace RetailBaron.Characters
             }
         }
 
-        static Color? Dye(string part, int stage)
+        /// <summary>Optional runtime colour dye per Baron garment part and career stage (1..5).
+        /// RB-B02.3: BaronHair returns null across all five stages so the icon model's warm
+        /// espresso-chestnut hair and moustache stay consistent (resolves the 2.9.1 stage 3/4
+        /// grey-hair mismatch against stage 5).</summary>
+        public static Color? Dye(string part, int stage)
         {
             switch (part)
             {
@@ -44,7 +47,7 @@ namespace RetailBaron.Characters
                 case "BaronWaistcoat": return stage == 2 ? CandyRed : (Color?)null;
                 case "BaronLapels": return stage == 3 ? Walnut * 0.75f : (Color?)null;
                 case "BaronPants": return stage <= 3 ? Charcoal : (Color?)null;
-                case "BaronHair": return stage == 3 || stage == 4 ? FirstGrey : (Color?)null;
+                case "BaronHair": return null;
                 default: return null;
             }
         }
@@ -130,10 +133,16 @@ namespace RetailBaron.Characters
             have.gameObject.SetActive(worn);
         }
 
+        static readonly Dictionary<(Color32, int, int), Material> _clothCache =
+            new Dictionary<(Color32, int, int), Material>();
+
         static Material Cloth(Color c, float smooth = 0.25f, float metal = 0f)
         {
+            var key = ((Color32)c, Mathf.RoundToInt(smooth * 100f), Mathf.RoundToInt(metal * 100f));
+            if (_clothCache.TryGetValue(key, out var cached) && cached != null) return cached;
             var m = new Material(Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard"));
             m.SetColor("_BaseColor", c); m.SetFloat("_Smoothness", smooth); m.SetFloat("_Metallic", metal);
+            _clothCache[key] = m;
             return m;
         }
 
@@ -169,10 +178,16 @@ namespace RetailBaron.Characters
 
         static void BuildApron(GameObject apron, Transform baron)
         {
-            var red = Cloth(new Color(0.76f, 0.06f, 0.10f)); var gold = Cloth(new Color(0.85f, 0.64f, 0.25f), 0.55f, 0.4f);
-            Panel(apron, "ApronBib", 1.36f, 1.05f, 0.62f, 0.95f, new Vector2(0.205f, 0.175f), new Vector2(0.215f, 0.190f), 0.0f, red);
-            Panel(apron, "ApronTie", 1.075f, 1.035f, 1.5f, 1.5f, new Vector2(0.222f, 0.197f), new Vector2(0.222f, 0.197f), 0.0f, gold);
-            Panel(apron, "ApronSkirt", 1.05f, 0.66f, 1.05f, 1.0f, new Vector2(0.216f, 0.192f), new Vector2(0.245f, 0.225f), 0.0f, red);
+            var red = Cloth(new Color(0.757f, 0.153f, 0.176f)); // Baron Deco candy red
+            var gold = Cloth(new Color(0.851f, 0.643f, 0.255f), 0.55f, 0.45f);
+            var cream = Cloth(new Color(0.980f, 0.953f, 0.890f), 0.22f, 0f);
+            Panel(apron, "ApronBib", 1.36f, 1.05f, 0.60f, 0.92f, new Vector2(0.205f, 0.175f), new Vector2(0.212f, 0.188f), 0.0f, red);
+            // RB-B02.3: tightened waist ribbon arc (1.02 rad, was 1.5 rad) so the gold tie hugs the apron cleanly without floating wings.
+            Panel(apron, "ApronTie", 1.072f, 1.036f, 1.02f, 1.02f, new Vector2(0.214f, 0.190f), new Vector2(0.214f, 0.190f), 0.0f, gold);
+            Panel(apron, "ApronSkirt", 1.05f, 0.66f, 1.00f, 0.96f, new Vector2(0.213f, 0.189f), new Vector2(0.240f, 0.220f), 0.0f, red);
+            // Tailored front pocket with brass lip so the starter apron reads handcrafted at close-up and phone zoom.
+            Panel(apron, "ApronPocket", 0.96f, 0.80f, 0.46f, 0.44f, new Vector2(0.225f, 0.201f), new Vector2(0.233f, 0.210f), 0.0f, cream);
+            Panel(apron, "ApronPocketTrim", 0.968f, 0.952f, 0.48f, 0.48f, new Vector2(0.227f, 0.203f), new Vector2(0.227f, 0.203f), 0.0f, gold);
         }
 
         static void BuildPocketWatch(GameObject watch, Transform baron)
