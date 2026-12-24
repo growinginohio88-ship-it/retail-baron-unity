@@ -1304,10 +1304,32 @@ namespace RetailBaron.Store
             _cars[c] = (car, c.BayIndex, 0f, 0);
         }
 
+        /// <summary>RB-B04.2: exiting shoppers walk out the door and back to their parked car
+        /// (or down the pavement for walk-ins) instead of popping out of existence at the door.</summary>
+        void OnCustomerExitingDoorView(Customer c)
+        {
+            if (_root == null || _sim == null || c == null || c.IsThief) return;
+            float front = _sim.Footprint.MaxZ;
+            float door = _sim.Layout.DoorPos(_sim.TierDef).x;
+            if (c.ArrivedByCar && c.BayIndex >= 0 && _cars.ContainsKey(c))
+            {
+                float bayX = BayX(c.BayIndex);
+                c.WalkOutTo(
+                    new Vec2(door, front + 2.9f),
+                    new Vec2(bayX + 0.4f, front + 3.4f),
+                    new Vec2(bayX + 0.9f, front + 4.9f),
+                    new Vec2(bayX + 1.1f, front + 6.9f));
+                return;
+            }
+            float side = c.Look % 2 == 0 ? 1f : -1f;
+            float paveX = _sim.Footprint.CentreX + side * (_sim.Footprint.Width / 2f + 3.2f);
+            c.WalkOutTo(new Vec2(door, front + 2.9f), new Vec2(paveX, front + 2.9f), new Vec2(paveX, front + 8.5f));
+        }
+
         void OnCustomerLeftView(Customer c)
         {
             if (!_cars.TryGetValue(c, out var e)) return;
-            _cars[c] = (e.car, e.bay, 0f, 2); // leaving after a beat
+            _cars[c] = (e.car, e.bay, 0f, 2); // shopper is back in the car: pull out after a brief beat
         }
 
         void ExteriorFrame(float dt)

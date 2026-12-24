@@ -617,6 +617,8 @@ namespace RetailBaron.Simulation
         /// needed — thieves never queue — the view hears OnCustomerLeft as usual.</summary>
         void DespawnCustomer(Customer c)
         {
+            c.Departure = null;
+            c.BayIndex = -1;
             c.Phase = CustomerPhase.Gone;
             Customers.Remove(c);
             OnCustomerLeft?.Invoke(c);
@@ -2748,6 +2750,11 @@ namespace RetailBaron.Simulation
         /// <summary>Brisk outside: parking bays are scarce, so the walk in should not cost the store trade.</summary>
         public const float OutdoorPace = 1.35f;
 
+        /// <summary>RB-B04.2: fired when a shopper reaches the exit door. A view (or test)
+        /// may call <see cref="Customer.WalkOutTo"/> to walk them back to their car or down
+        /// the pavement before the bay and agent are released.</summary>
+        public event Action<Customer> OnCustomerExitingDoor;
+
         void UpdateCustomers(float dt)
         {
             for (int i = Customers.Count - 1; i >= 0; i--)
@@ -2757,6 +2764,18 @@ namespace RetailBaron.Simulation
                 {
                     if (c.InCar) c.ApproachWait -= dt;
                     else if (WalkStep(ref c.Position, ref c.Heading, c.Approach, E.walkSpeed * OutdoorPace, dt)) c.Approach = null;
+                    continue;
+                }
+                if (c.Departing)
+                {
+                    if (WalkStep(ref c.Position, ref c.Heading, c.Departure, E.walkSpeed * OutdoorPace, dt))
+                    {
+                        c.Departure = null;
+                        c.Phase = CustomerPhase.Gone;
+                        c.BayIndex = -1;
+                        Customers.RemoveAt(i);
+                        OnCustomerLeft?.Invoke(c);
+                    }
                     continue;
                 }
                 switch (c.Phase)
@@ -2778,7 +2797,11 @@ namespace RetailBaron.Simulation
                                     if (!EvaluateGuardCatch(c)) ThiefEscapes(c);
                                     continue;
                                 }
+                                // RB-B04.2: give the view a chance to walk the shopper back to their car/pavement.
+                                OnCustomerExitingDoor?.Invoke(c);
+                                if (c.Departing) continue;
                                 c.Phase = CustomerPhase.Gone;
+                                c.BayIndex = -1;
                                 Customers.RemoveAt(i);
                                 OnCustomerLeft?.Invoke(c);
                                 continue;

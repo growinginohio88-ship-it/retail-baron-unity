@@ -217,14 +217,29 @@ namespace RetailBaron.Feel
             Play(Sfx.Footstep, 0, 0.45f);
         }
 
+        /// <summary>RB-B04.6: clean pause/resume on Android app backgrounding so loops never overlap or stick.</summary>
+        void OnApplicationPause(bool paused)
+        {
+            AudioListener.pause = paused;
+        }
+
+        /// <summary>RB-B04.6: per-SFX minimum spacing so repeated alerts (walkouts, errors, door chimes)
+        /// never spam on busy floors while snappy cues (scan, coin, tap) stay responsive.</summary>
+        public static float CooldownFor(Sfx s) =>
+            s == Sfx.Walkout ? 0.85f
+            : s == Sfx.Door ? 0.30f
+            : s == Sfx.Error ? 0.22f
+            : 0.04f;
+
         public void Play(Sfx s, int step = 0, float volume = 1f)
         {
             // A sale or a checkout scan can only happen in a trading store, so
             // the title menu is gone: hand the music over to the store rotation.
             if (s == Sfx.Coin || s == Sfx.Scan) ExitTitle();
             if (!Settings.Sound) return;
-            // Same sound less than 40 ms apart just doubles the volume: skip it.
-            if (_lastPlayed.TryGetValue(s, out var t) && Time.unscaledTime - t < 0.04f) return;
+            // Throttle repeated alerts and sub-40ms volume doubling.
+            float minGap = CooldownFor(s);
+            if (_lastPlayed.TryGetValue(s, out var t) && Time.unscaledTime - t < minGap) return;
             _lastPlayed[s] = Time.unscaledTime;
 
             // Explicit Unity null checks: `??` skips Unity's overloaded == and treats an empty slot as a clip in the Editor.

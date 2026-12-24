@@ -134,6 +134,33 @@ namespace RetailBaron.Store
                         new Vector3(0.09f, 1.1f, 0.09f), GoldMat, "PadPost");
                     Destroy(post.GetComponent<Collider>());
                 }
+                // RB-B04.2: clear Baron Deco land boundary markers (low corner posts + gold ground border, no colliders).
+                float padMinX = strip.MinX + 0.14f, padMaxX = strip.MaxX - 0.14f;
+                float padMinZ = strip.MinZ + 0.14f, padMaxZ = strip.MaxZ - 0.14f;
+                if (padMaxX > padMinX + 0.3f && padMaxZ > padMinZ + 0.3f)
+                {
+                    var fence = new GameObject("PlotBoundary_" + id).transform;
+                    fence.SetParent(_padsGroup, false);
+                    var walnut = new Color(0.42f, 0.275f, 0.196f);
+                    foreach (var (cx, cz) in new[] { (padMinX, padMinZ), (padMaxX, padMinZ), (padMinX, padMaxZ), (padMaxX, padMaxZ) })
+                    {
+                        var post = Prim(PrimitiveType.Cube, fence, new Vector3(cx, 0.24f, cz), new Vector3(0.08f, 0.48f, 0.08f), walnut, "BoundPost");
+                        var cap = Prim(PrimitiveType.Cube, fence, new Vector3(cx, 0.50f, cz), new Vector3(0.11f, 0.06f, 0.11f), GoldMat, "BoundCap");
+                        Destroy(post.GetComponent<Collider>());
+                        Destroy(cap.GetComponent<Collider>());
+                    }
+                    float bw = padMaxX - padMinX, bd = padMaxZ - padMinZ;
+                    float midX = (padMinX + padMaxX) * 0.5f, midZ = (padMinZ + padMaxZ) * 0.5f;
+                    foreach (var (rx, rz, sx, sz) in new[]
+                    {
+                        (midX, padMinZ, bw, 0.06f), (midX, padMaxZ, bw, 0.06f),
+                        (padMinX, midZ, 0.06f, bd), (padMaxX, midZ, 0.06f, bd),
+                    })
+                    {
+                        var rail = Prim(PrimitiveType.Cube, fence, new Vector3(rx, 0.03f, rz), new Vector3(sx, 0.04f, sz), GoldMat, "BoundLine");
+                        Destroy(rail.GetComponent<Collider>());
+                    }
+                }
                 Plaque(pad.transform, new Vector3(0, 1.45f, -0.75f), def.name, $"${def.cost:N0} · {gain:0} m²");
                 var hit = pad.AddComponent<BoxCollider>();
                 hit.center = new Vector3(0, 0.8f, 0);

@@ -172,10 +172,14 @@ namespace RetailBaron.Simulation
         // WO-05: the walk in from the car (or up the pavement), before the visit starts.
         internal List<Vec2> Approach;
         internal float ApproachWait;
+        // RB-B04.2: the walk out from the door back to the parked car (or down the pavement).
+        internal List<Vec2> Departure;
         /// <summary>Still sitting in the car: nobody to draw yet.</summary>
         public bool InCar => Approach != null && ApproachWait > 0;
         /// <summary>Not yet through the door.</summary>
         public bool Outside => Approach != null;
+        /// <summary>Walking outside from the door back to their car or pavement.</summary>
+        public bool Departing => Departure != null;
 
         /// <summary>Start this visit outdoors: wait, appear at the first point, then walk the
         /// rest to the door spot they were given. Their shopping route is untouched.</summary>
@@ -187,6 +191,14 @@ namespace RetailBaron.Simulation
             ApproachWait = wait;
             Position = Approach[0];
             Approach.RemoveAt(0);
+        }
+
+        /// <summary>RB-B04.2: finish this visit outdoors by walking from the door along
+        /// <paramref name="points"/> back to the parked car or down the pavement.</summary>
+        public void WalkOutTo(params Vec2[] points)
+        {
+            if (points == null || points.Length == 0) return;
+            Departure = new List<Vec2>(points);
         }
     }
 

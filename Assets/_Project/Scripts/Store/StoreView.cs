@@ -162,6 +162,7 @@ namespace RetailBaron.Store
             {
                 _sim.OnCustomerSpawned -= AddCustomer;
                 _sim.OnCustomerSpawned -= OnCustomerArrivedView;
+                _sim.OnCustomerExitingDoor -= OnCustomerExitingDoorView;
                 _sim.OnCustomerLeft -= OnCustomerLeftView;
                 _sim.OnCustomerLeft -= RemoveCustomer;
                 _sim.OnShelfBuilt -= AddShelf;
@@ -180,6 +181,7 @@ namespace RetailBaron.Store
             EnsurePortrait28(); // RB-2.8 (#15): live 3D portrait stage
             _sim.OnCustomerSpawned += AddCustomer;
             _sim.OnCustomerSpawned += OnCustomerArrivedView;
+            _sim.OnCustomerExitingDoor += OnCustomerExitingDoorView;
             _sim.OnCustomerLeft += OnCustomerLeftView;
             _sim.OnCustomerLeft += RemoveCustomer;
             _sim.OnShelfBuilt += AddShelf;
