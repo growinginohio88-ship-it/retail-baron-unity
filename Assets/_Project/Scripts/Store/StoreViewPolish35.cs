@@ -13,6 +13,8 @@ namespace RetailBaron.Store
     public partial class StoreView
     {
         readonly Dictionary<Shelf, GameObject> _polish35Pads = new Dictionary<Shelf, GameObject>();
+        readonly Dictionary<Shelf, MeshRenderer> _polish35ZoneMats = new Dictionary<Shelf, MeshRenderer>();
+        readonly Dictionary<Shelf, string> _polish35ZoneProduct = new Dictionary<Shelf, string>();
         readonly Dictionary<Shelf, GameObject> _polish35Tags = new Dictionary<Shelf, GameObject>();
         readonly List<Transform> _polish35Motes = new List<Transform>();
         GameObject _polish35Root;
@@ -57,7 +59,21 @@ namespace RetailBaron.Store
                     { hasCold = true; break; }
                 Feel.AudioDirector.Instance.SetCrowdLevel(_sim.Customers.Count, hasCold);
             }
-            // Department floor zone + contact shadow + low-stock tag (items 2,4).
+            // Clean up pads for sold/removed shelves
+            if (_polish35Pads.Count > _shelves.Count)
+            {
+                var stale = new List<Shelf>();
+                foreach (var k in _polish35Pads.Keys) if (!_shelves.ContainsKey(k)) stale.Add(k);
+                foreach (var k in stale)
+                {
+                    if (_polish35Pads[k] != null) Destroy(_polish35Pads[k]);
+                    _polish35Pads.Remove(k);
+                    _polish35ZoneMats.Remove(k);
+                    _polish35ZoneProduct.Remove(k);
+                    _polish35Tags.Remove(k);
+                }
+            }
+            // Department floor mat (tailored under shelf, brass-trimmed) + contact shadow + low-stock tag (items 2,4).
             foreach (var kv in _shelves)
             {
                 var s = kv.Key; var v = kv.Value;
@@ -66,14 +82,19 @@ namespace RetailBaron.Store
                 {
                     var pad = new GameObject("ZonePad35");
                     pad.transform.SetParent(_polish35Root.transform, false);
-                    LowPoly.LowPolyKit.BoxPart(pad.transform, "DeptZone",
+                    LowPoly.LowPolyKit.BoxPart(pad.transform, "DeptZoneRim",
+                        LowPoly.LowPolyPalette.GoldMat,
+                        new Vector3(0f, 0.008f, 0.04f), new Vector3(2.04f, 0.012f, 0.90f));
+                    var zoneGo = LowPoly.LowPolyKit.BoxPart(pad.transform, "DeptZone",
                         LowPoly.LowPolyPalette.Mat(DeptZoneColor35(s)),
-                        new Vector3(0f, 0.012f, 0.55f), new Vector3(2.1f, 0.02f, 1.5f));
+                        new Vector3(0f, 0.013f, 0.04f), new Vector3(1.96f, 0.012f, 0.82f));
                     LowPoly.LowPolyKit.BoxPart(pad.transform, "ContactShadow",
                         LowPoly.LowPolyPalette.Mat(new Color(0.16f, 0.12f, 0.10f)),
-                        new Vector3(0f, 0.02f, 0f), new Vector3(2.0f, 0.015f, 0.85f));
+                        new Vector3(0f, 0.018f, -0.02f), new Vector3(1.92f, 0.012f, 0.68f));
                     foreach (var c in pad.GetComponentsInChildren<Collider>()) Destroy(c);
                     _polish35Pads[s] = pad;
+                    _polish35ZoneMats[s] = zoneGo.GetComponent<MeshRenderer>();
+                    _polish35ZoneProduct[s] = s.Product != null ? s.Product.id : "";
                     var tag = LowPoly.LowPolyKit.BoxPart(pad.transform, "LowStockTag",
                         LowPoly.LowPolyPalette.EmissiveMat(new Color(0.85f, 0.16f, 0.18f),
                             new Color(0.55f, 0.08f, 0.08f)),
@@ -81,18 +102,28 @@ namespace RetailBaron.Store
                     _polish35Tags[s] = tag;
                 }
                 var padGo = _polish35Pads[s];
+                padGo.SetActive(s.Placed);
+                if (!s.Placed) continue;
                 padGo.transform.position = v.root.transform.position;
                 padGo.transform.rotation = v.root.transform.rotation;
+                string pid = s.Product != null ? s.Product.id : "";
+                if (_polish35ZoneProduct.TryGetValue(s, out var prevPid) && prevPid != pid)
+                {
+                    _polish35ZoneProduct[s] = pid;
+                    if (_polish35ZoneMats.TryGetValue(s, out var zr) && zr != null)
+                        zr.sharedMaterial = LowPoly.LowPolyPalette.Mat(DeptZoneColor35(s));
+                }
                 // Low-stock cue: red tag shows only when the shelf is nearly
                 // empty, so fullness (open-top) and urgency read together.
                 if (_polish35Tags.TryGetValue(s, out var tagGo) && tagGo != null)
                     tagGo.SetActive(s.Product != null && s.MaxStock > 0 && s.Fill < 0.34f);
             }
-            // Checkout scanner blink (item 7): a small red light at the till
-            // pulsing while a queue exists; beep pitch ladder is audio-side.
+            // Checkout scanner blink (item 7): small red light on a PLACED till,
+            // pulsing only while a queue is actively waiting/scanning.
             if (_sim != null)
             {
-                if (_scannerLight35 == null)
+                bool showScanner = _sim.RegisterPlaced && _sim.Queue.Count > 0;
+                if (showScanner && _scannerLight35 == null)
                 {
                     _scannerLight35 = LowPoly.LowPolyKit.BoxPart(_polish35Root.transform,
                         "ScannerLight35",
@@ -101,10 +132,17 @@ namespace RetailBaron.Store
                         Vector3.zero, new Vector3(0.16f, 0.04f, 0.10f));
                     foreach (var c in _scannerLight35.GetComponentsInChildren<Collider>()) Destroy(c);
                 }
-                var cp = _sim.CheckoutPos;
-                _scannerLight35.transform.position = new Vector3(cp.x, 1.05f, cp.z);
-                float pulse = 0.75f + 0.25f * Mathf.Sin(_polish35T * 6f);
-                _scannerLight35.transform.localScale = new Vector3(pulse, 1f, pulse);
+                if (_scannerLight35 != null)
+                {
+                    _scannerLight35.SetActive(showScanner);
+                    if (showScanner)
+                    {
+                        var cp = _sim.CheckoutPos;
+                        _scannerLight35.transform.position = new Vector3(cp.x, 1.05f, cp.z);
+                        float pulse = 0.75f + 0.25f * Mathf.Sin(_polish35T * 6f);
+                        _scannerLight35.transform.localScale = new Vector3(pulse, 1f, pulse);
+                    }
+                }
             }
         }
 

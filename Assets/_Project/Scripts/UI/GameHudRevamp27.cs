@@ -853,21 +853,27 @@ namespace RetailBaron.UI
             outline.effectDistance = new Vector2(6, -6);
             _tutPulse27.gameObject.SetActive(false);
 
-            // Picture-first panel: big icon disc + one short caption + Skip.
-            var card = UiKit.Panel("TutCard27", _safe, Palette.Cream);
+            // Picture-first Baron Deco panel: brass-rimmed cream card + candy left ribbon + gold-rimmed medallion + Skip.
+            var card = UiKit.RimmedPanel("TutCard27", _safe, Palette.Cream);
             _tutCard27 = card.rectTransform;
             _tutCard27.Anchor(new Vector2(0, 0), new Vector2(1, 0), new Vector2(0.5f, 0), new Vector2(0, 236), new Vector2(-48, 190));
             UiKit.Shadow(card, 8, 0.5f);
-            var disc = UiKit.Panel("Disc", _tutCard27, Palette.Gold, UiKit.CircleSprite);
+            var ribbon = UiKit.Panel("Ribbon", _tutCard27, Palette.Candy);
+            ribbon.raycastTarget = false;
+            ribbon.rectTransform.Anchor(new Vector2(0, 0), new Vector2(0, 1), new Vector2(0, 0.5f), new Vector2(3, 0), new Vector2(14, -6));
+            var discRim = UiKit.Panel("DiscRim", _tutCard27, Palette.Brass, UiKit.CircleSprite);
+            discRim.type = Image.Type.Simple; discRim.raycastTarget = false;
+            discRim.rectTransform.Anchor(new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(30, 0), new Vector2(118, 118));
+            var disc = UiKit.Panel("Disc", discRim.transform, Palette.Gold, UiKit.CircleSprite);
             disc.type = Image.Type.Simple; disc.raycastTarget = false;
-            disc.rectTransform.Anchor(new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(24, 0), new Vector2(120, 120));
-            _tutIcon27 = UiKit.Label("I", disc.transform, "!", 62, Palette.MaroonDeep, true, TextAnchor.MiddleCenter);
+            disc.rectTransform.Stretch(5, 5, 5, 5);
+            _tutIcon27 = UiKit.Label("I", disc.transform, "!", 58, Palette.InkNavy, true, TextAnchor.MiddleCenter);
             _tutIcon27.rectTransform.Stretch();
-            _tutCaption27 = UiKit.Label("Caption", _tutCard27, "", 44, Palette.InkNavy, true);
-            _tutCaption27.rectTransform.Stretch(168, 240, 16, 16);
-            _tutCaption27.resizeTextForBestFit = true; _tutCaption27.resizeTextMinSize = 26; _tutCaption27.resizeTextMaxSize = 44;
+            _tutCaption27 = UiKit.Label("Caption", _tutCard27, "", 42, Palette.InkNavy, true);
+            _tutCaption27.rectTransform.Stretch(168, 236, 16, 16);
+            _tutCaption27.resizeTextForBestFit = true; _tutCaption27.resizeTextMinSize = 26; _tutCaption27.resizeTextMaxSize = 42;
             var skip = UiKit.Button("Skip", _tutCard27, "Skip \u00BB", Palette.Cream, EndTutorial27, 32);
-            ((RectTransform)skip.transform).Anchor(new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-20, 0), new Vector2(200, 100));
+            ((RectTransform)skip.transform).Anchor(new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-20, 0), new Vector2(196, 98));
             _tutCard27.gameObject.SetActive(false);
         }
 
