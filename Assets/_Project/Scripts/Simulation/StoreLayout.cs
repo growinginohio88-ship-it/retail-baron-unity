@@ -31,7 +31,7 @@ namespace RetailBaron.Simulation
         public Vec2 StockerHome => new Vec2(4.6f, CorridorZ(1));
         /// <summary>Where shoppers arrive and leave: on the pavement outside the
         /// entrance, however far floor tiles have pushed the front wall.</summary>
-        public Vec2 DoorPos(TierDef tier) => new Vec2(-3.6f, System.Math.Max(tier.floorSize / 2f - 0.45f, Grid.FloorRect.MaxZ + 0.8f));
+        public Vec2 DoorPos(TierDef tier) => new Vec2(-3.6f, Grid.FloorRect.MaxZ + 0.8f);
         public Vec2 ShelfPos(ShelfSlotDef slot) => new Vec2(_e.shelfColumns[slot.col], _e.shelfRows[slot.row]);
 
         public static Vec2 QueueSlotPos(int i)

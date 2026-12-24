@@ -11,7 +11,7 @@ namespace RetailBaron.Store
     /// Root causes found in the audit (none of them in this file's gift to fix
     /// at the source — StoreViewBaron.cs / StoreLayout.cs belong to other
     /// workstreams — so this partial enforces the fix at the one point every
-    /// walker passes through each frame, right after BaronModeFrame):
+    /// walker passes through each frame, right after BaronFrame):
     ///  1. NO COLLISION ANYWHERE. Routes were followed blindly; the final
     ///     waypoint is the exact tap/drag point, so tapping inside a shelf or
     ///     past a wall walked the Baron straight through it. Drag targets
@@ -32,8 +32,7 @@ namespace RetailBaron.Store
     ///     bench, ATM, fridge) were not in any blocked grid.
     ///
     /// What this file does, every frame after the existing movement ticks:
-    ///  • Baron: any FRESH route (tap, drag re-route, go-to-shelf/warehouse,
-    ///    walk home) is rebuilt through Collision2D.PrepareRoute — true BFS
+    ///  • Baron: any FRESH route (tap, drag re-route, go-to-shelf/warehouse) is rebuilt through Collision2D.PrepareRoute — true BFS
     ///    (never the corridor fallback), destination pulled to the nearest
     ///    standable point, staircase string-pulled into direct lines. His
     ///    position is then resolved out of fixtures/walls, so even a stale
@@ -49,9 +48,7 @@ namespace RetailBaron.Store
     ///  • Manager: his round is walked on a real prepared route instead of
     ///    straight lines (SyncManagerView still owns dwell/waypoint order;
     ///    this file owns the path between waypoints).
-    ///  • Entering Baron mode eases zoom to a readable framing if the player
-    ///    was zoomed right out (exit restores their saved zoom as before).
-    ///    The dead-zone follow itself lives in StoreViewCamera.StepRig.
+    ///  • The dead-zone camera follow lives in StoreViewCamera.StepRig.
     /// </summary>
     public partial class StoreView
     {
@@ -62,7 +59,6 @@ namespace RetailBaron.Store
         Vec2 _lastBaronPos281;
         float _stuckT281;
         int _stuckCount281;
-        bool _wasBaronMode281;
 
         // Manager routing state (his waypoint/dwell state stays in StoreView.cs).
         readonly List<Vec2> _mgrRoute281 = new List<Vec2>();
@@ -73,7 +69,7 @@ namespace RetailBaron.Store
         static readonly Aabb NoBounds281 = new Aabb(-1000f, -1000f, 1000f, 1000f);
 
         /// <summary>Per-frame movement/collision enforcement. Hooked from
-        /// StoreView.Update immediately after BaronModeFrame, so positions are
+        /// StoreView.Update immediately after BaronFrame, so positions are
         /// corrected in the same frame they were stepped — a clip is never
         /// rendered, even for one frame.</summary>
         void Movement281Frame(float dt)
@@ -85,10 +81,6 @@ namespace RetailBaron.Store
             BaronCollision281(dt, solids, bounds);
             PeopleCollision281(solids);
             ManagerRoute281(dt, solids, bounds);
-
-            if (BaronMode && !_wasBaronMode281 && _zoomTarget < 1.2f)
-                _zoomTarget = 1.2f; // readable Baron framing; pinch stays the player's
-            _wasBaronMode281 = BaronMode;
         }
 
         // ------------------------------------------------------------------ solids
@@ -100,8 +92,8 @@ namespace RetailBaron.Store
             // BuildImperialDressing (StoreViewVisualPass.cs) — if those move,
             // move these.
             var tier = _sim.TierDef;
-            float half = tier.floorSize / 2f;
-            float centreZ = -tier.floorSize * 0.25f + 1.5f;
+            float half = _sim.BaseFloorSize / 2f;
+            float centreZ = -_sim.BaseFloorSize * 0.25f + 1.5f;
             float backZ = centreZ - half, frontZ = _sim.Footprint.MaxZ; // RB-2.8.2 rect front
             float wallX = half - 0.55f;
             var door = _sim.Layout.DoorPos(tier);
@@ -111,7 +103,7 @@ namespace RetailBaron.Store
             // partition, and the back-wall shelf units. The pickup stand and
             // the doorway centre line are clear of all of these by design.
             // Built from prims, so solid with or without art.
-            foreach (var wall in WarehouseState.ClosetWalls(_sim.Warehouse.Level, tier.floorSize))
+            foreach (var wall in WarehouseState.ClosetWalls(_sim.Warehouse.Level, _sim.BaseFloorSize))
                 solids.Add(new Aabb(wall.min.x, wall.min.z, wall.max.x, wall.max.z));
 
             // Campaign props by the door that read as solid (also prims).
@@ -124,7 +116,7 @@ namespace RetailBaron.Store
             // and, RB-2.8.1 blank canvas, only once setup/opening unlocks the
             // dressing. Gating the solids with the visuals means no invisible
             // bench/ATM/plant blocks the Baron on the blank floor.
-            if (art == null || !DressingUnlocked281) return solids;
+            if (art == null || !FloorPropsUnlocked) return solids;
             // (No PlantTall back-left any more — the warehouse closet stands there.
             // No DrinksFridge solid either: its visual was removed in
             // BuildDressing, so the solid was an invisible wall.)
@@ -150,7 +142,7 @@ namespace RetailBaron.Store
             if (route == null || route.Count == 0) return new List<Vec2>();
             var dest = route[route.Count - 1];
             int level = _sim.Warehouse.Level;
-            float fs = _sim.TierDef.floorSize;
+            float fs = _sim.BaseFloorSize;
             bool startIn = WarehouseState.ClosetContains(level, fs, start);
             bool destIn = WarehouseState.ClosetContains(level, fs, dest);
             if (startIn == destIn)
@@ -184,12 +176,6 @@ namespace RetailBaron.Store
                 Collision2D.BaronRadius, solids, bounds);
             _baronRoute.Clear();
             _baronRoute.AddRange(prepared);
-            if (prepared.Count == 0)
-            {
-                _baronGoWarehouse = false;
-                _baronTargetShelf = null;
-                _baronReturning = false;
-            }
             _stuckT281 = 0f; _stuckCount281 = 0;
             _routeSnapshot281.Clear();
             _routeSnapshot281.AddRange(_baronRoute);
@@ -211,15 +197,7 @@ namespace RetailBaron.Store
                     var prepared = PrepareRoute281(pos, _baronRoute, Collision2D.BaronRadius, solids, bounds);
                     _baronRoute.Clear();
                     _baronRoute.AddRange(prepared);
-                    if (prepared.Count == 0)
-                    {
-                        // Unreachable (walled off / outside): stay put and do
-                        // not let the arrival logic fire for a place he never
-                        // reached.
-                        _baronGoWarehouse = false;
-                        _baronTargetShelf = null;
-                        _baronReturning = false;
-                    }
+                    if (prepared.Count == 0) BaronOrderFailed(); // unreachable: stay put, no arrival fires
                     _stuckT281 = 0f; _stuckCount281 = 0;
                 }
             }
@@ -264,9 +242,7 @@ namespace RetailBaron.Store
                         if (_stuckCount281 >= 2)
                         {
                             _baronRoute.Clear();
-                            _baronGoWarehouse = false;
-                            _baronTargetShelf = null;
-                            _baronReturning = false;
+                            BaronOrderFailed();
                         }
                         else
                         {
@@ -275,12 +251,7 @@ namespace RetailBaron.Store
                                 Collision2D.BaronRadius, solids, bounds);
                             _baronRoute.Clear();
                             _baronRoute.AddRange(prepared);
-                            if (prepared.Count == 0)
-                            {
-                                _baronGoWarehouse = false;
-                                _baronTargetShelf = null;
-                                _baronReturning = false;
-                            }
+                            if (prepared.Count == 0) BaronOrderFailed();
                         }
                     }
                 }

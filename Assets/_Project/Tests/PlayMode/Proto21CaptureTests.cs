@@ -102,10 +102,10 @@ namespace RetailBaron.Tests.PlayMode
             // ---- the blank canvas: nothing but a floor and the fixture tray ----
             // RB-2.8.1 (Mark: "even the cash register should be purchased"):
             // no shelves, no register, no decor — the opening starts at
-            // BuyRegister and the checklist prompt says so.
+            // PlaceShelf and the checklist prompt says so.
             Assert.AreEqual(0, Sim.Shelves.Count, "new game starts blank");
             Assert.IsFalse(Sim.HasRegister, "even the cash register must be purchased");
-            Assert.AreEqual(OpeningStep.BuyRegister, OpeningFlow.StepFor(Sim));
+            Assert.AreEqual(OpeningStep.PlaceShelf, OpeningFlow.StepFor(Sim)); // WO-03: shelf first, register later
             _hud.EnterLayout();
             yield return new WaitForSecondsRealtime(0.8f);
             yield return SnapFrozen("p21_setup_tray", 810, 1440);
@@ -114,7 +114,7 @@ namespace RetailBaron.Tests.PlayMode
             Sim.TryBuyFixture(FixtureKind.CashRegister, out _); // RB-2.8.1: register first (blank canvas)
             BuyAssign(FixtureKind.ProduceTable, "apples");
             BuyAssign(FixtureKind.Fridge, "berries");
-            if (Sim.Tier < 2) Sim.Tier = 2; // RB-2.6 acceptance fix: Frozen Foods (freezer goods) unlocks at Tier 2
+            if (Sim.Tier < 2) { Sim.Tier = 2; Sim.RefreshGridFloor(); } // RB-2.6 acceptance fix: Frozen Foods (freezer goods) unlocks at Tier 2
             BuyAssign(FixtureKind.Fridge, "icecream");
             Assert.IsTrue(Sim.QuickLayout(), "starter fixtures should find legal spots");
             yield return new WaitForSecondsRealtime(0.8f);

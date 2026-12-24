@@ -31,6 +31,11 @@ namespace RetailBaron.Simulation
             if (s.CanEmergencyRestock)
                 return new Result { Label = "Out of stock and cash — tap Rescue stock for a free sample." };
 
+            // WO-07: nobody at the till outranks shelf advice — these shoppers
+            // walk out, goods and all. Shows and clears at once.
+            if (s.QueueUnstaffed && s.Queue.Count < 4)
+                return new Result { Label = "Shoppers are waiting — tap the register to ring them up.", Urgent = true };
+
             // 1. Empty shelf (Prototype 2.3 fix: a placed fixture may be UNASSIGNED —
             // Product is null until the player chooses its goods, and every rule below
             // dereferenced sh.Product unconditionally, so an unassigned fixture with

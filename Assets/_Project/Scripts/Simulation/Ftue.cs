@@ -5,18 +5,17 @@ namespace RetailBaron.Simulation
     public enum FtueCard { None, Scan, Restock, Grow, CashierCoach, CameraCoach }
 
     /// <summary>RB-2.8.1 — the blank-canvas opening, in the ONE order the game
-    /// teaches and OpenBlockReason enforces: buy the register, place it, place
-    /// a shelf, choose its goods, order stock (it arrives on the warehouse
-    /// closet's back shelf), carry it to the shelf, open for customers.
-    /// The register leads because its queue band shapes the floor — shelves
-    /// placed first can wall off the till line — and because without it
-    /// nothing can be sold. Mark's #19 ruling (a shelf must be placed before
+    /// teaches (WO-03): place the first shelf, choose its goods, order stock
+    /// (it arrives on the warehouse closet's back shelf), carry it to the
+    /// shelf, then buy and place the register, open for customers. A shelf
+    /// standing where the till line should go is explained by
+    /// CheckoutPlacementReason and moving it is free. Mark's #19 ruling (a shelf must be placed before
     /// it can be restocked) sits inside this order untouched: stock only
     /// ever lands on a placed shelf.</summary>
     public enum OpeningStep
     {
-        BuyRegister, PlaceRegister, PlaceShelf, ChooseGoods,
-        OrderStock, CarryToShelf, OpenStore, Done,
+        PlaceShelf, ChooseGoods, OrderStock, CarryToShelf,
+        BuyRegister, PlaceRegister, OpenStore, Done,
     }
 
     /// <summary>State-derived opening tracker: every step asks the sim whether
@@ -28,8 +27,6 @@ namespace RetailBaron.Simulation
         public static OpeningStep StepFor(StoreSimulation s)
         {
             if (s == null || s.StoreOpen) return OpeningStep.Done;
-            if (!s.HasRegister) return OpeningStep.BuyRegister;
-            if (!s.RegisterPlaced) return OpeningStep.PlaceRegister;
             bool placed = false, assigned = false, stocked = false;
             foreach (var sh in s.Shelves)
             {
@@ -43,6 +40,8 @@ namespace RetailBaron.Simulation
             if (!stocked)
                 return s.Warehouse.ReadyUnits > 0 || s.Warehouse.IncomingUnits > 0
                     ? OpeningStep.CarryToShelf : OpeningStep.OrderStock;
+            if (!s.HasRegister) return OpeningStep.BuyRegister;
+            if (!s.RegisterPlaced) return OpeningStep.PlaceRegister;
             return OpeningStep.OpenStore;
         }
 
@@ -53,13 +52,13 @@ namespace RetailBaron.Simulation
             switch (StepFor(s))
             {
                 case OpeningStep.BuyRegister:
-                    return "Buy a cash register in Build ($" + StoreSimulation.CashRegisterPrice + ") — your blank canvas starts with nothing.";
+                    return "Buy a cash register in Build ($" + StoreSimulation.CashRegisterPrice + ") so shoppers can pay.";
                 case OpeningStep.PlaceRegister:
-                    return "Place your cash register where you want it.";
+                    return "Place your cash register. Leave room in front for the line.";
                 case OpeningStep.PlaceShelf:
                     return s.Shelves.Count > 0
                         ? "Place your shelf on the floor."
-                        : "Buy a shelf in Build and place it on the floor.";
+                        : "Welcome to your empty corner store! Buy a shelf in Build and place it.";
                 case OpeningStep.ChooseGoods:
                     return "Tap your shelf and choose what it stocks.";
                 case OpeningStep.OrderStock:
@@ -225,7 +224,7 @@ namespace RetailBaron.Simulation
         {
             switch (card)
             {
-                case FtueCard.Scan: return "Tap the customer at the till to scan them";
+                case FtueCard.Scan: return "A customer! Tap the register";
                 case FtueCard.Restock: return "Tap Restock to refill the shelves";
                 case FtueCard.Grow: return "Build your third shelf";
                 case FtueCard.CashierCoach: return "You can afford a Cashier";
@@ -238,15 +237,15 @@ namespace RetailBaron.Simulation
         {
             switch (card)
             {
-                case FtueCard.Scan: return "Fast successive scans build a combo multiplier on every sale.";
+                case FtueCard.Scan: return "The Baron walks behind the till and rings while he stands there. Tap again to ring faster.";
                 case FtueCard.Restock: return "Stock costs cash. Shoppers pay more than it cost — that margin is your profit.";
                 case FtueCard.Grow: return "Goal rewards help fund it. A fuller floor sells more per customer. New shelves arrive in your tray — place them from Layout.";
                 case FtueCard.CashierCoach: return "They scan the line for you — the job you did by hand, automated.";
-                case FtueCard.CameraCoach: return "Drag to pan, pinch to zoom, double-tap to return to the full view. The Baron rewards a close inspection.";
+                case FtueCard.CameraCoach: return "Tap the floor and the Baron walks there. Drag to look around, pinch to zoom.";
                 default: return "";
             }
         }
 
-        public const string OutroToast = "That's the loop: lay out, stock, scan, grow. Goals up top will guide you.";
+        public const string OutroToast = "That's the shop! As it grows, new opportunities open up. Sky's the limit.";
     }
 }

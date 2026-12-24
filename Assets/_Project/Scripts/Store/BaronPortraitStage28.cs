@@ -63,6 +63,12 @@ namespace RetailBaron.Store
             _modelRoot = _model.transform;
         }
 
+        /// <summary>The portrait wears what the Baron in the store wears.</summary>
+        public void SetStage(int stage)
+        {
+            if (_hero && _model != null) Characters.BaronStages.Apply(_model, stage);
+        }
+
         public void SetMood(int mood, float secs) { _mood = mood; _moodT = secs; }
 
         void Build()

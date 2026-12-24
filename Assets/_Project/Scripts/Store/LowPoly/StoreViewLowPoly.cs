@@ -204,27 +204,24 @@ namespace RetailBaron.Store
                 return true;
             }
 
-            // Product units on the 4 boards, laid out in rows of columns like the old path.
-            var boards = ShelfUnitModel.BoardHeights;
-            int perRow = Mathf.CeilToInt(s.MaxStock / (float)boards.Length);
+            // Goods tell the story: one model per unit of stock, laid out where the high
+            // camera sees it. An open unit fills its top first (five across, two deep),
+            // then the boards from the top down; a glass case keeps everything inside.
+            bool cased = s.Fixture == FixtureKind.Fridge || s.Fixture == FixtureKind.Freezer;
             for (int i = 0; i < s.MaxStock; i++)
             {
-                int row = i / perRow, col = i % perRow;
-                float x = perRow <= 1 ? 0 : -ShelfUnitModel.UsableWidth / 2f + col * (ShelfUnitModel.UsableWidth / (perRow - 1));
-                var up = new Vector3(x, boards[Mathf.Min(row, boards.Length - 1)], ShelfUnitModel.FrontZ);
                 var unit = ShelfUnitModel.BuildProduct(s.Product.id, s.Product.colorHex);
                 unit.transform.SetParent(v.root.transform, false);
-                unit.transform.localPosition = up;
+                unit.transform.localPosition = GoodsSpot(i, s.MaxStock, cased);
                 int seed = (s.SlotIndex * 31 + i * 17) % 5;
                 unit.transform.localRotation = Quaternion.Euler(0, (seed - 2) * 4f, 0);
-                float us = 0.93f + seed * 0.035f;
-                unit.transform.localScale = Vector3.one * us;
+                unit.transform.localScale = Vector3.one * (cased ? 0.93f + seed * 0.035f : 1.22f + seed * 0.035f);
                 v.units.Add(unit);
             }
-            if (art != null && art.lowStockMarker != null) v.lowStockMarker = Spawn(art.lowStockMarker, v.root.transform, new Vector3(0, 1.95f, 0), "LowStock");
+            if (art != null && art.lowStockMarker != null) v.lowStockMarker = Spawn(art.lowStockMarker, v.root.transform, new Vector3(0, 2.3f, 0), "LowStock");
             else
             {
-                v.lowStockMarker = Prim(PrimitiveType.Sphere, v.root.transform, new Vector3(0, 1.9f, 0), Vector3.one * 0.22f, new Color(0.97f, 0.44f, 0.44f), "LowStock");
+                v.lowStockMarker = Prim(PrimitiveType.Sphere, v.root.transform, new Vector3(0, 2.3f, 0), Vector3.one * 0.22f, new Color(0.97f, 0.44f, 0.44f), "LowStock");
                 Destroy(v.lowStockMarker.GetComponent<Collider>());
             }
             v.root.transform.localRotation = Quaternion.Euler(0, s.Rot * 90f, 0);
@@ -234,13 +231,31 @@ namespace RetailBaron.Store
             return true;
         }
 
+        /// <summary>Where the i-th unit of stock stands on its fixture (shelf-local).</summary>
+        static Vector3 GoodsSpot(int i, int max, bool cased)
+        {
+            const int cols = 5;
+            var boards = ShelfUnitModel.BoardHeights;
+            float X(int c, int n) => -ShelfUnitModel.UsableWidth / 2f + (c + 0.5f) * ShelfUnitModel.UsableWidth / n;
+            if (cased)
+            {
+                int per = Mathf.Max(cols, Mathf.CeilToInt(max / (float)boards.Length));
+                return new Vector3(X(i % per, per), boards[Mathf.Max(0, boards.Length - 1 - i / per)], ShelfUnitModel.FrontZ);
+            }
+            if (i < cols * 2) return new Vector3(X(i % cols, cols), ShelfUnitModel.Height, i < cols ? 0.12f : -0.18f);
+            i -= cols * 2;
+            int lower = boards.Length - 1; // the top board sits hidden under the header
+            int across = Mathf.Max(cols, Mathf.CeilToInt((max - cols * 2) / (float)lower));
+            return new Vector3(X(i % across, across), boards[Mathf.Max(0, lower - 1 - i / across)], 0.17f);
+        }
+
         // ------------------------------------------------------------------ checkout
         /// <summary>Builds the low-poly checkout under the register group and returns
         /// its root (the tap target). Fix #5: register + card reader are fixed
         /// children of the counter — no billboard, no shear.</summary>
         Transform BuildLowPolyCheckout(Transform parent)
         {
-            var go = CheckoutModel.Build(out _, out _);
+            var go = CheckoutModel.Build(_sim != null ? _sim.RegisterTier : 0, out _, out _);
             go.transform.SetParent(parent, false);
             go.transform.localPosition = Vector3.zero;
             go.name = "Checkout";

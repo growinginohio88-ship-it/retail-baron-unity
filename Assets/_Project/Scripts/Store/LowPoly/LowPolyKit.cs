@@ -219,7 +219,7 @@ namespace RetailBaron.Store.LowPoly
             CapsulePart(g.transform, "CartHandle", mat, new Vector3(-0.23f, 0.17f, 0f), 0.022f, 0.14f, new Vector3(0f, 0f, 90f), 8);
             EllipsoidPart(g.transform, "CrownBand", mat, new Vector3(0f, 0.27f, 0f), new Vector3(0.31f, 0.07f, 0.07f));
             foreach (float sx in new[] { -0.11f, 0f, 0.11f })
-                Part(g.transform, "CrownSpike", Tube(0.004f, 0.038f, 0.11f, 6), mat, new Vector3(sx, 0.35f, 0f));
+                Part(g.transform, "CrownSpike", Tube(0.004f, 0.038f, 0.11f, 6), mat, new Vector3(sx, 0.33f, 0f));
             foreach (float sx in new[] { -0.11f, 0.11f })
                 TorusPart(g.transform, "CartWheel", mat, new Vector3(sx, -0.04f, 0f), 0.045f, 0.018f,
                     default, default, 8, 4);

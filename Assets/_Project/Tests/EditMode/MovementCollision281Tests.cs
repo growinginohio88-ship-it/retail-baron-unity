@@ -314,7 +314,7 @@ namespace RetailBaron.Tests
             var bounds = Collision2D.FloorBounds(s.EffectiveFloorSize);
             float size = s.TierDef.floorSize;
             float frontZ = -size * 0.25f + 1.5f + size / 2f;
-            var start = new Vec2(s.Layout.DoorPos(s.TierDef).x + 1.4f, frontZ - 1.3f); // BaronEntrancePos
+            var start = new Vec2(s.Layout.DoorPos(s.TierDef).x + 1.4f, frontZ - 1.3f); // just inside the door
 
             // The furthest shelf stand point from the entrance.
             Shelf far = null; float best = -1;

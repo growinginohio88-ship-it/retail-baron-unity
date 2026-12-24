@@ -128,7 +128,7 @@ namespace RetailBaron.Tests
         public void FixtureSaveRoundTrips()
         {
             var s = StoreSimulation.NewGame(E, new SystemRandom(27));
-            s.Tier = 2; // RB-2.6: frozen goods belong to the Frozen Foods department (Tier 2); these tests exercise fixture gating, not the department lock
+            s.Tier = 2; s.RefreshGridFloor(); // RB-2.6: frozen goods belong to the Frozen Foods department (Tier 2); these tests exercise fixture gating, not the department lock
             // RB-2.8.1: frozen peas stock in a Fridge Case (Freezer retired),
             // and the register is bought before the store can open.
             Assert.IsTrue(s.TryBuyFixture(FixtureKind.CashRegister, out _));

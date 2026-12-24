@@ -107,7 +107,10 @@ namespace RetailBaron.Simulation
                 // expansion departments have no classic slot row to read one
                 // from (Pets stock on a GardenBench, not an OpenShelf).
                 var kind = s.E.products[product].fixtures;
-                if (s.Shelves.Count >= s.MaxShelvesNow)
+                // WO-05: also when another fixture costs more than they have. The fixture
+                // price climbs 45% a time, so nobody saves up for shelf 23 when a
+                // duplicate shelf could simply change its goods.
+                if (s.Shelves.Count >= s.MaxShelvesNow || s.Cash < s.FixtureCost(kind) + s.E.products[product].unitCost * 2)
                 {
                     // RB-2.8: at the fixture cap a player re-purposes a shelf
                     // whose department another shelf already covers — the 2.8

@@ -12,13 +12,14 @@ namespace RetailBaron.Tests.PlayMode
 {
     /// <summary>
     /// RB-2.8.2 beta phase 1 — Baron control latency (Mark: "Is Baron Control
-    /// fixed? It was seriously delayed before."). Simulates a real pointer
-    /// press on the floor in Baron mode, holds it like a natural tap
-    /// (~9 frames ≈ 150 ms at 60 fps), releases, and measures in frames:
-    /// press → first visible displacement, press → walk animation driving
+    /// fixed? It was seriously delayed before."). Simulates a real tap on the
+    /// floor, held like a natural one (~9 frames ≈ 150 ms at 60 fps), and
+    /// measures in frames from the RELEASE. Since WO-04 a drag pans the camera,
+    /// so the finger lifting is the first moment a tap can be told from a drag:
+    /// release → first visible displacement, release → walk animation driving
     /// (Speed param + Walk state), ground speed once moving, and heading
-    /// alignment. Budget: first motion ≤ 6 frames after PRESS (≤ ~100 ms
-    /// at 60 fps) — i.e. motion must not wait for the finger to lift.
+    /// alignment. Budget: first motion ≤ 6 frames after RELEASE (≤ ~100 ms
+    /// at 60 fps).
     /// HUD canvases are disabled so the measurement isolates the world
     /// input path (UI-block rects are covered by other tests).
     /// </summary>
@@ -28,7 +29,7 @@ namespace RetailBaron.Tests.PlayMode
         StoreView _view;
 
         [UnityTest]
-        public IEnumerator TapPressMovesBaronWithin100ms()
+        public IEnumerator TapMovesBaronWithin100msOfRelease()
         {
             SaveService.Delete();
             yield return SceneManager.LoadSceneAsync("Store");
@@ -40,13 +41,13 @@ namespace RetailBaron.Tests.PlayMode
             foreach (var c in Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None))
                 c.gameObject.SetActive(false);
 
-            Assert.IsTrue(_view.EnterBaronMode(), "Baron mode engages");
+            GameObject.Find("Play")?.GetComponent<UnityEngine.UI.Button>()?.onClick.Invoke();
             yield return null; yield return null;
 
             var start = _view.BaronPosition;
             // A clear floor target a few metres into the store (blank canvas:
             // no fixtures to route around in this measurement).
-            var target = start + new Vector3(-2.2f, 0f, -3.2f);
+            var target = start + new Vector3(1.8f, 0f, 2.2f);
             var screen = _view.cam.WorldToScreenPoint(target);
             Assert.Greater(screen.z, 0f, "target in front of camera");
             Assert.IsTrue(screen.x > 40 && screen.x < Screen.width - 40
@@ -75,6 +76,7 @@ namespace RetailBaron.Tests.PlayMode
                         Release(mouse.leftButton);
                     }
                     yield return null;
+                    if (frame < HoldFrames) { Assert.Less(Vector3.Distance(start, _view.BaronPosition), 0.02f, "a held finger is not an order yet"); continue; }
                     var pos = _view.BaronPosition;
                     float moved = Vector3.Distance(
                         new Vector3(pos.x, 0, pos.z), new Vector3(start.x, 0, start.z));
@@ -118,23 +120,23 @@ namespace RetailBaron.Tests.PlayMode
                 InputSystem.RemoveDevice(mouse);
             }
 
-            Debug.Log($"[BaronLatency] press->firstMove frames={firstMoveFrame} " +
+            firstMoveFrame -= HoldFrames; walkAnimFrame -= HoldFrames; speedFrame -= HoldFrames; // from the release
+            Debug.Log($"[BaronLatency] release->firstMove frames={firstMoveFrame} " +
                       $"(~{firstMoveFrame * 1000f / 60f:0}ms @60fps, hold={HoldFrames}f) " +
-                      $"press->Speed>0.5 frames={speedFrame} press->WalkState frames={walkAnimFrame} " +
+                      $"release->Speed>0.5 frames={speedFrame} release->WalkState frames={walkAnimFrame} " +
                       $"headingErr@move+6f={headingErrAt6:0}deg dist@move+12f={distAt12AfterMove:0.00}m " +
                       $"animatorSpeed={animator.speed:0.00} speedParam={animator.GetFloat("Speed"):0.00}");
 
             Assert.GreaterOrEqual(firstMoveFrame, 0, "the Baron moved at all");
             Assert.LessOrEqual(firstMoveFrame, 6,
-                "first visible motion within ~100ms of PRESS (not release)");
+                "first visible motion within ~100ms of the tap");
             Assert.GreaterOrEqual(walkAnimFrame, 0, "walk animation engaged");
             Assert.LessOrEqual(walkAnimFrame, 10,
-                "walk animation driving within ~167ms of press");
+                "walk animation driving within ~167ms of the tap");
             // Ground speed sync: 12 frames at full stride ≈ 0.6 m at 3 m/s;
             // allow ramp/frame-rate slack but catch a wading Baron.
             Assert.Greater(distAt12AfterMove, 0.35f,
                 "Baron covers ground at full stride once moving");
-            _view.ExitBaronMode();
             SaveService.Delete();
         }
     }

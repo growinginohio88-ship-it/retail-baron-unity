@@ -31,8 +31,8 @@ namespace RetailBaron.Tests
             Assert.IsFalse(s.StoreOpen, "doors closed until the player opens");
             Assert.IsFalse(s.SetupDone);
             Assert.AreEqual(0, s.Warehouse.ReadyUnits, "warehouse closet starts empty");
-            Assert.AreEqual(OpeningStep.BuyRegister, OpeningFlow.StepFor(s));
-            Assert.IsTrue(s.OpenBlockReason().Contains("cash register"), s.OpenBlockReason());
+            Assert.AreEqual(OpeningStep.PlaceShelf, OpeningFlow.StepFor(s));
+            Assert.IsTrue(s.OpenBlockReason().Contains("Buy a shelf"), s.OpenBlockReason());
             Assert.IsTrue(s.CheckoutBlockReason().Contains("cash register"), s.CheckoutBlockReason());
         }
 
@@ -58,15 +58,7 @@ namespace RetailBaron.Tests
             var s = StoreSimulation.NewGame(E, new SystemRandom(282));
             var seen = new System.Collections.Generic.List<OpeningStep> { OpeningFlow.StepFor(s) };
 
-            Assert.IsTrue(s.TryBuyFixture(FixtureKind.CashRegister, out var why), why);
-            Assert.AreEqual(0, s.Shelves.Count, "the register is not a shelf");
-            seen.Add(OpeningFlow.StepFor(s)); // PlaceRegister
-
-            var (ax, az) = LayoutGrid.AnchorForCentre(StoreLayout.RegisterPos, 0);
-            Assert.IsTrue(s.TryPlaceCheckout(ax, az, 0, out why), why);
-            seen.Add(OpeningFlow.StepFor(s)); // PlaceShelf
-
-            Assert.IsTrue(s.TryBuyFixture(FixtureKind.ProduceTable, out why), why);
+            Assert.IsTrue(s.TryBuyFixture(FixtureKind.ProduceTable, out var why), why);
             Assert.AreEqual(OpeningStep.PlaceShelf, OpeningFlow.StepFor(s),
                 "a bought shelf still needs placing (Mark's #19: placed before restocked)");
             Assert.IsTrue(s.QuickLayout());
@@ -78,7 +70,6 @@ namespace RetailBaron.Tests
             seen.Add(OpeningFlow.StepFor(s)); // OrderStock
             Assert.IsFalse(s.TryOpenStore(), "nothing stocked yet");
             Assert.IsTrue(s.OpenBlockReason().Contains("Order stock"), s.OpenBlockReason());
-
             Assert.IsTrue(s.TryOrderWarehouse(s.E.products[apples]), "first stock order placed");
             seen.Add(OpeningFlow.StepFor(s)); // CarryToShelf (in transit)
             for (int i = 0; i < 200; i++) s.Tick(0.1f); // Standard delivery: 12 s
@@ -86,10 +77,19 @@ namespace RetailBaron.Tests
                 "the order arrives on the warehouse closet's back shelf");
             Assert.AreEqual(OpeningStep.CarryToShelf, OpeningFlow.StepFor(s));
             Assert.IsTrue(s.OpenBlockReason().Contains("Carry stock"), s.OpenBlockReason());
-
             double cashBeforeCarry = s.Cash;
             Assert.Greater(s.RestockShelf(shelf), 0, "carry warehouse stock to the shelf");
             Assert.AreEqual(cashBeforeCarry, s.Cash, 0.001, "carrying already-paid stock is free");
+            seen.Add(OpeningFlow.StepFor(s)); // BuyRegister
+
+            int shelves = s.Shelves.Count;
+            Assert.IsTrue(s.TryBuyFixture(FixtureKind.CashRegister, out why), why);
+            Assert.AreEqual(shelves, s.Shelves.Count, "the register is not a shelf");
+            seen.Add(OpeningFlow.StepFor(s)); // PlaceRegister
+            bool till = false;
+            foreach (var (x, z) in s.Layout.Grid.FloorCells())
+                if (s.TryPlaceCheckout(x, z, 0, out why)) { till = true; break; }
+            Assert.IsTrue(till, "the till still fits after the first shelf: " + why);
             seen.Add(OpeningFlow.StepFor(s)); // OpenStore
 
             Assert.IsNull(s.OpenBlockReason());
@@ -98,10 +98,10 @@ namespace RetailBaron.Tests
 
             Assert.AreEqual(new[]
             {
-                OpeningStep.BuyRegister, OpeningStep.PlaceRegister, OpeningStep.PlaceShelf,
-                OpeningStep.ChooseGoods, OpeningStep.OrderStock, OpeningStep.CarryToShelf,
+                OpeningStep.PlaceShelf, OpeningStep.ChooseGoods, OpeningStep.OrderStock,
+                OpeningStep.CarryToShelf, OpeningStep.BuyRegister, OpeningStep.PlaceRegister,
                 OpeningStep.OpenStore, OpeningStep.Done,
-            }, seen.ToArray(), "one coherent order, register first");
+            }, seen.ToArray(), "one coherent order, first shelf first (WO-03)");
         }
 
         [Test]
@@ -169,7 +169,7 @@ namespace RetailBaron.Tests
             Assert.AreEqual(before + StoreSimulation.CashRegisterPrice / 2, s.Cash, 0.001);
             Assert.IsFalse(s.HasRegister);
             Assert.IsFalse(s.StoreOpen);
-            Assert.AreEqual(OpeningStep.BuyRegister, OpeningFlow.StepFor(s));
+            Assert.AreEqual(OpeningStep.PlaceShelf, OpeningFlow.StepFor(s));
         }
 
         [Test]
@@ -277,13 +277,13 @@ namespace RetailBaron.Tests
             var back = SaveData.From(s, DateTime.UtcNow).Restore(E);
             Assert.IsFalse(back.HasRegister, "not bought yet survives the round trip");
             Assert.IsFalse(back.StoreOpen);
-            Assert.AreEqual(OpeningStep.BuyRegister, OpeningFlow.StepFor(back));
+            Assert.AreEqual(OpeningStep.PlaceShelf, OpeningFlow.StepFor(back));
 
             Assert.IsTrue(s.TryBuyRegister(out _));
             back = SaveData.From(s, DateTime.UtcNow).Restore(E);
             Assert.IsTrue(back.HasRegister);
             Assert.IsFalse(back.RegisterPlaced, "bought-but-unplaced survives the round trip");
-            Assert.AreEqual(OpeningStep.PlaceRegister, OpeningFlow.StepFor(back));
+            Assert.AreEqual(OpeningStep.PlaceShelf, OpeningFlow.StepFor(back));
         }
     }
 }

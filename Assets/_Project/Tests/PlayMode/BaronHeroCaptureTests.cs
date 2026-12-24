@@ -210,8 +210,8 @@ namespace RetailBaron.Tests.PlayMode
             yield return new WaitForSecondsRealtime(1.2f);
             _loop.timeScale = 1f;
             yield return new WaitForSecondsRealtime(0.8f);
-            // Frame the Baron at the entrance, greeting.
-            var baronPos = _view.BaronEntrancePos();
+            // Frame the Baron where he stands in the store.
+            var baronPos = _view.BaronPosition;
             if (canvas != null) canvas.enabled = false;
             _view.CameraLocked = true;
             _view.cam.transform.position = baronPos + new Vector3(1.4f, 1.9f, 4.6f);

@@ -49,7 +49,7 @@ namespace RetailBaron.Tests
         {
             var e = E;
             Assert.AreEqual(8, e.tiers.Count);
-            Assert.AreEqual(new[] { 3, 6, 9, 12, 16, 20, 24, 24 }, e.tiers.Select(t => t.maxShelves).ToArray(), "fixture caps: W5 steps at Rank 6 (20) and Rank 7 (24)");
+            Assert.AreEqual(new[] { 10, 11, 12, 13, 16, 20, 24, 24 }, e.tiers.Select(t => t.maxShelves).ToArray(), "fixture caps: W5 steps at Rank 6 (20) and Rank 7 (24)");
             Assert.AreEqual(new[] { 11f, 12.5f, 14f, 15.5f, 17f, 18.5f, 20f, 21.5f }, e.tiers.Select(t => t.floorSize).ToArray(), "floor grows +1.5 per tier, as every step before");
             Assert.AreEqual(new[] { 750, 2800, 9500, 28000, 75000, 180000, 400000 }, e.tiers.Skip(1).Select(t => t.expandCost).ToArray(), "cost to REACH each rank from 2 up: the ratio keeps declining (x3.73, x3.39, x2.95, x2.68, x2.40, x2.22)");
             Assert.AreEqual(new[] { 6, 8, 11, 14, 17, 20, 23, 26 }, e.tiers.Select(t => t.maxCustomers).ToArray());

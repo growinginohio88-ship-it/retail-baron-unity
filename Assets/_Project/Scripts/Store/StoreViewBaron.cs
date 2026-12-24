@@ -4,77 +4,45 @@ using RetailBaron.Feel;
 using RetailBaron.Simulation;
 using RetailBaron.Store.LowPoly;
 using UnityEngine;
-using UnityEngine.EventSystems;
-using UnityEngine.InputSystem;
 
 namespace RetailBaron.Store
 {
     /// <summary>
-    /// RB-2.7 (workstream 5, issues #9 + #10) — the PLAYABLE BARON LOOP.
+    /// The Baron on the floor (WO-04). There is no separate mode: a tap on the
+    /// store is always an order to him, and he stays where he was sent.
+    ///  • floor = walk there and stay; a spot nobody can stand on shows a red X
+    ///  • shelf = walk to its front, then the shelf card opens (or the crate he
+    ///    is carrying goes straight onto it)
+    ///  • register or a waiting shopper = walk behind the till and ring
+    ///  • warehouse closet = walk in and lift a crate
+    /// Drag pans and pinch zooms (StoreViewCamera.HandleInput).
     ///
-    /// #9: the Baron lives at the store ENTRANCE now. BuildRegister (hook edits in
-    /// StoreView.cs, marked) parents him to the store root at
-    /// <see cref="BaronEntrancePos"/> instead of inside the checkout group, so he
-    /// greets from the door and no longer rides along when the till is moved.
-    /// Still exactly ONE Baron: the same BaronMarker / BaronRegistry discipline,
-    /// the same single _baronAnim — this file only moves and drives him.
-    ///
-    /// #10: BARON MODE. Enter by tapping the Baron in the world (TapAt hook) or
-    /// the HUD's BE THE BARON button (GameHudBaron27.cs). While in the mode:
-    ///  • Drag on the floor = the Baron walks toward your finger; tap the floor
-    ///    = walk there; tap a shelf = walk to its front; tap the stockroom end of
-    ///    the floor = walk to the warehouse. Movement follows the sim's own BFS
-    ///    routes (StoreLayout.Route over StoreSimulation.BlockedGrid — the same
-    ///    grid shoppers use), so he walks AROUND shelves, never through them.
-    ///  • At the WAREHOUSE (the physical stockroom dressing along the back wall,
-    ///    BuildStockroom in StoreViewVisualPass.cs; its stand point is the
-    ///    manager's stockroom waypoint) he picks up a box: a claim on ready
-    ///    warehouse goods via StoreSimulation.BaronClaimBox (default: the product
-    ///    of the emptiest assigned shelf; the HUD picker offers every stocked
-    ///    product). The carry is VISIBLE — LowPolyFigure's Carry pose + the
-    ///    BaronModel carry-box prop, tinted with the product's colour.
-    ///  • At a shelf assigned that product, the HUD's big STOCK IT button (and
-    ///    tapping the shelf) stocks through StoreSimulation.BaronStockBox —
-    ///    Warehouse.Take → Shelf.AddStock → OnRestock, the sim's real transfer
-    ///    internals, so the JuiceDirector's sparkle/SFX/pop-in fire and counts
-    ///    and invoice costs stay honest. The Baron loop NEVER buys stock.
-    ///  • DROP releases the claim (goods never left the warehouse — see
-    ///    BaronCarry's accounting contract), EXIT restores the camera and walks
-    ///    the Baron home. Staff automation is untouched throughout.
-    ///
-    /// Camera: while in the mode the rig's pan target follows the Baron (the
-    /// player's zoom is left alone); on exit the pre-mode pan/zoom are restored.
-    /// Normal camera/tap input is suspended by a marked hook in HandleInput —
-    /// this file polls the pointer itself, with the same UI-block and
-    /// tap-vs-drag rules as the main input path.
-    ///
-    /// Save safety: Baron mode is pure view/control state — no save fields, no
-    /// schema change. The carry is a CLAIM (BaronCarry), so a save or quit
-    /// mid-carry cannot duplicate or vanish goods; exiting the mode drops the
-    /// claim through the same BaronDropBox path as the DROP button.
+    /// Movement follows the sim's own BFS routes, prepared and collision-checked
+    /// in StoreViewMovement281.cs. A carried crate is a CLAIM on ready warehouse
+    /// goods (BaronCarry), so a save or quit mid-carry can't duplicate or lose
+    /// stock. Pure view state: no save fields.
     /// </summary>
     public partial class StoreView
     {
         // ------------------------------------------------------------------ state
-        public bool BaronMode { get; private set; }
+        enum BaronOrder { None, Shelf, Register, Warehouse }
+
         /// <summary>The Baron's carry box (a claim on warehouse goods — BaronCarry).</summary>
         public BaronCarry BaronBox { get; } = new BaronCarry();
-        public event Action BaronTapped;                 // world tap on the Baron (HUD enters the mode)
-        public event Action<bool> BaronModeChanged;      // HUD shows/hides the Baron bar
         public event Action<Shelf, int> BaronStocked;    // shelf, units — HUD toast (juice rides OnRestock)
         public event Action BaronArrivedWarehouse;       // HUD opens the box picker
+        public event Action<Shelf> BaronArrivedShelf;    // HUD opens the shelf card
+        public event Action BaronOrdered;                // any new order: HUD closes the last shelf's card
 
-        PersonAnimator _baronBound;                      // the figure instance the mode state belongs to
+        PersonAnimator _baronBound;                      // the figure instance this state belongs to
         readonly List<Vec2> _baronRoute = new List<Vec2>();
+        BaronOrder _baronOrder;
         Shelf _baronTargetShelf;
-        bool _baronGoWarehouse, _baronReturning;
+        Vec2 _baronOrderPoint;                           // where the X goes if he can't get there
         float _baronHeading;
-        Vector2 _baronSavedPan; float _baronSavedZoom; bool _baronCamSaved;
-        bool _baronPressActive, _baronPressUi, _baronDragging;
-        Vector2 _baronPressPos;
-        Vec2 _baronDragTarget;
-        bool _baronHasDragTarget;
-        float _baronPinchDist = -1f;
+        bool _baronFaceTill;
+        bool _cameraFollows;                             // from an order until the player pans
+        GameObject _baronCrate;
 
         public const float BaronWalkSpeed = 3.0f;        // RB-2.8.1: up from 2.6 — crossing the store felt like wading
         // RB-2.8.2 latency: heading turns at a capped rate instead of an
@@ -82,20 +50,52 @@ namespace RetailBaron.Store
         // sideways/backwards while turning). 720°/s = a 90° turn in 125 ms.
         public const float BaronTurnDegPerSec = 720f;
         const float BaronNearDist = 1.7f;                // "standing at it" distance (stand points sit ~1.15 m out)
+        const float BlockedTapForgiveness = 0.55f;       // a tap this close to open floor still counts
+
+        public bool BaronWalking => _baronRoute.Count > 0;
 
         // ------------------------------------------------------------------ places
-        /// <summary>#9: the Baron's home — just inside the entrance, beside the
-        /// door (the same spot the manager's door waypoint uses), in store-root
-        /// coordinates. He spawns here and walks back here when the mode ends.</summary>
-        public Vector3 BaronEntrancePos()
+        /// <summary>Where the Baron starts: behind his till, or the middle of the
+        /// floor while there is no till. Never the door.</summary>
+        public Vector3 BaronHomePos()
         {
-            var tier = _sim != null ? _sim.TierDef : null;
-            float size = tier != null ? tier.floorSize : 11f;
-            float half = size / 2f;
-            float centreZ = -size * 0.25f + 1.5f;
-            float frontZ = _sim != null ? _sim.Footprint.MaxZ : (centreZ + half);
-            var door = _sim != null ? _sim.Layout.DoorPos(tier) : new Vec2(-3.6f, 0f);
-            return new Vector3(door.x + 1.4f, 0, frontZ - 1.3f);
+            if (_sim == null) return Vector3.zero;
+            var solids = BuildSolids281();
+            var bounds = Collision2D.FloorBounds(_sim.Footprint);
+            if (_sim.RegisterPlaced)
+                foreach (var stand in TillStands())
+                    if (Collision2D.IsFree(stand, Collision2D.BaronRadius, solids, bounds)) return new Vector3(stand.x, 0, stand.z);
+            var centre = new Vec2(_sim.Footprint.CentreX, _sim.Footprint.CentreZ);
+            var p = Collision2D.NearestFreePoint(centre, Collision2D.BaronRadius, solids, bounds);
+            return new Vector3(p.x, 0, p.z);
+        }
+
+        /// <summary>Where someone can work the till from, best first: behind the
+        /// counter, then its ends. A till pushed against a wall can still be
+        /// staffed, so its line can never be stranded.</summary>
+        IEnumerable<Vec2> TillStands()
+        {
+            var f = LayoutGrid.FrontDir(_sim.CheckoutRot); var p = LayoutGrid.PerpDir(_sim.CheckoutRot);
+            var till = _sim.CheckoutPos;
+            Vec2 At(float side, float front) => till + p * side + f * front;
+            // Hired cashiers fill the counter from its left end; he takes the next gap.
+            int places = Mathf.Max(1, _sim.E.Upgrade(UpgradeId.Cashier).max);
+            int hired = Mathf.Min(_sim.Upg[UpgradeId.Cashier], places);
+            float gap = hired == 0 ? 0f : Mathf.Min(1.1f, hired * 0.78f - 0.39f * (places - 1));
+            yield return At(gap, -0.9f);
+            yield return At(0.8f, -0.9f);
+            yield return At(-0.8f, -0.9f);
+            foreach (float front in new[] { -0.3f, 0.3f })
+                foreach (float side in new[] { 1.4f, -1.4f })
+                    yield return At(side, front);
+        }
+
+        bool BaronIsAtTill()
+        {
+            if (_sim == null || !_sim.RegisterPlaced || LayoutMode || _baronAnim == null || BaronWalking) return false;
+            foreach (var stand in TillStands())
+                if (Vec2.Distance(BaronPos2, stand) < 0.4f) return true;
+            return false;
         }
 
         /// <summary>Where the Baron stands to work the warehouse: the stockroom
@@ -103,7 +103,7 @@ namespace RetailBaron.Store
         /// stockroom dressing BuildStockroom builds along that wall).</summary>
         public Vector3 BaronWarehousePos() => ManagerWaypointPos(2);
 
-        public Vector3 BaronPosition => _baronAnim != null ? _baronAnim.transform.localPosition : BaronEntrancePos();
+        public Vector3 BaronPosition => _baronAnim != null ? _baronAnim.transform.localPosition : BaronHomePos();
         Vec2 BaronPos2 => new Vec2(BaronPosition.x, BaronPosition.z);
         /// <summary>RB-2.8.1: "at the warehouse" means INSIDE the closet, not
         /// merely within 1.7 m of the pickup stand — that radius reached
@@ -112,53 +112,73 @@ namespace RetailBaron.Store
         /// trigger (generous once he has walked in through the doorway);
         /// the HUD picker, its info line and the auto-pickup all read this.</summary>
         public bool BaronNearWarehouse => _sim != null
-            && WarehouseState.ClosetContains(_sim.Warehouse.Level, _sim.TierDef.floorSize, BaronPos2);
+            && WarehouseState.ClosetContains(_sim.Warehouse.Level, _sim.BaseFloorSize, BaronPos2);
         public ProductDef BaronCarryProduct => _sim != null && BaronBox.ProductId != null ? _sim.E.products.Find(p => p.id == BaronBox.ProductId) : null;
 
         LowPolyFigure BaronFigure() => _baronAnim != null ? _baronAnim.GetComponent<LowPolyFigure>() : null;
 
-        // ------------------------------------------------------------------ mode enter/exit
-        public bool EnterBaronMode()
+        // ------------------------------------------------------------------ orders (taps, HUD and tests drive these)
+        bool BaronReady => _sim != null && _baronAnim != null && !LayoutMode;
+
+        void NewBaronOrder(BaronOrder order, Shelf shelf, Vec2 at)
         {
-            if (_sim == null || _baronAnim == null || LayoutMode || BaronMode) return false;
-            BaronMode = true;
-            _baronReturning = false;
-            _baronRoute.Clear(); _baronTargetShelf = null; _baronGoWarehouse = false;
-            _baronSavedPan = _panTarget; _baronSavedZoom = _zoomTarget; _baronCamSaved = true;
-            _baronHeading = _baronAnim.transform.localEulerAngles.y * Mathf.Deg2Rad;
-            var fig = BaronFigure();
-            if (fig != null) fig.SetPose(FigurePose.Wave, 1.2f); // "that's me!" — the greeting on taking control
-            AudioDirector.Instance?.Play(Sfx.Happy, 0, 0.5f);
-            BaronModeChanged?.Invoke(true);
-            return true;
+            _baronOrder = order; _baronTargetShelf = shelf; _baronOrderPoint = at;
+            _baronCleanTarget = null; _baronFaceTill = false;
+            _cameraFollows = true;
+            BaronOrdered?.Invoke();
         }
 
-        public void ExitBaronMode()
+        /// <summary>The Baron can't get there: he stays put and an X marks why.</summary>
+        void BaronOrderFailed()
         {
-            if (!BaronMode) return;
-            BaronDrop(); // the claim is released on exit — the drop/return path (goods never left the warehouse)
-            BaronMode = false;
-            _baronTargetShelf = null; _baronGoWarehouse = false;
-            if (_baronCamSaved) { _panTarget = _baronSavedPan; _zoomTarget = _baronSavedZoom; _baronCamSaved = false; }
-            _baronReturning = true;
-            RouteBaronTo(new Vec2(BaronEntrancePos().x, BaronEntrancePos().z)); // he walks home on his own
-            BaronModeChanged?.Invoke(false);
+            _baronOrder = BaronOrder.None; _baronTargetShelf = null; _baronCleanTarget = null;
+            ShowBlockedMark(_baronOrderPoint);
         }
 
-        // ------------------------------------------------------------------ the loop's verbs (HUD + tests drive these)
+        public bool BaronWalkTo(Vec2 target)
+        {
+            if (!BaronReady) return false;
+            NewBaronOrder(BaronOrder.None, null, target);
+            var solids = BuildSolids281();
+            var bounds = Collision2D.FloorBounds(_sim.Footprint);
+            var free = Collision2D.NearestFreePoint(target, Collision2D.BaronRadius, solids, bounds);
+            if (Vec2.Distance(free, target) > BlockedTapForgiveness) { _baronRoute.Clear(); BaronOrderFailed(); return false; }
+            return RouteBaronTo(free);
+        }
+
         public void BaronGoToWarehouse()
         {
-            if (!BaronMode || _sim == null) return;
-            _baronTargetShelf = null; _baronGoWarehouse = true;
+            if (!BaronReady) return;
             var w = BaronWarehousePos();
-            RouteBaronTo(new Vec2(w.x, w.z));
+            var at = new Vec2(w.x, w.z);
+            NewBaronOrder(BaronOrder.Warehouse, null, at);
+            RouteBaronTo(at);
         }
 
         public void BaronGoToShelf(Shelf shelf)
         {
-            if (!BaronMode || _sim == null || shelf == null || !shelf.Placed) return;
-            _baronTargetShelf = shelf; _baronGoWarehouse = false;
-            RouteBaronTo(_sim.StandPos(shelf));
+            if (!BaronReady || shelf == null || !shelf.Placed) return;
+            var at = _sim.StandPos(shelf);
+            NewBaronOrder(BaronOrder.Shelf, shelf, at);
+            // Already at its face: no shuffle, straight to business.
+            if (Vec2.Distance(BaronPos2, at) < 0.6f) { _baronRoute.Clear(); return; }
+            RouteBaronTo(at);
+        }
+
+        /// <summary>Behind the till. Already there: ring the next shopper by hand.</summary>
+        public void BaronGoToRegister()
+        {
+            if (!BaronReady || !_sim.RegisterPlaced) return;
+            if (BaronIsAtTill()) { RegisterTapped?.Invoke(_sim.ManualScan()); return; }
+            NewBaronOrder(BaronOrder.Register, null, _sim.CheckoutPos);
+            var solids = BuildSolids281();
+            var bounds = Collision2D.FloorBounds(_sim.Footprint);
+            foreach (var stand in TillStands())
+            {
+                if (!Collision2D.IsFree(stand, Collision2D.BaronRadius, solids, bounds)) continue;
+                if (RouteBaronTo(stand, quiet: true)) return;
+            }
+            BaronOrderFailed();
         }
 
         /// <summary>Claim a box of this product at the warehouse. Returns units claimed.
@@ -235,69 +255,68 @@ namespace RetailBaron.Store
             RefreshCarryVisual();
         }
 
-        /// <summary>Make the carry VISIBLE: Carry pose + the carry-box prop,
-        /// tinted with the carried product's colour; empty hands restore Auto
-        /// (idle/walk) and hide the prop.</summary>
+        /// <summary>Make the carry VISIBLE: a wooden crate in his hands with the
+        /// goods' colour on top. The low-poly figure brings its own box; the
+        /// Humanoid Baron has none, so his is built here.</summary>
         void RefreshCarryVisual()
         {
+            bool carrying = BaronBox.Carrying;
             var fig = BaronFigure();
-            if (fig == null) return;
-            if (BaronBox.Carrying)
+            if (fig != null) fig.SetPose(carrying ? FigurePose.Carry : FigurePose.Auto);
+            var crate = fig != null && fig.carryBox != null ? fig.carryBox.gameObject : BaronCrate();
+            if (crate == null) return;
+            crate.SetActive(carrying);
+            var p = BaronCarryProduct;
+            if (!carrying || p == null || !ColorUtility.TryParseHtmlString(p.colorHex, out var col)) return;
+            var mpb = new MaterialPropertyBlock();
+            foreach (var r in crate.GetComponentsInChildren<Renderer>())
             {
-                fig.SetPose(FigurePose.Carry); // holds until changed; ApplyPose shows the box
-                if (fig.carryBox != null)
-                {
-                    fig.carryBox.gameObject.SetActive(true);
-                    var p = BaronCarryProduct;
-                    if (p != null && ColorUtility.TryParseHtmlString(p.colorHex, out var col))
-                    {
-                        var mpb = new MaterialPropertyBlock();
-                        foreach (var r in fig.carryBox.GetComponentsInChildren<Renderer>())
-                        {
-                            r.GetPropertyBlock(mpb);
-                            mpb.SetColor("_BaseColor", col);
-                            mpb.SetColor("_Color", col);
-                            r.SetPropertyBlock(mpb);
-                        }
-                    }
-                }
-            }
-            else
-            {
-                if (fig.carryBox != null) fig.carryBox.gameObject.SetActive(false);
-                fig.SetPose(FigurePose.Auto);
+                if (crate == _baronCrate && r.name != "Goods") continue;
+                r.GetPropertyBlock(mpb);
+                mpb.SetColor("_BaseColor", col);
+                mpb.SetColor("_Color", col);
+                r.SetPropertyBlock(mpb);
             }
         }
 
+        GameObject BaronCrate()
+        {
+            if (_baronAnim == null) return null;
+            if (_baronCrate != null && _baronCrate.transform.parent == _baronAnim.transform) return _baronCrate;
+            _baronCrate = new GameObject("BaronCrate");
+            _baronCrate.transform.SetParent(_baronAnim.transform, false);
+            _baronCrate.transform.localPosition = new Vector3(0, 1.02f, 0.40f);
+            var wood = new Color(0.71f, 0.53f, 0.31f);
+            void Part(string name, Vector3 at, Vector3 size, Color c)
+            {
+                var part = Prim(PrimitiveType.Cube, _baronCrate.transform, at, size, c, name);
+                Destroy(part.GetComponent<Collider>());
+            }
+            Part("Crate", Vector3.zero, new Vector3(0.46f, 0.26f, 0.32f), wood);
+            foreach (float y in new[] { -0.08f, 0.08f }) Part("Slat", new Vector3(0, y, 0), new Vector3(0.48f, 0.05f, 0.34f), wood * 0.8f);
+            Part("Goods", new Vector3(0, 0.15f, 0), new Vector3(0.40f, 0.08f, 0.26f), Color.white);
+            return _baronCrate;
+        }
+
         // ------------------------------------------------------------------ movement
-        void RouteBaronTo(Vec2 dest)
+        /// <summary>Order the walk. False = he can't get there (the X is shown
+        /// unless quiet) and he stays put; no arrival ever fires for it.</summary>
+        bool RouteBaronTo(Vec2 dest, bool quiet = false)
         {
             _baronRoute.Clear();
-            if (_sim == null) return;
-            var pts = _sim.Layout.Route(_sim.BlockedGrid(), BaronPos2, dest);
-            _baronRoute.AddRange(pts);
-            // POLISH #1 (D9): the straight-line fallback only fires when the
-            // destination is actually NEAR (a stand point in the same open
-            // patch; Movement281's PrepareRoute still sanitises it). An empty
-            // route to a FAR destination means unreachable — RB-2.8.1: with
-            // the corridor fallback gone this is now a real outcome, so clear
-            // the arrival flags too: he stays put and no warehouse/shelf
-            // arrival fires for a place he never reached.
-            if (_baronRoute.Count == 0 && Vec2.Distance(BaronPos2, dest) > 0.05f && Vec2.Distance(BaronPos2, dest) <= BaronNearDist)
-                _baronRoute.Add(dest); // near enough to walk straight (sanitised downstream)
-            else if (_baronRoute.Count == 0 && Vec2.Distance(BaronPos2, dest) > BaronNearDist)
-            {
-                _baronGoWarehouse = false;
-                _baronTargetShelf = null;
-                _baronReturning = false;
-            }
-            // RB-2.8.2 latency: sanitise NOW, in the same call that ordered
-            // the route. Before, Movement281Frame prepared the route AFTER
-            // StepBaronRoute had already stepped along the raw BFS route —
-            // whose first waypoint is a cell centre that can sit BEHIND him
-            // (measured: first step went +z, away from a -z target), so the
-            // first visible motion was a backwards stutter, then a correction.
+            if (_sim == null) return false;
+            float dist = Vec2.Distance(BaronPos2, dest);
+            if (dist <= 0.05f) return true; // already standing there
+            _baronRoute.AddRange(_sim.Layout.Route(_sim.BlockedGrid(), BaronPos2, dest));
+            // The straight-line fallback only fires when the destination is NEAR
+            // (same open patch); the preparation below still sanitises it.
+            if (_baronRoute.Count == 0 && dist <= BaronNearDist) _baronRoute.Add(dest);
+            // RB-2.8.2 latency: sanitise NOW, so the first step is never along the
+            // raw BFS route, whose first cell centre can sit behind him.
             PrepareBaronRouteNow281();
+            if (_baronRoute.Count > 0) return true;
+            if (!quiet) BaronOrderFailed();
+            return false;
         }
 
         /// <summary>Advance the Baron along his route. Returns true while walking.</summary>
@@ -329,174 +348,91 @@ namespace RetailBaron.Store
             return true;
         }
 
-        void FollowBaronCamera()
-        {
-            if (_sim == null) return;
-            var bp = BaronPosition;
-            _panTarget = new Vector2( // RB-2.8.2: rect-span pan bounds
-                CameraMath.ClampPan(bp.x - _camBaseTarget.x, _sim.Footprint.Width),
-                CameraMath.ClampPan(bp.z - _camBaseTarget.z, _sim.Footprint.Depth));
-            // Zoom is the player's — the follow never fights their pinch/wheel.
-        }
-
-        // ------------------------------------------------------------------ per-frame (called from StoreView.Update via the marked hook)
-        void BaronModeFrame(float dt)
+        // ------------------------------------------------------------------ per-frame (called from StoreView.Update)
+        void BaronFrame(float dt)
         {
             if (_sim == null || _baronAnim == null) return;
-            // A rebuild / new game replaced the figure: the mode belonged to the
-            // old one. Reset quietly — the claim is dropped (it never held goods).
+            // A rebuild / new game replaced the figure: this state belonged to the
+            // old one. Reset quietly — the claim never held goods.
             if (_baronBound != _baronAnim)
             {
                 _baronBound = _baronAnim;
-                if (BaronMode) { BaronMode = false; BaronModeChanged?.Invoke(false); }
                 BaronBox.Clear();
-                _baronRoute.Clear(); _baronReturning = false; _baronTargetShelf = null; _baronGoWarehouse = false;
+                _baronRoute.Clear(); _baronOrder = BaronOrder.None; _baronTargetShelf = null;
+                _baronHeading = _baronAnim.transform.localEulerAngles.y * Mathf.Deg2Rad;
+                _baronFaceTill = _sim.RegisterPlaced;
                 RefreshCarryVisual();
             }
-            if (BaronMode) BaronPointerInput();
             bool walking = StepBaronRoute(dt);
-            if (!walking && _baronRoute.Count == 0)
+            if (!walking && _baronOrder != BaronOrder.None) BaronArrived();
+            bool atTill = BaronIsAtTill();
+            _sim.SetBaronAtRegister(atTill);
+            if (atTill && _baronFaceTill)
             {
-                if (_baronGoWarehouse)
-                {
-                    _baronGoWarehouse = false;
-                    // RB-2.8.1: only a Baron who actually got inside the
-                    // closet picks up / opens the picker — a route that ended
-                    // at the doorway (clamped, stuck, layout changed) does not.
-                    if (BaronNearWarehouse)
-                    {
-                        if (!BaronBox.Carrying) BaronPickUpDefault(); // the default box, straight into his hands
-                        BaronArrivedWarehouse?.Invoke();
-                    }
-                }
-                if (_baronReturning) _baronReturning = false;
-                _baronTargetShelf = null;
+                var f = LayoutGrid.FrontDir(_sim.CheckoutRot);
+                _baronHeading = Mathf.Atan2(f.x, f.z);
+                _baronAnim.transform.localRotation = Quaternion.RotateTowards(_baronAnim.transform.localRotation,
+                    Quaternion.Euler(0, _baronHeading * Mathf.Rad2Deg, 0), BaronTurnDegPerSec * dt);
             }
-            if (BaronMode) FollowBaronCamera();
-            // Puppet-path figures take the clip vocabulary; low-poly figures read
-            // their limbs from actual movement + the carry prop (LowPolyFigure).
             if (_baronAnim.HasClips)
-                _baronAnim.Play(walking ? "Walk" : BaronBox.Carrying ? "CarryBox" : "BaronIdle");
+                _baronAnim.Play(BaronBox.Carrying ? "CarryBox" : walking ? "Walk" : _sim.BaronRinging ? "Scan" : "BaronIdle");
+            TickBlockedMark();
         }
 
-        // ------------------------------------------------------------------ pointer (Baron mode only; HandleInput stands down via its marked hook)
-        void BaronPointerInput()
+        void BaronArrived()
         {
-            if (cam == null || !InputEnabled || CameraLocked || ExteriorView) return;
-            var pointer = Pointer.current;
-            if (pointer == null) return;
-            var pos = pointer.position.ReadValue();
-
-            // Pinch zoom still works — the follow camera keeps the pan, the
-            // player keeps the zoom. RB-2.8.2: a pinch that starts with one
-            // finger already down cancels the route that finger's press just
-            // ordered (the player meant "zoom", not "walk there"), and the
-            // press is consumed so the surviving finger does not re-route
-            // him when the pinch ends.
-            var ts = Touchscreen.current;
-            if (ts != null && ts.touches.Count >= 2 && ts.touches[0].isInProgress && ts.touches[1].isInProgress)
+            var order = _baronOrder; var shelf = _baronTargetShelf;
+            _baronOrder = BaronOrder.None; _baronTargetShelf = null;
+            if (order == BaronOrder.Register) _baronFaceTill = true;
+            else if (order == BaronOrder.Warehouse && BaronNearWarehouse)
             {
-                float d = Vector2.Distance(ts.touches[0].position.ReadValue(), ts.touches[1].position.ReadValue());
-                if (_baronPinchDist > 0 && d > 0) _zoomTarget = CameraMath.ClampZoom(_zoomTarget * d / _baronPinchDist);
-                _baronPinchDist = d;
-                if (_baronPressActive)
-                {
-                    _baronPressActive = false; _baronDragging = false;
-                    _baronRoute.Clear();
-                    _baronTargetShelf = null; _baronGoWarehouse = false; _baronReturning = false;
-                }
-                return;
+                // RB-2.8.1: only a Baron who actually got inside the closet lifts
+                // anything. The emptiest shelf's goods go straight into his hands.
+                if (!BaronBox.Carrying) BaronPickUpDefault();
+                BaronArrivedWarehouse?.Invoke();
             }
-            _baronPinchDist = -1f;
-            var mouse = Mouse.current;
-            if (mouse != null)
+            else if (order == BaronOrder.Shelf && shelf != null && shelf.Placed && _sim.Shelves.Contains(shelf)
+                     && Vec2.Distance(BaronPos2, _sim.StandPos(shelf)) <= BaronNearDist)
             {
-                float sc = mouse.scroll.ReadValue().y;
-                if (Mathf.Abs(sc) > 0.01f) _zoomTarget = CameraMath.ClampZoom(_zoomTarget * (1f + sc * 0.0012f));
-            }
-
-            // RB-2.8.2 LATENCY (Mark: "seriously delayed"): act on PRESS, not
-            // release. Before, a tap only routed on wasReleasedThisFrame, so
-            // first motion waited out the whole finger contact (measured in
-            // BaronControlLatencyTests: press→move = the full 9-frame hold,
-            // ~150 ms at 60 fps for a quick tap, proportionally worse for a
-            // natural longer one), and a drag first had to cross the 28 px
-            // tap threshold. In Baron mode there is no camera pan to protect
-            // and no tap/drag ambiguity to resolve — the press point IS the
-            // order. Holding and moving the finger re-routes (drag), lifting
-            // it changes nothing: he is already walking.
-            if (pointer.press.wasPressedThisFrame)
-            {
-                _baronPressActive = true; _baronDragging = false; _baronHasDragTarget = false;
-                _baronPressPos = pos;
-                _baronPressUi = UiBlocks(pos) || (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject());
-                if (!_baronPressUi)
-                {
-                    BaronTap(pos); // route / go-to-shelf / warehouse / stock, now
-                    // Seed the drag target with the press floor point so a
-                    // still finger never re-routes him off a shelf/warehouse
-                    // order; only real finger travel (>0.35 m of floor) does.
-                    if (FloorPoint(pos, out var wp0))
-                    {
-                        _baronDragTarget = new Vec2(wp0.x, wp0.z);
-                        _baronHasDragTarget = true;
-                    }
-                }
-            }
-            if (pointer.press.isPressed && _baronPressActive && !_baronPressUi)
-            {
-                if (!_baronDragging && !CameraMath.IsTap(Vector2.Distance(pos, _baronPressPos))) _baronDragging = true;
-                if (FloorPoint(pos, out var wp))
-                {
-                    // Held finger = walk toward it, re-routed as it moves
-                    // (0.35 m of floor travel per re-route, RB-2.8.1).
-                    var target = new Vec2(wp.x, wp.z);
-                    if (!_baronHasDragTarget || Vec2.Distance(target, _baronDragTarget) > 0.35f)
-                    {
-                        _baronDragTarget = target; _baronHasDragTarget = true;
-                        _baronTargetShelf = null; _baronGoWarehouse = false; _baronReturning = false;
-                        RouteBaronTo(target);
-                    }
-                }
-            }
-            if (pointer.press.wasReleasedThisFrame && _baronPressActive)
-            {
-                // Nothing to confirm on release — the press already acted.
-                _baronPressActive = false;
-                _baronDragging = false;
+                var d = shelf.Position - BaronPos2;
+                _baronHeading = Mathf.Atan2(d.x, d.z);
+                _baronAnim.transform.localRotation = Quaternion.Euler(0, _baronHeading * Mathf.Rad2Deg, 0);
+                if (BaronStockTarget() == shelf && BaronStockIt() > 0) return;
+                BaronArrivedShelf?.Invoke(shelf);
             }
         }
 
-        /// <summary>A tap in Baron mode: a shelf = go there (and stock it if
-        /// already standing at it with the right box); the stockroom = go to the
-        /// warehouse; anywhere else on the floor = walk there.</summary>
-        void BaronTap(Vector2 screen)
+        // ------------------------------------------------------------------ the red X
+        GameObject _blockedMark;
+        float _blockedMarkT;
+        public bool BlockedMarkVisible => _blockedMark != null && _blockedMark.activeSelf;
+
+        void ShowBlockedMark(Vec2 at)
         {
-            var ray = cam.ScreenPointToRay(screen);
-            if (Physics.Raycast(ray, out var hit, 200f))
+            if (_root == null) return;
+            if (_blockedMark == null)
             {
-                var tap = hit.collider.GetComponentInParent<TapTarget>();
-                if (tap != null && tap.kind == TapTarget.Kind.Mess && tap.mess != null)
+                _blockedMark = new GameObject("BlockedMark");
+                _blockedMark.transform.SetParent(_root, false);
+                foreach (float yaw in new[] { 45f, -45f })
                 {
-                    BaronCleanMess(tap.mess); // Phase 3: tap mess in Baron mode too
-                    return;
-                }
-                if (tap != null && tap.kind == TapTarget.Kind.Shelf && tap.shelf != null)
-                {
-                    var shelf = tap.shelf;
-                    if (BaronStockTarget() == shelf) { BaronStockIt(); return; }
-                    BaronGoToShelf(shelf);
-                    return;
+                    var bar = Prim(PrimitiveType.Cube, _blockedMark.transform, Vector3.zero, new Vector3(0.62f, 0.03f, 0.13f), new Color(0.86f, 0.10f, 0.12f), "Bar");
+                    bar.transform.localRotation = Quaternion.Euler(0, yaw, 0);
+                    Destroy(bar.GetComponent<Collider>());
                 }
             }
-            if (FloorPoint(screen, out var wp))
-            {
-                var target = new Vec2(wp.x, wp.z);
-                var w = BaronWarehousePos();
-                if (Vec2.Distance(target, new Vec2(w.x, w.z)) <= BaronNearDist + 0.6f) { BaronGoToWarehouse(); return; }
-                _baronTargetShelf = null; _baronGoWarehouse = false; _baronReturning = false;
-                RouteBaronTo(target);
-            }
+            _blockedMark.transform.localPosition = new Vector3(at.x, 0.08f, at.z);
+            _blockedMark.SetActive(true);
+            _blockedMarkT = 0.8f;
+            AudioDirector.Instance?.Play(Sfx.Tap, 0, 0.4f);
+        }
+
+        void TickBlockedMark()
+        {
+            if (!BlockedMarkVisible) return;
+            _blockedMarkT -= Time.unscaledDeltaTime;
+            if (_blockedMarkT <= 0) _blockedMark.SetActive(false);
+            else _blockedMark.transform.localScale = Vector3.one * Mathf.Clamp01(_blockedMarkT * 5f);
         }
     }
 }

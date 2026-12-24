@@ -146,7 +146,8 @@ namespace RetailBaron.Tests
             // RB-W5 explained update: the ladder now runs to Rank 8 — the Rank 5
             // step this test was written for is unchanged (16), and the W5 floor
             // extension steps add 20 at Rank 6 and 24 at Ranks 7–8.
-            var expected = new[] { 3, 6, 9, 12, 16, 20, 24, 24 };
+            // WO-05: ten shelves fit from Rank 1; Rank 5 and up are untouched.
+            var expected = new[] { 10, 11, 12, 13, 16, 20, 24, 24 };
             for (int tier = 1; tier <= 8; tier++)
                 Assert.AreEqual(expected[tier - 1], Store(tier).MaxShelvesNow, "tier " + tier);
         }

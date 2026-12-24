@@ -107,13 +107,13 @@ namespace RetailBaron.UI
                 var card = Card(230);
                 var label = UiKit.Label("Price", card, "", 30, Palette.InkNavy, true);
                 label.rectTransform.Stretch(28, 28, 14, 110);
-                _sheetRefresh.Add(() => label.text = $"{product.name}: {UiKit.Money(game.Sim.PriceOf(product))} ({game.Sim.ProductPriceMultiplier(product) * 100:0}%)\nA product override replaces its department dial. Higher prices reduce demand.");
+                _sheetRefresh.Add(() => label.text = $"{product.name}: {UiKit.Money(game.Sim.PriceOf(product))} ({game.Sim.ProductPriceMultiplier(product) * 100:0}%){(game.Sim.PriceLocked(product) ? " - locked" : "")}\nA product override replaces its department dial. Higher prices reduce demand.");
                 var row = UiKit.Rect("Steps", card);
                 row.Anchor(new Vector2(0, 0), new Vector2(1, 0), new Vector2(.5f, 0), new Vector2(0, 16), new Vector2(-56, 84));
                 UiKit.HStack(row, 10);
-                UiKit.Button("Less", row, "- 5%", Palette.Cream, () => { game.Sim.SetProductPrice(product, game.Sim.ProductPriceMultiplier(product) - game.Sim.E.priceStep); Feedback(true, false); }, 30);
-                UiKit.Button("Default", row, "Use department", Palette.MaroonBright, () => { game.Sim.ResetProductPrice(product); Feedback(true, false); }, 28);
-                UiKit.Button("More", row, "+ 5%", Palette.Go, () => { game.Sim.SetProductPrice(product, game.Sim.ProductPriceMultiplier(product) + game.Sim.E.priceStep); Feedback(true, false); }, 30);
+                UiKit.Button("Less", row, "- 5%", Palette.Cream, () => { SetPriceByHand(product, game.Sim.ProductPriceMultiplier(product) - game.Sim.E.priceStep); Feedback(true, false); }, 30);
+                UiKit.Button("Default", row, "Use department", Palette.MaroonBright, () => { game.Sim.ResetProductPrice(product); game.Sim.SetPriceLock(product, false); Feedback(true, false); }, 28);
+                UiKit.Button("More", row, "+ 5%", Palette.Go, () => { SetPriceByHand(product, game.Sim.ProductPriceMultiplier(product) + game.Sim.E.priceStep); Feedback(true, false); }, 30);
             }
         }
 

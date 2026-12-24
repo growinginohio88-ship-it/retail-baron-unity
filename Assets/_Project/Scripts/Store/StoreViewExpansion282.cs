@@ -29,6 +29,7 @@ namespace RetailBaron.Store
     {
         // ------------------------------------------------------------ pads + preview
         Transform _padsGroup;
+        readonly List<SpriteRenderer> _padGlows = new List<SpriteRenderer>();
         Transform _previewGroup;
         Material _previewFillMat;
         public SectionId? PreviewSection { get; private set; }
@@ -51,27 +52,57 @@ namespace RetailBaron.Store
         }
         static readonly Color CreamBright = new Color(0.98f, 0.95f, 0.89f);
 
-        /// <summary>The next buyable parcel in each direction (pad subjects):
-        /// west, back, and the next east step whose prerequisite is owned.</summary>
+        /// <summary>The next parcel on sale in each direction: the cheapest one on that
+        /// edge that is not owned, not outgrown, and whose prerequisite is met.</summary>
         IEnumerable<SectionId> NextPadSections()
         {
             if (_sim == null) yield break;
-            if (!_sim.SectionOwned(SectionId.WestNook)) yield return SectionId.WestNook;
-            if (!_sim.SectionOwned(SectionId.BackHall)) yield return SectionId.BackHall;
-            foreach (var id in new[] { SectionId.EastWing, SectionId.EastWingII, SectionId.GrandEastHall })
-                if (!_sim.SectionOwned(id))
+            foreach (char edge in "WBEF")
+                foreach (var def in ExpansionSections.ByPrice)
                 {
-                    var def = ExpansionSections.Def(id);
-                    if (!def.prerequisite.HasValue || _sim.SectionOwned(def.prerequisite.Value))
-                        yield return id;
+                    if (def.edge != edge || _sim.SectionOwned(def.id) || _sim.SectionOutgrown(def.id)) continue;
+                    if (!def.prerequisite.HasValue || _sim.SectionOwned(def.prerequisite.Value)) yield return def.id;
                     break;
                 }
+        }
+
+        static Sprite _padGlowSprite;
+        /// <summary>A lit circle, 2.6 m across with its halo: soft fill, brighter rim, light fading off outside it.</summary>
+        static Sprite PadGlowSprite
+        {
+            get
+            {
+                if (_padGlowSprite != null) return _padGlowSprite;
+                const int N = 128; const float Rim = 0.62f;
+                var tex = new Texture2D(N, N, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+                var px = new Color32[N * N];
+                for (int y = 0; y < N; y++)
+                    for (int x = 0; x < N; x++)
+                    {
+                        float dx = (x + 0.5f) / N * 2f - 1f, dy = (y + 0.5f) / N * 2f - 1f;
+                        float d = Mathf.Sqrt(dx * dx + dy * dy);
+                        float fill = 0.52f * (1f - Mathf.SmoothStep(0f, 1f, (d - Rim + 0.04f) / 0.08f));
+                        float rim = 0.55f * Mathf.Exp(-Mathf.Pow((d - Rim) / 0.05f, 2f));
+                        float halo = d > Rim ? 0.5f * Mathf.Pow(Mathf.Clamp01((1f - d) / (1f - Rim)), 2f) : 0f;
+                        px[y * N + x] = new Color32(255, 204, 78, (byte)(Mathf.Clamp01(Mathf.Max(fill, halo) + rim) * 255));
+                    }
+                tex.SetPixels32(px);
+                tex.Apply(false, true);
+                return _padGlowSprite = Sprite.Create(tex, new Rect(0, 0, N, N), new Vector2(0.5f, 0.5f), N / 2.6f);
+            }
+        }
+
+        void TickPadGlow()
+        {
+            float a = 0.86f + 0.14f * Mathf.Sin(Time.unscaledTime * 1.8f);
+            foreach (var g in _padGlows) if (g != null) g.color = new Color(1f, 1f, 1f, a);
         }
 
         void BuildSectionPads()
         {
             if (_padsGroup != null) Destroy(_padsGroup.gameObject);
             _padsGroup = null;
+            _padGlows.Clear();
             if (_sim == null || _root == null) return;
             _padsGroup = new GameObject("SectionPads").transform;
             _padsGroup.SetParent(_root, false);
@@ -79,39 +110,31 @@ namespace RetailBaron.Store
             foreach (var id in NextPadSections())
             {
                 var def = ExpansionSections.Def(id);
-                var (_, strip, _) = _sim.SectionPreview(id);
+                var (gain, strip, _) = _sim.SectionPreview(id);
                 if (strip.Area < 0.05f) continue; // rank already covers it: no pad, tray card explains
                 // Pad stands just outside the current wall, centred on the strip.
-                Vector3 padPos = def.edge == 'W' ? new Vector3(r.MinX - 1.1f, 0, strip.CentreZ)
-                    : def.edge == 'E' ? new Vector3(r.MaxX + 1.1f, 0, strip.CentreZ)
+                Vector3 padPos = def.edge == 'W' ? new Vector3(r.MinX - 1.6f, 0, strip.CentreZ)
+                    : def.edge == 'E' ? new Vector3(r.MaxX + 1.6f, 0, strip.CentreZ)
+                    : def.edge == 'F' ? new Vector3(r.MaxX - 1.2f, 0, r.MaxZ + 2.3f) // clear of the door, the lamps and the shopfront pennants
                     : new Vector3(strip.CentreX, 0, r.MinZ - 1.1f);
                 var pad = new GameObject("SectionPad_" + id);
                 pad.transform.SetParent(_padsGroup, false);
                 pad.transform.localPosition = padPos;
-                var disc = Prim(PrimitiveType.Cylinder, pad.transform, new Vector3(0, 0.05f, 0),
-                    new Vector3(1.5f, 0.1f, 1.5f), CandyRed, "PadDisc");
-                var ring = Prim(PrimitiveType.Cylinder, pad.transform, new Vector3(0, 0.11f, 0),
-                    new Vector3(1.24f, 0.04f, 1.24f), GoldMat, "PadRing");
-                var core = Prim(PrimitiveType.Cylinder, pad.transform, new Vector3(0, 0.14f, 0),
-                    new Vector3(0.92f, 0.04f, 0.92f), CreamBright, "PadCore");
-                foreach (var go in new[] { disc, ring, core }) Destroy(go.GetComponent<Collider>());
+                // A soft pool of gold light on the ground, breathing slowly (TickPadGlow).
+                var glow = new GameObject("PadGlow").AddComponent<SpriteRenderer>();
+                glow.transform.SetParent(pad.transform, false);
+                glow.transform.localPosition = new Vector3(0, 0.07f, 0);
+                glow.transform.localRotation = Quaternion.Euler(90, 0, 0);
+                glow.sprite = PadGlowSprite;
+                _padGlows.Add(glow);
                 // Fixed board on two posts: name + price, readable from the street side.
-                foreach (float sx in new[] { -0.55f, 0.55f })
+                foreach (float sx in new[] { -0.95f, 0.95f })
                 {
-                    var post = Prim(PrimitiveType.Cube, pad.transform, new Vector3(sx, 0.55f, -0.35f),
+                    var post = Prim(PrimitiveType.Cube, pad.transform, new Vector3(sx, 0.55f, -0.75f),
                         new Vector3(0.09f, 1.1f, 0.09f), GoldMat, "PadPost");
                     Destroy(post.GetComponent<Collider>());
                 }
-                var board = Prim(PrimitiveType.Cube, pad.transform, new Vector3(0, 1.28f, -0.35f),
-                    new Vector3(1.7f, 0.62f, 0.08f), CandyRed, "PadBoard");
-                Destroy(board.GetComponent<Collider>());
-                var trim = Prim(PrimitiveType.Cube, pad.transform, new Vector3(0, 1.62f, -0.35f),
-                    new Vector3(1.78f, 0.07f, 0.1f), GoldMat, "PadTrim");
-                Destroy(trim.GetComponent<Collider>());
-                FixedBoardText(pad.transform, new Vector3(0, 1.36f, -0.29f),
-                    def.name.ToUpperInvariant(), 0.052f, CreamBright);
-                FixedBoardText(pad.transform, new Vector3(0, 1.08f, -0.29f),
-                    "$" + def.cost.ToString("N0"), 0.058f, GoldMat);
+                Plaque(pad.transform, new Vector3(0, 1.45f, -0.75f), def.name, $"${def.cost:N0} · {gain:0} m²");
                 var hit = pad.AddComponent<BoxCollider>();
                 hit.center = new Vector3(0, 0.8f, 0);
                 hit.size = new Vector3(1.9f, 1.8f, 1.9f);
@@ -119,6 +142,19 @@ namespace RetailBaron.Store
                 tt.kind = TapTarget.Kind.SectionPad;
                 tt.section = id;
             }
+        }
+
+        /// <summary>A leaning red board with a gold frame and two cream lines, big enough
+        /// to read at the default zoom. It leans back because the camera looks down.</summary>
+        void Plaque(Transform parent, Vector3 pos, string title, string line)
+        {
+            var g = new GameObject("Plaque").transform;
+            g.SetParent(parent, false); g.localPosition = pos; g.localRotation = Quaternion.Euler(-38f, 0, 0);
+            var frame = Prim(PrimitiveType.Cube, g, Vector3.zero, new Vector3(2.78f, 1.10f, 0.08f), GoldMat, "PlaqueFrame");
+            var board = Prim(PrimitiveType.Cube, g, new Vector3(0, 0, 0.03f), new Vector3(2.62f, 0.94f, 0.08f), CandyRed, "PlaqueBoard");
+            foreach (var go in new[] { frame, board }) Destroy(go.GetComponent<Collider>());
+            FixedBoardText(g, new Vector3(0, 0.21f, 0.09f), title.ToUpperInvariant(), 0.058f, CreamBright);
+            FixedBoardText(g, new Vector3(0, -0.20f, 0.09f), line, 0.058f, CreamBright);
         }
 
         GameObject FixedBoardText(Transform parent, Vector3 pos, string text, float charSize, Color color)
@@ -143,11 +179,17 @@ namespace RetailBaron.Store
         /// <summary>Show (or clear) the gold footprint preview for a parcel.</summary>
         public void SetSectionPreview(SectionId? id)
         {
+            bool had = PreviewSection != null;
             PreviewSection = id;
             if (_previewGroup != null) Destroy(_previewGroup.gameObject);
             if (_previewFillMat != null) { Destroy(_previewFillMat); _previewFillMat = null; }
             _previewGroup = null;
+            // The previewed plot's own for-sale pad steps out: one board, not two.
+            if (_padsGroup != null)
+                foreach (Transform pad in _padsGroup) pad.gameObject.SetActive(id == null || pad.name != "SectionPad_" + id);
+            if (id == null && had) { _panTarget = _panBeforePreview; _zoomTarget = _zoomBeforePreview; }
             if (id == null || _sim == null || _root == null) return;
+            if (!had) { _panBeforePreview = _panTarget; _zoomBeforePreview = _zoomTarget; }
             var def = ExpansionSections.Def(id.Value);
             var (gain, strip, _) = _sim.SectionPreview(id.Value);
             _previewGroup = new GameObject("SectionPreview").transform;
@@ -160,8 +202,12 @@ namespace RetailBaron.Store
                 var r = _sim.Footprint;
                 strip = def.edge == 'W' ? new FootprintRect(r.MinX, Mathf.Min(r.MaxX, r.MinX + 2.0f), r.MinZ, r.MaxZ)
                     : def.edge == 'E' ? new FootprintRect(Mathf.Max(r.MinX, r.MaxX - 2.0f), r.MaxX, r.MinZ, r.MaxZ)
+                    : def.edge == 'F' ? new FootprintRect(r.MinX, r.MaxX, Mathf.Max(r.MinZ, r.MaxZ - 1.0f), r.MaxZ)
                     : new FootprintRect(r.MinX, r.MaxX, r.MinZ, Mathf.Min(r.MaxZ, r.MinZ + 2.0f));
             }
+            // The back wall stands between the camera and any plot behind it, so that
+            // outline is drawn at the height of the wall top instead of on the grass.
+            float lift = _previewLift = def.edge == 'B' && !unlockOnly ? BackWallTop : 0f;
             // Translucent gold fill over the exact gain strip (or unlock boundary band).
             var fillMat = new Material(Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Standard"));
             _previewFillMat = fillMat;
@@ -169,7 +215,7 @@ namespace RetailBaron.Store
             if (fillMat.HasProperty("_Color")) fillMat.SetColor("_Color", new Color(0.98f, 0.78f, 0.28f, unlockOnly ? 0.24f : 0.36f));
             MakeTransparent(fillMat, 2950);
             var fill = Prim(PrimitiveType.Cube, _previewGroup,
-                new Vector3(strip.CentreX, 0.04f, strip.CentreZ),
+                new Vector3(strip.CentreX, lift + 0.04f, strip.CentreZ),
                 new Vector3(strip.Width, 0.06f, strip.Depth), Color.white, "PreviewFill");
             fill.GetComponent<Renderer>().material = fillMat;
             Destroy(fill.GetComponent<Collider>());
@@ -180,30 +226,81 @@ namespace RetailBaron.Store
                 Destroy(b.GetComponent<Collider>());
             }
             float w = strip.Width, d = strip.Depth;
-            Bar(new Vector3(strip.CentreX, 0.09f, strip.MinZ + 0.07f), new Vector3(w, 0.14f, 0.16f));
-            Bar(new Vector3(strip.CentreX, 0.09f, strip.MaxZ - 0.07f), new Vector3(w, 0.14f, 0.16f));
-            Bar(new Vector3(strip.MinX + 0.07f, 0.09f, strip.CentreZ), new Vector3(0.16f, 0.14f, d));
-            Bar(new Vector3(strip.MaxX - 0.07f, 0.09f, strip.CentreZ), new Vector3(0.16f, 0.14f, d));
+            Bar(new Vector3(strip.CentreX, lift + 0.09f, strip.MinZ + 0.07f), new Vector3(w, 0.14f, 0.16f));
+            Bar(new Vector3(strip.CentreX, lift + 0.09f, strip.MaxZ - 0.07f), new Vector3(w, 0.14f, 0.16f));
+            Bar(new Vector3(strip.MinX + 0.07f, lift + 0.09f, strip.CentreZ), new Vector3(0.16f, 0.14f, d));
+            Bar(new Vector3(strip.MaxX - 0.07f, lift + 0.09f, strip.CentreZ), new Vector3(0.16f, 0.14f, d));
             foreach (float cx in new[] { strip.MinX + 0.12f, strip.MaxX - 0.12f })
                 foreach (float cz in new[] { strip.MinZ + 0.12f, strip.MaxZ - 0.12f })
                 {
-                    var post = Prim(PrimitiveType.Cube, _previewGroup, new Vector3(cx, 0.65f, cz),
-                        new Vector3(0.15f, 1.3f, 0.15f), CandyRed, "PreviewPost");
+                    var post = Prim(PrimitiveType.Cube, _previewGroup, new Vector3(cx, (lift + 1.3f) / 2f, cz),
+                        new Vector3(0.15f, lift + 1.3f, 0.15f), CandyRed, "PreviewPost");
                     Destroy(post.GetComponent<Collider>());
-                    var ball = Prim(PrimitiveType.Sphere, _previewGroup, new Vector3(cx, 1.38f, cz),
+                    var ball = Prim(PrimitiveType.Sphere, _previewGroup, new Vector3(cx, lift + 1.38f, cz),
                         Vector3.one * 0.24f, GoldMat, "PreviewFinial");
                     Destroy(ball.GetComponent<Collider>());
                 }
-            // Name board at the strip's street-side edge (fits cleanly inside 3m parcels).
-            var board = Prim(PrimitiveType.Cube, _previewGroup,
-                new Vector3(strip.CentreX, 1.48f, strip.MaxZ - 0.25f),
-                new Vector3(2.50f, 0.70f, 0.09f), CandyRed, "PreviewBoard");
-            Destroy(board.GetComponent<Collider>());
-            FixedBoardText(_previewGroup, new Vector3(strip.CentreX, 1.58f, strip.MaxZ - 0.19f),
-                def.name.ToUpperInvariant() + "  $" + def.cost.ToString("N0"), 0.048f, CreamBright);
-            FixedBoardText(_previewGroup, new Vector3(strip.CentreX, 1.30f, strip.MaxZ - 0.19f),
-                unlockOnly ? "+2 fixtures · +2 customers"
-                           : "+" + gain.ToString("0") + " m² · +2 fixtures · +2 customers", 0.036f, GoldMat);
+            // On a narrow side plot the board leans outward, clear of the shop wall.
+            _previewBoardX = def.edge == 'W' ? Mathf.Min(strip.CentreX, strip.MaxX - 1.5f)
+                : def.edge == 'E' ? Mathf.Max(strip.CentreX, strip.MinX + 1.5f) : strip.CentreX;
+            Plaque(_previewGroup, new Vector3(_previewBoardX, lift + 1.0f, strip.CentreZ), def.name,
+                unlockOnly ? $"${def.cost:N0} · slots only" : $"${def.cost:N0} · {gain:0} m²");
+            _previewStrip = strip;
+            FrameSectionPreview();
+        }
+
+        Vector2 _panBeforePreview; float _zoomBeforePreview = 1f;
+        FootprintRect _previewStrip;
+        float _previewLift, _previewBoardX;
+        const float BackWallTop = 2.7f;
+
+        /// <summary>WO-05: ease the camera to where the whole outlined plot and its board sit
+        /// between the top bar and the Build tray. Zooms out only as far as that takes.</summary>
+        public void FrameSectionPreview()
+        {
+            if (PreviewSection == null || cam == null || CameraLocked || !_camBaseSet) return;
+            if (ExteriorView) ToggleExteriorView();
+            var keepPan = _pan; float keepZoom = _zoom;
+            var goal = new Vector2(0.5f, 0.59f); var room = new Vector2(0.90f, 0.40f);
+            for (float z = 0.85f; ; z -= 0.05f)
+            {
+                _zoom = Mathf.Max(CameraMath.MinZoom, z);
+                _pan = new Vector2(_previewStrip.CentreX - _camBaseTarget.x, _previewStrip.CentreZ - _camBaseTarget.z);
+                Vector2 size = Vector2.zero;
+                for (int i = 0; i < 5; i++)
+                {
+                    ApplyCameraRig();
+                    var (min, max) = PreviewOnScreen();
+                    size = max - min;
+                    var off = (min + max) * 0.5f - goal;
+                    var at = new Vector3(_camBaseTarget.x + _pan.x, 0, _camBaseTarget.z + _pan.y);
+                    float perX = cam.WorldToViewportPoint(at + Vector3.right).x - cam.WorldToViewportPoint(at + Vector3.left).x;
+                    float perZ = cam.WorldToViewportPoint(at + Vector3.forward).y - cam.WorldToViewportPoint(at + Vector3.back).y;
+                    _pan += new Vector2(off.x * 2f / perX, off.y * 2f / perZ);
+                }
+                if ((size.x <= room.x && size.y <= room.y) || _zoom <= CameraMath.MinZoom) break;
+            }
+            _panTarget = _pan; _zoomTarget = _zoom;
+            _pan = keepPan; _zoom = keepZoom;
+            ApplyCameraRig();
+        }
+
+        /// <summary>Screen box (0..1) of the previewed plot, corner posts and board included.</summary>
+        public (Vector2 min, Vector2 max) PreviewOnScreen()
+        {
+            Vector2 min = Vector2.one * 9f, max = Vector2.one * -9f;
+            void Add(float x, float y, float z)
+            {
+                Vector2 p = cam.WorldToViewportPoint(_root.TransformPoint(new Vector3(x, _previewLift + y, z)));
+                min = Vector2.Min(min, p); max = Vector2.Max(max, p);
+            }
+            var s = _previewStrip;
+            foreach (float y in new[] { 0f, 1.5f })
+            {
+                Add(s.MinX, y, s.MinZ); Add(s.MaxX, y, s.MinZ); Add(s.MinX, y, s.MaxZ); Add(s.MaxX, y, s.MaxZ);
+            }
+            foreach (float sx in new[] { -1.4f, 1.4f }) { Add(_previewBoardX + sx, 0.5f, s.CentreZ + 0.4f); Add(_previewBoardX + sx, 1.5f, s.CentreZ - 0.4f); }
+            return (min, max);
         }
 
         // ------------------------------------------------------------ build moment
