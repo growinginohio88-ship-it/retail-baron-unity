@@ -21,13 +21,17 @@
 
 ---
 
-## 2. Audio Asset Audit & Drop-In Notes (WO-02)
+## 2. Audio Asset Audit & CC0 Music Upgrade (WO-02)
 
 - **Wired clips verified (36 / 36 non-null, non-empty):**
-  - **Music (4):** `RB_MUS_StoreTheme281_Loop.ogg`, `RB_MUS_StoreTheme281Alt_Loop.ogg`, `RB_MUS_TitleTheme281_Loop.ogg`, `RB_MUS_RushHour281_Loop.ogg` (2.8.1 interim stereo synth loops mastered for `-16 LUFS`, drop-in replaceable by overwriting the exact filenames while preserving `.meta` GUIDs).
+  - **Music (4 — upgraded to 100% CC0 Public Domain tracks from OpenGameArt, preserving exact `.meta` GUIDs):**
+    - `RB_MUS_StoreTheme281_Loop.ogg` (`2,428 KB`): *"Shop Theme"* by Snabisch — CC0 1.0 Public Domain (`https://opengameart.org/content/shop-theme`). Warm, cheerful boutique groove.
+    - `RB_MUS_StoreTheme281Alt_Loop.ogg` (`2,672 KB`): *"Urban Shop"* by food_please — CC0 1.0 Public Domain (`https://opengameart.org/content/urban-shop`). Smooth 92 BPM lounge shop arrangement.
+    - `RB_MUS_TitleTheme281_Loop.ogg` (`4,653 KB`): *"Vintage Menu"* — CC0 1.0 Public Domain (`https://opengameart.org/content/vintage-menu`). Classy title / quiet / town arrangement.
+    - `RB_MUS_RushHour281_Loop.ogg` (`1,580 KB`): *"Ragtime! Jazz"* by mentassss — CC0 1.0 Public Domain (`https://opengameart.org/content/ragtime-jazz`). Joyful Gilded-Age piano ragtime for Rush Hour.
   - **Ambience (4):** `RB_SFX_AmbStore_Loop.ogg`, `RB_SFX_AmbVoltage_Loop.ogg`, `RB_SFX_AmbPageQuill_Loop.ogg`, `RB_SFX_AmbBloomStem_Loop.ogg`.
   - **SFX & Stings (28):** `CoinDrop A/B/C`, `ScanBeep Step1..6`, `Footstep A/B/C`, `RegisterDrawer`, `RestockThud`, `UI_Error`, `UI_Purchase`, `UI_Tap`, `UI_SheetOpen`, `UI_SheetClose`, `DoorChime`, `ShopperWalkout_Grumble`, `ShopperHappy_MmHm`, `BasketRattle`, `Baron_Chuckle`, `ThiefCaught.wav`, `Sting_Goal`, `Sting_TierUp`, `Sting_Buyout`, `Sting_Franchise`.
-- **Unlicensed files added:** None. Zero net APK size increase.
+- **Licensing & size:** 100% CC0 / original in-repo assets; zero attribution restrictions, zero unlicensed files. Net source delta for the 4 upgraded music loops is `+7.2 MB` (projected APK ~71.8 MB, safely under the 80 MB WO-11 target; exact combined APK size pending CEO-approved build).
 
 ---
 
