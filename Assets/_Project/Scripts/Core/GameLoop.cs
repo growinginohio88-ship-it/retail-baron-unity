@@ -99,8 +99,19 @@ namespace RetailBaron.Core
             return true;
         }
 
+        /// <summary>RB-B04.7: sanitize wall-clock deltas against backward clock changes,
+        /// NaN/Infinity, and extreme forward clock jumps before offline calculation.</summary>
+        public static double SanitizeAwaySeconds(double rawSeconds, float maxOfflineMins)
+        {
+            if (double.IsNaN(rawSeconds) || double.IsInfinity(rawSeconds) || rawSeconds <= 0) return 0;
+            double cap = Math.Max(0, maxOfflineMins) * 60.0;
+            return cap > 0 && rawSeconds > cap ? cap : rawSeconds;
+        }
+
         void OfferOffline(double secondsAway)
         {
+            secondsAway = SanitizeAwaySeconds(secondsAway, Economy != null ? Economy.maxOfflineMins : 480f);
+            if (secondsAway <= 60) return;
             Company.PublishActive(Flagship, Sim);
             var r = Flagship.ComputeOffline(secondsAway);
             if (r.Total <= 0 && r.Expenses.Total <= 0 && !r.NoCashier && (Company == null || !Company.AnyBranchTrading)) return;
