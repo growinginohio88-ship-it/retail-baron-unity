@@ -214,14 +214,22 @@ namespace RetailBaron.Tests.PlayMode
             }
             Assert.IsNotNull(play, "title PLAY never became active (boot never finished?)");
             int entryButtons = 0, liveTitleButtons = 0;
+            UiButton titleSettings = null, titleHelp = null;
             foreach (var b in menu.GetComponentsInChildren<UiButton>(true))
             {
                 if (b.name == "Play") entryButtons++;
+                if (b.name == "TitleSettings") titleSettings = b;
+                if (b.name == "TitleHelp") titleHelp = b;
                 if (b.gameObject.activeInHierarchy) liveTitleButtons++;
             }
             Assert.AreEqual(1, entryButtons, "exactly one entry button on the title");
-            Assert.AreEqual(1, liveTitleButtons,
-                "PLAY is the only live button on a fresh title (no second prompt)");
+            // RB-B02.2 (WO-01): Settings and Help sit in a secondary row below PLAY with real callbacks.
+            Assert.IsNotNull(titleSettings, "title has live Settings button (WO-01)");
+            Assert.IsTrue(titleSettings.gameObject.activeInHierarchy, "title Settings is active once ready");
+            Assert.IsNotNull(titleHelp, "title has live Help button (WO-01)");
+            Assert.IsTrue(titleHelp.gameObject.activeInHierarchy, "title Help is active once ready");
+            Assert.AreEqual(3, liveTitleButtons,
+                "PLAY + Settings + Help are the only live buttons on a fresh title (no second entry prompt)");
 
             string playLabel = play.Title.text;
             Assert.IsTrue(playLabel.Contains("\u25B6"), "the one entry button carries the ▶ mark: " + playLabel);

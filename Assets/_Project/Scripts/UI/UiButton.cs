@@ -28,8 +28,8 @@ namespace RetailBaron.UI
         static float Luminance(Color c) => 0.299f * c.r + 0.587f * c.g + 0.114f * c.b;
         /// <summary>Trim colour for a face: burgundy on gold/cream faces, brass on dark ones.</summary>
         public static Color RimFor(Color face) => Luminance(face) > 0.55f ? Palette.BurgundyDeep : Palette.Brass;
-        /// <summary>Title colour for a face: burgundy type on gold, cream type on burgundy/dark.</summary>
-        public static Color TitleFor(Color face) => Luminance(face) > 0.55f ? Palette.BurgundyDeep : Palette.Cream;
+        /// <summary>Title colour for a face: warm deep ink (#2A0D12, >=8:1 on gold/cream) on light faces, cream on dark/candy/teal faces.</summary>
+        public static Color TitleFor(Color face) => Luminance(face) > 0.55f ? Palette.InkNavy : Palette.Cream;
 
         public void Setup(Image face, Image lip, Image rim, RectTransform group, Text title, Color faceColor, UnityAction onClick)
         {
@@ -52,18 +52,19 @@ namespace RetailBaron.UI
         void ApplyColors(float highlightPulse)
         {
             if (Face == null) return;
-            var c = interactable ? _face : Color.Lerp(_face, Palette.Disabled, 0.75f);
+            var c = interactable ? _face : Color.Lerp(_face, Palette.Disabled, 0.65f);
             if (interactable && Highlight) c = Color.Lerp(c, Color.white, highlightPulse);
             Face.color = c;
             if (Rim != null)
             {
                 var rim = RimFor(_face);
-                if (!interactable) rim = Color.Lerp(rim, Palette.Disabled, 0.6f);
+                if (!interactable) rim = Color.Lerp(rim, Palette.Disabled, 0.55f);
                 else if (Highlight) rim = Color.Lerp(rim, Palette.GoldBright, 0.35f + highlightPulse);
                 Rim.color = rim;
             }
             var t = TitleFor(_face);
-            Title.color = interactable ? t : new Color(t.r, t.g, t.b, 0.55f);
+            // RB-B02.6: disabled buttons stay visibly muted yet legible on phone screens (alpha 0.80, was 0.55).
+            Title.color = interactable ? t : new Color(t.r, t.g, t.b, 0.80f);
         }
 
         public override void OnPointerDown(UnityEngine.EventSystems.PointerEventData e)

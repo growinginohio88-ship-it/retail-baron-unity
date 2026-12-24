@@ -253,11 +253,16 @@ namespace RetailBaron.Store
                     Destroy(strip.GetComponent<Collider>());
                 }
 
-            // ---- Anti-plain room dressing (shelf-variety pass): no large flat surfaces. ----
-            // Floor border inlay: a maroon band with a gold pinstripe inset from the walls.
+            // ---- Anti-plain room dressing with rank-specific material growth (RB-B02.5) ----
+            // Starter (Rank 1) stays modest and warm (walnut floor trim, clean open floor).
+            // Rank 2+ elevates to rich burgundy inlay + symmetrical brass pinstripes (backZ + 1.05f,
+            // fixing the 2.9.1 stray bar at centreZ). Rank 5+ adds Art Deco brass corner medallions.
             {
                 float inset = 0.55f;
-                var band = new Color(0.36f, 0.08f, 0.13f);
+                int rank = _sim.Tier;
+                var band = rank <= 1 ? new Color(0.42f, 0.275f, 0.196f) // modest warm walnut at Rank 1
+                    : rank >= 5 ? new Color(0.48f, 0.086f, 0.133f)      // rich Baron Deco burgundy trim at Rank 5+
+                    : new Color(0.38f, 0.09f, 0.14f);
                 foreach (var (px, pz, sx, sz) in new[]
                 {
                     (centreX, backZ + inset, rect.Width - 1f, 0.22f), (centreX, frontZ - inset, rect.Width - 1f, 0.22f),
@@ -267,10 +272,27 @@ namespace RetailBaron.Store
                     var b = Prim(PrimitiveType.Cube, _dressing, new Vector3(px, 0.014f, pz), new Vector3(sx, 0.028f, sz), band, "FloorInlay");
                     Destroy(b.GetComponent<Collider>());
                 }
-                var pin = Prim(PrimitiveType.Cube, _dressing, new Vector3(centreX, 0.016f, centreZ), new Vector3(rect.Width - 1.7f, 0.03f, 0.07f), GoldMat, "FloorPinstripeB");
-                Destroy(pin.GetComponent<Collider>());
-                var pin2 = Prim(PrimitiveType.Cube, _dressing, new Vector3(centreX, 0.016f, frontZ - 1.05f), new Vector3(rect.Width - 1.7f, 0.03f, 0.07f), GoldMat, "FloorPinstripeF");
-                Destroy(pin2.GetComponent<Collider>());
+                if (rank >= 2)
+                {
+                    var pin = Prim(PrimitiveType.Cube, _dressing, new Vector3(centreX, 0.016f, backZ + 1.05f), new Vector3(rect.Width - 1.7f, 0.03f, 0.07f), GoldMat, "FloorPinstripeB");
+                    Destroy(pin.GetComponent<Collider>());
+                    var pin2 = Prim(PrimitiveType.Cube, _dressing, new Vector3(centreX, 0.016f, frontZ - 1.05f), new Vector3(rect.Width - 1.7f, 0.03f, 0.07f), GoldMat, "FloorPinstripeF");
+                    Destroy(pin2.GetComponent<Collider>());
+                }
+                if (rank >= 5)
+                {
+                    // Grand empire floor brass corner diamonds inside the burgundy border
+                    foreach (var (cx, cz) in new[]
+                    {
+                        (rect.MinX + 0.95f, backZ + 0.95f), (rect.MaxX - 0.95f, backZ + 0.95f),
+                        (rect.MinX + 0.95f, frontZ - 0.95f), (rect.MaxX - 0.95f, frontZ - 0.95f),
+                    })
+                    {
+                        var gem = Prim(PrimitiveType.Cube, _dressing, new Vector3(cx, 0.018f, cz), new Vector3(0.32f, 0.03f, 0.32f), GoldMat, "RankCornerMedallion");
+                        gem.transform.localRotation = Quaternion.Euler(0f, 45f, 0f);
+                        Destroy(gem.GetComponent<Collider>());
+                    }
+                }
             }
             // Prototype 2.2 — depth at the wall base: two soft shade bands ground the
             // walls (strongest at the skirting, fading up), plus the maroon-and-gold

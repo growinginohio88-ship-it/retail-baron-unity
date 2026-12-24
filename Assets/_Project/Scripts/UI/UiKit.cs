@@ -27,7 +27,7 @@ namespace RetailBaron.UI
         public static readonly Color PageQuillOrange = Hex("#B45309");
         public static readonly Color BloomPink = Hex("#F472B6");
         public static readonly Color BloomLeaf = Hex("#166534");
-        public static readonly Color Cream = Hex("#F3EAD8");
+        public static readonly Color Cream = Hex("#FAF3E3");
         public static readonly Color Walnut = Hex("#6B4632");
         public static readonly Color Go = Hex("#0E7C6B");
         public static readonly Color Muted = Hex("#A79B8D");

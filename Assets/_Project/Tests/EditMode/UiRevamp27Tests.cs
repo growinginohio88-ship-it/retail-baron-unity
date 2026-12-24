@@ -427,10 +427,10 @@ namespace RetailBaron.Tests
         [Test]
         public void ButtonTrimAndTypeFollowFaceLuminance()
         {
-            // Gold PLAY face: burgundy trim + burgundy type. Burgundy dock
-            // doors: brass trim + cream type. (2.8.1 one-silhouette buttons.)
+            // Gold PLAY face: burgundy trim + deep warm ink type (#2A0D12, >=8:1 WCAG contrast on GoldDeep; RB-B02.6).
+            // Burgundy/candy dock doors: brass trim + cream type. (2.8.1 one-silhouette buttons.)
             Assert.AreEqual(Palette.BurgundyDeep, UiButton.RimFor(Palette.GoldDeep));
-            Assert.AreEqual(Palette.BurgundyDeep, UiButton.TitleFor(Palette.GoldDeep));
+            Assert.AreEqual(Palette.InkNavy, UiButton.TitleFor(Palette.GoldDeep));
             Assert.AreEqual(Palette.Brass, UiButton.RimFor(Palette.BurgundyBright));
             Assert.AreEqual(Palette.Cream, UiButton.TitleFor(Palette.BurgundyBright));
         }

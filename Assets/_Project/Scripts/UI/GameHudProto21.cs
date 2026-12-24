@@ -155,13 +155,22 @@ namespace RetailBaron.UI
         // itself stays inactive while the title is up (UpdateProto21 syncs
         // it), so nothing can bleed, and GameLoop.TitleGate holds the sim.
         UiButton _playBtn21;
+        RectTransform _titleSecondaryRow28;
         Image _loadFill27;
         Image _titleHalo28;
         RectTransform _titleArtRt28;
         float _loadShown28;
         RectTransform _loadSlot28;
-        Text _loadLabel28;
+        Text _loadLabel28, _loadTip28;
         bool _titleReady28;
+
+        static readonly string[] LoadingTipsB02 =
+        {
+            "Tip: Tap the floor to walk the Baron anywhere in your shop.",
+            "Tip: Keep shelves full and the floor tidy to grow your Reputation.",
+            "Tip: Tap any shelf to change its goods or adjust its price.",
+            "Tip: Watch the stockroom — carry crates to keep shelves stocked!",
+        };
 
         void BuildMenu21()
         {
@@ -197,56 +206,107 @@ namespace RetailBaron.UI
                 d.rectTransform.localRotation = Quaternion.Euler(0, 0, 45);
             }
 
+            // Crowned-cart franchise crest stamp at top centre of the Art Deco frame (WO-01 / B02.2)
+            if (art != null && art.vpCrest != null)
+            {
+                var crestBadge = UiKit.RimmedPanel("TitleCrestBadge", _menu21, Palette.Candy, UiKit.CircleSprite);
+                crestBadge.raycastTarget = false;
+                crestBadge.rectTransform.Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0, -64), new Vector2(116, 116));
+                var crestImg = UiKit.Panel("TitleCrest", crestBadge.transform, Color.white, art.vpCrest);
+                crestImg.type = Image.Type.Simple;
+                crestImg.preserveAspect = true;
+                crestImg.raycastTarget = false;
+                crestImg.rectTransform.Stretch(12, 12, 12, 12);
+            }
+
             // Soft golden radial halo gently pulsing behind the Retail Baron emblem
             _titleHalo28 = UiKit.Panel("TitleHalo", _menu21, new Color(1f, 0.85f, 0.42f, 0.48f), UiKit.RadialGlowSprite);
             _titleHalo28.type = Image.Type.Simple;
             _titleHalo28.raycastTarget = false;
-            _titleHalo28.rectTransform.Anchor(new Vector2(0.5f, 0.67f), new Vector2(0.5f, 0.67f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(980, 980));
+            _titleHalo28.rectTransform.Anchor(new Vector2(0.5f, 0.65f), new Vector2(0.5f, 0.65f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(940, 940));
 
-            // The title art IS the framed icon (it carries the RETAIL BARON
-            // lettering) — no duplicate type over it. Type-only fallback keeps
-            // the composition if the Resources asset ever goes missing.
+            // The title art IS the framed icon (friendly Baron, warm recognizable shop,
+            // RETAIL BARON lettering) — preserved at exact native aspect, never stretched.
             var icon = UiKit.BrandIcon;
             if (icon != null)
             {
+                float aspect = icon.rect.height > 0 ? icon.rect.width / icon.rect.height : 1f;
+                var plateSize = HudLayout27.LogoPlateSize(760f, 760f, aspect);
                 var art28 = UiKit.Panel("TitleArt", _menu21, Color.white, icon);
                 art28.type = Image.Type.Simple;
                 art28.preserveAspect = true;
                 art28.raycastTarget = false;
                 _titleArtRt28 = art28.rectTransform;
-                _titleArtRt28.Anchor(new Vector2(0.5f, 0.67f), new Vector2(0.5f, 0.67f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(780, 780));
+                _titleArtRt28.Anchor(new Vector2(0.5f, 0.65f), new Vector2(0.5f, 0.65f), new Vector2(0.5f, 0.5f), Vector2.zero, plateSize);
                 UiKit.Shadow(art28, 14, 0.55f);
             }
             else
             {
                 var title = UiKit.Label("Title", _menu21, "RETAIL\nBARON", 150, Palette.Gold, true, TextAnchor.MiddleCenter);
-                title.rectTransform.Anchor(new Vector2(0.5f, 0.67f), new Vector2(0.5f, 0.67f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(920, 420));
+                title.rectTransform.Anchor(new Vector2(0.5f, 0.65f), new Vector2(0.5f, 0.65f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(920, 420));
             }
 
             // Decorative gold flourish rule flanking the tagline
-            var rule = UiKit.Panel("TagRule", _menu21, Palette.Gold.WithA(0.65f));
+            var rule = UiKit.Panel("TagRule", _menu21, Palette.Gold.WithA(0.75f));
             rule.raycastTarget = false;
-            rule.rectTransform.Anchor(new Vector2(0.5f, 0.42f), new Vector2(0.5f, 0.42f), new Vector2(0.5f, 0.5f), new Vector2(0, 38), new Vector2(360, 4));
+            rule.rectTransform.Anchor(new Vector2(0.5f, 0.41f), new Vector2(0.5f, 0.41f), new Vector2(0.5f, 0.5f), new Vector2(0, 36), new Vector2(380, 4));
 
             // Store name (when the player has set one) or the tagline, under the art.
-            _menuStoreName = UiKit.Label("Tagline", _menu21, "Your Retail Empire", 48, Palette.Cream, true, TextAnchor.MiddleCenter);
-            _menuStoreName.rectTransform.Anchor(new Vector2(0.5f, 0.39f), new Vector2(0.5f, 0.39f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(920, 72));
+            _menuStoreName = UiKit.Label("Tagline", _menu21, "Your Retail Empire", 46, Palette.Cream, true, TextAnchor.MiddleCenter);
+            _menuStoreName.rectTransform.Anchor(new Vector2(0.5f, 0.385f), new Vector2(0.5f, 0.385f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(920, 68));
+            _menuStoreName.resizeTextForBestFit = true;
+            _menuStoreName.resizeTextMinSize = 28;
+            _menuStoreName.resizeTextMaxSize = 46;
             UiKit.Shadow(_menuStoreName, 3f, 0.55f);
 
-            // Loading slot == PLAY slot: progress while booting, then PLAY.
+            // Loading slot == PLAY slot: honest progress bar + tip while booting, then PLAY + Settings/Help.
             _loadSlot28 = UiKit.Rect("LoadSlot", _menu21);
-            _loadSlot28.Anchor(new Vector2(0.5f, 0.21f), new Vector2(0.5f, 0.21f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(680, 152));
-            _loadFill27 = UiKit.Bar("LoadBar", _loadSlot28, Palette.BurgundyDeep, Palette.Gold, out var barRt);
-            barRt.Anchor(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 26), new Vector2(680, 42));
-            _loadLabel28 = UiKit.Label("LoadLabel", _loadSlot28, "Waking the Baron…", 34, Palette.Cream, false, TextAnchor.MiddleCenter);
-            _loadLabel28.rectTransform.Anchor(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -42), new Vector2(920, 52));
+            _loadSlot28.Anchor(new Vector2(0.5f, 0.22f), new Vector2(0.5f, 0.22f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(720, 210));
+            var barFrame = UiKit.RimmedPanel("LoadBarFrame", _loadSlot28, Palette.BurgundyDeep, UiKit.PillSprite);
+            barFrame.raycastTarget = false;
+            barFrame.rectTransform.Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0, -10), new Vector2(680, 48));
+            _loadFill27 = UiKit.Bar("LoadBar", barFrame.transform, Palette.BurgundyDeep, Palette.Gold, out var barRt);
+            barRt.Stretch(4, 4, 4, 4);
+            _loadLabel28 = UiKit.Label("LoadLabel", _loadSlot28, "Waking the Baron…", 34, Palette.Cream, true, TextAnchor.MiddleCenter);
+            _loadLabel28.rectTransform.Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0, -70), new Vector2(920, 48));
+            UiKit.Shadow(_loadLabel28, 2f, 0.45f);
+            string tip = LoadingTipsB02[Math.Abs(Environment.TickCount) % LoadingTipsB02.Length];
+            _loadTip28 = UiKit.Label("LoadTip", _loadSlot28, tip, 26, Palette.Gold, false, TextAnchor.MiddleCenter);
+            _loadTip28.rectTransform.Anchor(new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0, 12), new Vector2(880, 64));
 
             bool returning = game != null && game.Sim != null && (game.Sim.StoreOpen || game.Sim.Served > 0);
             _playBtn21 = UiKit.Button("Play", _menu21, returning ? "\u25B6  CONTINUE" : "\u25B6  PLAY", Palette.GoldDeep, OnMenuPlay21, 64);
-            ((RectTransform)_playBtn21.transform).Anchor(new Vector2(0.5f, 0.21f), new Vector2(0.5f, 0.21f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(680, 154));
+            ((RectTransform)_playBtn21.transform).Anchor(new Vector2(0.5f, 0.25f), new Vector2(0.5f, 0.25f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(680, 154));
             UiKit.Shadow(_playBtn21.Lip, 10, 0.52f);
             _playBtn21.Highlight = true;
             _playBtn21.gameObject.SetActive(false); // appears when boot is honestly done
+
+            // Secondary row under PLAY (WO-01 / B02.2): Settings & Help with real callbacks.
+            _titleSecondaryRow28 = UiKit.Rect("TitleSecondaryRow", _menu21);
+            _titleSecondaryRow28.Anchor(new Vector2(0.5f, 0.145f), new Vector2(0.5f, 0.145f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(680, 88));
+            UiKit.HStack(_titleSecondaryRow28, 24);
+            var titleSettings = UiKit.Button("TitleSettings", _titleSecondaryRow28, "\u2699  Settings", Palette.Cream, () =>
+            {
+                AudioDirector.Instance?.Play(Sfx.Tap);
+                HideMenu21();
+                Toggle(SheetKind.Settings);
+            }, 32);
+            var titleHelp = UiKit.Button("TitleHelp", _titleSecondaryRow28, "?  Help", Palette.Cream, () =>
+            {
+                AudioDirector.Instance?.Play(Sfx.Tap);
+                ShowModal("How to Play",
+                    "1. Tap BUILD to place a shelf and register.\n" +
+                    "2. Pick goods, restock from the back room, and open!\n" +
+                    "3. Tap the floor, shelves, or register to guide the Baron.",
+                    "Got it!", null);
+            }, 32);
+            foreach (var sb in new[] { titleSettings, titleHelp })
+            {
+                sb.Title.resizeTextForBestFit = true;
+                sb.Title.resizeTextMinSize = 22;
+                sb.Title.resizeTextMaxSize = 32;
+            }
+            _titleSecondaryRow28.gameObject.SetActive(false);
 
             // New Game only makes sense beside a Continue; a fresh store has
             // nothing to delete. Same confirm modal as before.
@@ -257,10 +317,10 @@ namespace RetailBaron.UI
                     ShowModal("Start over?", "This deletes your store, upgrades and Town businesses. It can't be undone.", "Delete and restart",
                         () => { game.ResetGame(); HideMenu21(); }, "Keep my store");
                 }, 30);
-                ((RectTransform)fresh.transform).Anchor(Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(72, 72), new Vector2(280, 84));
+                ((RectTransform)fresh.transform).Anchor(Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(72, 68), new Vector2(280, 84));
             }
 
-            var ver = UiKit.Label("Ver", _menu21, "v" + Application.version, 26, Palette.Cream.WithA(0.58f), false, TextAnchor.MiddleRight);
+            var ver = UiKit.Label("Ver", _menu21, "v" + Application.version, 26, Palette.Cream.WithA(0.85f), false, TextAnchor.MiddleRight);
             ver.rectTransform.Anchor(new Vector2(1, 0), new Vector2(1, 0), new Vector2(1, 0), new Vector2(-68, 66), new Vector2(280, 44));
             RefreshMenu21();
         }
@@ -525,15 +585,16 @@ namespace RetailBaron.UI
         // near-black pill was a dark slab over the blank floor).
         void BuildSetupCard21()
         {
-            var panel = UiKit.Panel("SetupCard", _safe, Palette.Cream.WithA(0.96f), UiKit.PillSprite);
+            var panel = UiKit.RimmedPanel("SetupCard", _safe, Palette.Cream.WithA(0.98f));
             _setupCard = panel.rectTransform;
             _setupCard.Anchor(new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -384), new Vector2(-48, 176));
             UiKit.Shadow(panel);
             var title = UiKit.Label("Title", _setupCard, "SET UP YOUR STORE", 30, Palette.Candy, true, TextAnchor.UpperCenter);
-            title.rectTransform.Anchor(new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -8), new Vector2(-40, 44));
+            title.rectTransform.Anchor(new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -10), new Vector2(-40, 44));
             _setupPrompt = UiKit.Label("Prompt", _setupCard, "", 28, Palette.InkNavy, false, TextAnchor.UpperCenter);
-            _setupPrompt.rectTransform.Anchor(new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -50), new Vector2(-56, 68));
-            _setupSteps = UiKit.Label("Steps", _setupCard, "", 24, Palette.InkNavySoft, true, TextAnchor.UpperCenter);
+            _setupPrompt.fontStyle = FontStyle.Bold;
+            _setupPrompt.rectTransform.Anchor(new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -52), new Vector2(-56, 66));
+            _setupSteps = UiKit.Label("Steps", _setupCard, "", 24, Palette.InkNavy, true, TextAnchor.UpperCenter);
             _setupSteps.rectTransform.Anchor(new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -122), new Vector2(-40, 44));
             _setupSteps.resizeTextForBestFit = true; _setupSteps.resizeTextMinSize = 17; _setupSteps.resizeTextMaxSize = 24;
             _setupSteps.horizontalOverflow = HorizontalWrapMode.Overflow;
@@ -549,7 +610,8 @@ namespace RetailBaron.UI
         {
             string done = "#" + ColorUtility.ToHtmlStringRGB(Palette.Go);
             string now = "#" + ColorUtility.ToHtmlStringRGB(Palette.Candy);
-            string todo = "#" + ColorUtility.ToHtmlStringRGB(Palette.Muted);
+            // RB-B02.6: Walnut (#6B4632) gives 6.7:1 contrast on Cream (Palette.Muted was 2.2:1).
+            string todo = "#" + ColorUtility.ToHtmlStringRGB(Palette.Walnut);
             var sb = new System.Text.StringBuilder();
             for (int i = 0; i < OpeningStepLabels21.Length; i++)
             {
@@ -589,6 +651,7 @@ namespace RetailBaron.UI
                     _titleReady28 = true;
                     if (_loadSlot28 != null) _loadSlot28.gameObject.SetActive(false);
                     if (_playBtn21 != null) _playBtn21.gameObject.SetActive(true);
+                    if (_titleSecondaryRow28 != null) _titleSecondaryRow28.gameObject.SetActive(true);
                 }
             }
             // PLAY breathes gently and the title emblem & halo shimmer subtly.

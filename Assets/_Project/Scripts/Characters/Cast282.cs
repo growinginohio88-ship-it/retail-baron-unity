@@ -79,6 +79,7 @@ namespace RetailBaron.Characters
                 animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
                 animator.applyRootMotion = false;
                 if (role == "customer") AddAccessory(go, animator, seed);
+                else if (role == "janitor") AddJanitorBadge(go, animator);
             }
             return go;
         }
@@ -179,27 +180,26 @@ namespace RetailBaron.Characters
                     P(PrimitiveType.Cylinder, Vector3.up * 0.166f,
                         new Vector3(0.212f, 0.034f, 0.212f), mat);
                     break;
-                case 3: // glasses: frames centred on the eyes (+0.09),
-                        // temples running back to the ears
+                case 3: // slim gold spectacles centred on the eyes (+0.09) — sleek frames, never goggle-like
                     var gold = Mat(new Color(0.85f, 0.65f, 0.25f), 0.7f, 0.8f);
-                    foreach (float side in new[] { -0.036f, 0.036f })
+                    foreach (float side in new[] { -0.035f, 0.035f })
                     {
-                        foreach (float dy in new[] { 0.024f, -0.024f })
+                        foreach (float dy in new[] { 0.015f, -0.015f })
                             P(PrimitiveType.Cube,
-                                fwd * 0.122f + right * side + Vector3.up * (0.090f + dy),
-                                new Vector3(0.058f, 0.006f, 0.005f), gold);
-                        foreach (float edge in new[] { -0.029f, 0.029f })
+                                fwd * 0.118f + right * side + Vector3.up * (0.092f + dy),
+                                new Vector3(0.044f, 0.004f, 0.004f), gold);
+                        foreach (float edge in new[] { -0.022f, 0.022f })
                             P(PrimitiveType.Cube,
-                                fwd * 0.122f + right * (side + edge) + Vector3.up * 0.090f,
-                                new Vector3(0.006f, 0.052f, 0.005f), gold);
-                        // temple arm: frame corner back to ear
+                                fwd * 0.118f + right * (side + edge) + Vector3.up * 0.092f,
+                                new Vector3(0.004f, 0.032f, 0.004f), gold);
+                        // slim temple arm running back to ear
                         P(PrimitiveType.Cube,
-                            fwd * 0.058f + right * (side + Mathf.Sign(side) * 0.029f)
-                                + Vector3.up * 0.108f,
-                            new Vector3(0.005f, 0.006f, 0.128f), gold);
+                            fwd * 0.058f + right * (side + Mathf.Sign(side) * 0.022f)
+                                + Vector3.up * 0.102f,
+                            new Vector3(0.0035f, 0.004f, 0.120f), gold);
                     }
-                    P(PrimitiveType.Cube, fwd * 0.122f + Vector3.up * 0.108f,
-                        new Vector3(0.026f, 0.006f, 0.005f), gold); // bridge
+                    P(PrimitiveType.Cube, fwd * 0.118f + Vector3.up * 0.102f,
+                        new Vector3(0.024f, 0.004f, 0.004f), gold); // bridge
                     break;
                 case 4: // shoulder bag at the hip with strap + clasp;
                         // parented to hips so it rides the body
@@ -240,6 +240,30 @@ namespace RetailBaron.Characters
                     return;
             }
             holder.transform.SetParent(head, true);
+        }
+
+        /// <summary>RB-B02.4: distinct Baron Teal + Brass custodian badge on janitors
+        /// so staff roles read unmistakably apart from shoppers at phone zoom.</summary>
+        static void AddJanitorBadge(GameObject go, Animator animator)
+        {
+            var chest = animator.GetBoneTransform(HumanBodyBones.Chest)
+                     ?? animator.GetBoneTransform(HumanBodyBones.Spine);
+            if (chest == null) return;
+            var holder = new GameObject("JanitorBadge");
+            holder.transform.position = chest.position;
+            holder.transform.rotation = go.transform.rotation;
+            Vector3 fwd = go.transform.forward;
+            Vector3 right = go.transform.right;
+            var teal = Mat(new Color(0.055f, 0.486f, 0.420f), 0.35f, 0f);
+            var brass = Mat(new Color(0.851f, 0.643f, 0.255f), 0.7f, 0.8f);
+            var band = Prim(PrimitiveType.Cube, holder.transform, Vector3.zero, Vector3.one, teal);
+            band.transform.SetPositionAndRotation(chest.position + fwd * 0.145f + Vector3.up * 0.06f, go.transform.rotation);
+            band.transform.localScale = new Vector3(0.28f, 0.045f, 0.015f);
+            var pin = Prim(PrimitiveType.Cylinder, holder.transform, Vector3.zero, Vector3.one, brass);
+            pin.transform.SetPositionAndRotation(chest.position + fwd * 0.155f + right * 0.075f + Vector3.up * 0.06f,
+                go.transform.rotation * Quaternion.Euler(90f, 0f, 0f));
+            pin.transform.localScale = new Vector3(0.052f, 0.008f, 0.052f);
+            holder.transform.SetParent(chest, true);
         }
     }
 }
