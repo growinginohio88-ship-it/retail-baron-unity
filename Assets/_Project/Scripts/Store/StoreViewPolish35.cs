@@ -16,26 +16,44 @@ namespace RetailBaron.Store
         readonly Dictionary<Shelf, MeshRenderer> _polish35ZoneMats = new Dictionary<Shelf, MeshRenderer>();
         readonly Dictionary<Shelf, string> _polish35ZoneProduct = new Dictionary<Shelf, string>();
         readonly Dictionary<Shelf, GameObject> _polish35Tags = new Dictionary<Shelf, GameObject>();
+        readonly List<Shelf> _polish35Stale = new List<Shelf>();
         readonly List<Transform> _polish35Motes = new List<Transform>();
+        readonly List<Vector3> _polish35MoteOrigins = new List<Vector3>();
         GameObject _polish35Root;
         GameObject _scannerLight35;
         float _polish35T;
+
+        void ClearPolish35()
+        {
+            if (_polish35Root != null) { Destroy(_polish35Root); _polish35Root = null; }
+            _polish35Pads.Clear();
+            _polish35ZoneMats.Clear();
+            _polish35ZoneProduct.Clear();
+            _polish35Tags.Clear();
+            _polish35Stale.Clear();
+            _polish35Motes.Clear();
+            _polish35MoteOrigins.Clear();
+            _scannerLight35 = null;
+        }
 
         void InitPolish35()
         {
             _polish35Root = new GameObject("Polish35");
             _polish35Root.transform.SetParent(transform, false);
+            _polish35Motes.Clear();
+            _polish35MoteOrigins.Clear();
             // Ambient dust motes in the window light (item 8): 18 tiny warm
-            // spheres drifting slowly; cheap, no particle system needed.
+            // spheres oscillating harmonically around fixed anchors (zero drift).
             var moteMat = LowPoly.LowPolyPalette.EmissiveMat(
                 new Color(1f, 0.92f, 0.72f), new Color(0.55f, 0.42f, 0.18f));
             for (int i = 0; i < 18; i++)
             {
+                var origin = new Vector3(Random.Range(-4f, 4f), Random.Range(0.7f, 2.3f), Random.Range(-3f, 3f));
                 var m = LowPoly.LowPolyKit.EllipsoidPart(_polish35Root.transform, "Mote35",
-                    moteMat, new Vector3(Random.Range(-4f, 4f), Random.Range(0.6f, 2.4f),
-                    Random.Range(-3f, 3f)), new Vector3(0.035f, 0.035f, 0.035f));
+                    moteMat, origin, new Vector3(0.035f, 0.035f, 0.035f));
                 foreach (var c in m.GetComponentsInChildren<Collider>()) Destroy(c);
                 _polish35Motes.Add(m.transform);
+                _polish35MoteOrigins.Add(origin);
             }
         }
 
@@ -47,8 +65,11 @@ namespace RetailBaron.Store
             {
                 var m = _polish35Motes[i];
                 if (m == null) continue;
-                m.localPosition += new Vector3(Mathf.Sin(_polish35T * 0.4f + i) * 0.02f,
-                    Mathf.Sin(_polish35T * 0.6f + i * 1.7f) * 0.015f, 0f) * dt * 4f;
+                var o = _polish35MoteOrigins[i];
+                m.localPosition = o + new Vector3(
+                    Mathf.Sin(_polish35T * 0.45f + i * 1.1f) * 0.24f,
+                    Mathf.Sin(_polish35T * 0.65f + i * 1.7f) * 0.14f,
+                    Mathf.Cos(_polish35T * 0.35f + i * 0.9f) * 0.20f);
             }
             // RB-B03.5 audio integration: drive crowd quiet/busy crossfade + fridge hum.
             if (_sim != null && Feel.AudioDirector.Instance != null)
@@ -59,19 +80,17 @@ namespace RetailBaron.Store
                     { hasCold = true; break; }
                 Feel.AudioDirector.Instance.SetCrowdLevel(_sim.Customers.Count, hasCold);
             }
-            // Clean up pads for sold/removed shelves
-            if (_polish35Pads.Count > _shelves.Count)
+            // Clean up pads for any sold, removed, or branch-switched shelves (zero per-frame alloc)
+            _polish35Stale.Clear();
+            foreach (var k in _polish35Pads.Keys) if (!_shelves.ContainsKey(k)) _polish35Stale.Add(k);
+            for (int i = 0; i < _polish35Stale.Count; i++)
             {
-                var stale = new List<Shelf>();
-                foreach (var k in _polish35Pads.Keys) if (!_shelves.ContainsKey(k)) stale.Add(k);
-                foreach (var k in stale)
-                {
-                    if (_polish35Pads[k] != null) Destroy(_polish35Pads[k]);
-                    _polish35Pads.Remove(k);
-                    _polish35ZoneMats.Remove(k);
-                    _polish35ZoneProduct.Remove(k);
-                    _polish35Tags.Remove(k);
-                }
+                var k = _polish35Stale[i];
+                if (_polish35Pads[k] != null) Destroy(_polish35Pads[k]);
+                _polish35Pads.Remove(k);
+                _polish35ZoneMats.Remove(k);
+                _polish35ZoneProduct.Remove(k);
+                _polish35Tags.Remove(k);
             }
             // Department floor mat (tailored under shelf, brass-trimmed) + contact shadow + low-stock tag (items 2,4).
             foreach (var kv in _shelves)

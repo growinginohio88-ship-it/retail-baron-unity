@@ -131,7 +131,7 @@ namespace RetailBaron.UI
             MoreRow21("Save", "Keep this store safe right now", () => { game.Save(); Toast("Saved!", Palette.Go); });
             // 2.8.1: Settings lives in the top bar only — no duplicate row here.
             MoreRow21("Sandbox — your store, your rules", "Sign, colours, music, helpers, daily objectives", () => Toggle(SheetKind.Sandbox));
-            MoreRow21("What's New in 2.8.2", "Expansion, parking, lights, polish", () => { Toggle(SheetKind.None); ShowWhatsNew(); });
+            MoreRow21("What's New", "Baron Deco polish, 170 icons, living street & audio", () => { Toggle(SheetKind.None); ShowWhatsNew(); });
         }
 
         void MoreRow21(string title, string sub, Action act)

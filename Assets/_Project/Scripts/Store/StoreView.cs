@@ -207,6 +207,7 @@ namespace RetailBaron.Store
             _guards.Clear(); _guardHeadings.Clear();
             ClearPhase3Views();
             ClearLightingViews();
+            ClearPolish35();
             _managerView = null; // his root died with the old store root; SyncManagerView rebuilds him
 
             BuildFloor();

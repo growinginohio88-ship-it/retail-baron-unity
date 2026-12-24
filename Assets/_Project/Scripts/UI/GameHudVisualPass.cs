@@ -127,14 +127,10 @@ namespace RetailBaron.UI
         void ShowWhatsNew()
         {
             PlayerPrefs.SetInt("rb_whatsnew_28", 1);
-            ShowModal("What's New in 2.8.2",
-                "BUILDABLE LIGHTING: Build → Lights hangs pendants, Crown sconces and a Grand Chandelier over your floor, and crowns the sidewalk lamp posts in gold. A brighter store earns Reputation and footfall — an unlit store plays exactly as before.\n" +
-                "A GRANDER STREET: choose expansion parcels, upgrade parking and your sign, clean up visual messes (or hire a janitor), and watch real 3D cars park nose-in — parking and reputation decide how many customers come.\n" +
-                "YOUR STORE, YOUR RULES: MORE → Sandbox sets your sign, colours, music, day length, helper rules and more — every choice changes something you can see. Daily objectives pay a bonus every day.\n" +
-                "A BIGGER CATALOGUE: 161 products in 16 departments — Toys, Pets, Baby, Health, Sports, Home & Kitchen, Books and a Luxury Boutique join the classic line.\n" +
-                "BUILD, REBUILT: a category rail (Shelves · Cold · Tables · Checkout · Decor · Walls & Floor), buy floor tiles to grow the shop, and long-press any placed fixture for Move · Turn · Sell.\n" +
-                "CARRY MORE: the Hand Truck and Trolley let the Baron haul two and three boxes at once, and a hired Helper with the Helper Glove restocks the shelf you tap, fast.\n" +
-                "A LIVING TITLE: the title screen is your real store now, and the loading bar tracks the real loading. The starter tour has a ghost Baron showing you the ropes — watch for his lightbulb.",
+            ShowModal("What's New in Retail Baron",
+                "BARON DECO STYLE & TITLE: Crowned-cart title screen with live Settings & Help, high-contrast gold-rimmed cards, consistent 5-stage Baron wardrobe, and rank-by-rank store dressing.\n" +
+                "OPEN-TOP SHELVES & 170 PRODUCTS: Distinct 3D goods on open-top shelves, 170 handcrafted product icons, low-stock cues, and brass-trimmed shelf mats.\n" +
+                "LIVING SHOP & AUDIO: Shoppers walk to and from their parked cars, plots show clear corner boundaries, and a fresh CC0 soundtrack + dynamic crowd ambience bring the floor to life.",
                 "Splendid", null);
         }
 
@@ -694,7 +690,7 @@ namespace RetailBaron.UI
                             else if (s.TryBuySection(id, out var why))
                             {
                                 Toast("The " + secDef.name + " is yours!", Palette.Go);
-                                AudioDirector.Instance?.Play(Sfx.Purchase);
+                                AudioDirector.Instance?.PlayDeptUnlock();
                                 game.Save();
                             }
                             else
