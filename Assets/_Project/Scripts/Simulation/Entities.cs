@@ -104,7 +104,8 @@ namespace RetailBaron.Simulation
     /// system: it only bends the existing knobs on a Customer (walk speed, queue
     /// patience, basket size/cap, and target-picking preference) at spawn time.
     /// Regular is exactly the pre-W4 behaviour and stays the majority.</summary>
-    public enum ShopperArchetype { Regular = 0, Browser = 1, Family = 2, Hurried = 3, BigSpender = 4 }
+    public enum ShopperArchetype { Regular = 0, Browser = 1, Family = 2, Hurried = 3, BigSpender = 4,
+        Picky = 5, CleanFreak = 6, BargainHunter = 7 } // WO-08: appended; appear from Rank 2
 
     /// <summary>RB-W4 — a thief's life: Grabbing (walking to shelves / picking),
     /// Fleeing (heading for the door with the goods), Caught (tap or guard — goods
@@ -123,6 +124,14 @@ namespace RetailBaron.Simulation
         public float Patience;       // seconds left while queued
         public float PatienceFrac;   // 0..1 for the mood bubble
         public bool Angry;
+        // WO-08: how the visit is going (0..100) and what last changed it.
+        public float Mood = 75f;
+        public MoodReason Reason = MoodReason.None;
+        /// <summary>Mood including the wait: a draining queue can only make it worse.</summary>
+        public float MoodNow => Waiting ? Math.Min(Mood, PatienceFrac * 100f) : Mood;
+        /// <summary>The reason to show over their head right now.</summary>
+        public MoodReason ReasonNow => Waiting && PatienceFrac * 100f < Mood ? MoodReason.Wait : Reason;
+        bool Waiting => Phase == CustomerPhase.Queued || Phase == CustomerPhase.Scanning;
         public int Look;             // random seed for the view to pick a look
 
         // RB-W4: archetype + the knobs it bent at spawn (1.0 = the pre-W4 defaults).
@@ -159,6 +168,26 @@ namespace RetailBaron.Simulation
         internal List<Vec2> Route = new List<Vec2>();
         internal CustomerNext Next;
         internal float Timer;
+
+        // WO-05: the walk in from the car (or up the pavement), before the visit starts.
+        internal List<Vec2> Approach;
+        internal float ApproachWait;
+        /// <summary>Still sitting in the car: nobody to draw yet.</summary>
+        public bool InCar => Approach != null && ApproachWait > 0;
+        /// <summary>Not yet through the door.</summary>
+        public bool Outside => Approach != null;
+
+        /// <summary>Start this visit outdoors: wait, appear at the first point, then walk the
+        /// rest to the door spot they were given. Their shopping route is untouched.</summary>
+        public void WalkInFrom(float wait, params Vec2[] points)
+        {
+            if (points.Length == 0) return;
+            Approach = new List<Vec2>(points);
+            Approach.Add(Position);
+            ApproachWait = wait;
+            Position = Approach[0];
+            Approach.RemoveAt(0);
+        }
     }
 
     public enum StockerPhase { Idle, Walk, Home, Stock }

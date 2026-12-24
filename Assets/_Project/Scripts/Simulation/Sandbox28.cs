@@ -106,8 +106,14 @@ namespace RetailBaron.Simulation
         // the pre-Phase-2 store): owned expansion parcels bitmask
         // (ExpansionSections), plus the Phase 3 exterior tier hooks.
         public int SectionsMask;         // bit per SectionId
+        /// <summary>WO-05: this store began on the small corner plot. Only NewGame sets
+        /// it, so a save from before it existed keeps the Rank 1 floor it was laid out on.</summary>
+        public bool CornerPlot;
         public int ParkingTier;          // Phase 3: 0..3 (ExteriorHooks.BayCountForTier)
         public int SignTier;             // Phase 3: 0 auto (Marketing), 1..4 purchased explicit
+        public int RegisterTier;         // WO-07: 0 Mechanical, 1 Brass, 2 Baron Deluxe
+        public int ManagerPricing;       // WO-09: PriceStrategy the manager follows (0 = player prices)
+        public List<string> PriceLocks = new List<string>(); // WO-09: products the manager must not touch
         public int LightingLevel = 50;   // Phase 4 hook: 0..100, 50 = today's fixed lighting (demand-neutral)
 
         public List<PromoEntry> Promos = new List<PromoEntry>();
@@ -198,6 +204,9 @@ namespace RetailBaron.Simulation
             // JsonUtility can hand back null collections for fields a save never
             // wrote; Copy must survive them (Restore calls it on raw save data).
             c.Promos = Promos == null ? new List<PromoEntry>() : Promos.ConvertAll(x => new PromoEntry { productId = x.productId, percent = x.percent });
+            c.PriceLocks = PriceLocks == null ? new List<string>() : new List<string>(PriceLocks);
+            c.RegisterTier = Math.Max(0, Math.Min(2, RegisterTier));
+            c.ManagerPricing = Math.Max(0, Math.Min(3, ManagerPricing));
             c.HelperDept = HelperDept == null ? new bool[0] : (bool[])HelperDept.Clone();
             c.AutoTarget = AutoTarget == null ? new int[0] : (int[])AutoTarget.Clone();
             c.FixtureStyle = FixtureStyle == null ? new int[0] : (int[])FixtureStyle.Clone();

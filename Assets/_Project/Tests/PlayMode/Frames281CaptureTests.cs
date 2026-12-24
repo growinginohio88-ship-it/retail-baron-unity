@@ -160,11 +160,11 @@ namespace RetailBaron.Tests.PlayMode
 
             // ---- 02: blank-canvas start. Nothing bought, nothing placed:
             // empty floor, the little warehouse closet, checklist prompt
-            // naming the register first.
+            // naming the first shelf.
             Assert.AreEqual(0, Sim.Shelves.Count, "blank canvas: no shelves");
             Assert.IsFalse(Sim.HasRegister, "blank canvas: even the register is purchased");
             Assert.AreEqual(0, Sim.PlacedDecor.Count, "blank canvas: no decorations to start");
-            Assert.AreEqual(OpeningStep.BuyRegister, OpeningFlow.StepFor(Sim));
+            Assert.AreEqual(OpeningStep.PlaceShelf, OpeningFlow.StepFor(Sim)); // WO-03: shelf first, register later
             yield return WaitUntil(() => _view.LayoutMode, 5f, "closed store to enter Build");
             var setupCard = GameObject.Find("SetupCard");
             Assert.IsNotNull(setupCard, "setup checklist is up on the blank canvas");
@@ -189,9 +189,9 @@ namespace RetailBaron.Tests.PlayMode
             Assert.AreEqual(1, CountNamed(stockroom, "ClosetShelfUnit", false), "T1 closet: one back-shelf unit");
             Assert.AreEqual(0, CountNamed(stockroom, "StockCrate", true), "closet shelf starts empty");
 
-            // ---- 03: build menu with the register card. Entering Build
-            // with the register step pending steers the tray to Checkout,
-            // where the card leads: "Where shoppers pay · $60", Buy state.
+            // ---- 03: build menu with the register card, on the Checkout tab:
+            // "Where shoppers pay · $60", Buy state.
+            FindActiveText("Checkout").GetComponentInParent<Button>().onClick.Invoke();
             yield return WaitUntil(() => FindActiveText("Cash Register") != null, 5f, "register card in the tray");
             Assert.IsNotNull(FindActiveText("Where shoppers pay · $60"), "register card price line");
             yield return new WaitForSecondsRealtime(0.4f);
@@ -291,39 +291,8 @@ namespace RetailBaron.Tests.PlayMode
             Snap("rb281_06_fridge_front");
             yield return RestoreCam();
 
-            // ---- 07: the shelf (department) sign from two angles. Fixed
-            // mount: its world rotation/position must not track the camera
-            // (Mark: no images or banners that move as you move around).
-            Transform sign = null;
-            float best = float.MaxValue;
-            foreach (var tr in UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsSortMode.None))
-            {
-                if (tr.name != "DeptSign" && tr.name != "DeptSignBoard") continue;
-                float d = Vector3.Distance(tr.position,
-                    new Vector3(produce.Position.x, tr.position.y, produce.Position.z));
-                if (d < best) { best = d; sign = tr; }
-            }
-            Assert.IsNotNull(sign, "department sign over the produce shelf");
-            Assert.Less(best, 1.6f, "the found sign belongs to the produce shelf");
-            var signRot = sign.rotation;
-            var signPos = sign.position;
-            var pFront = LayoutGrid.FrontDir(produce.Rot);
-            var pPerp = LayoutGrid.PerpDir(produce.Rot);
-            yield return ManualCam(
-                new Vector3(produce.Position.x + pFront.x * 3.2f - pPerp.x * 2.4f, 2.6f,
-                            produce.Position.z + pFront.z * 3.2f - pPerp.z * 2.4f),
-                new Vector3(produce.Position.x, 1.9f, produce.Position.z));
-            Snap("rb281_07_shelf_sign_angle_a");
-            yield return ManualCam(
-                new Vector3(produce.Position.x + pFront.x * 2.6f + pPerp.x * 2.4f, 3.2f,
-                            produce.Position.z + pFront.z * 2.6f + pPerp.z * 2.4f),
-                new Vector3(produce.Position.x, 1.9f, produce.Position.z));
-            Snap("rb281_07_shelf_sign_angle_b");
-            Assert.Less(Quaternion.Angle(signRot, sign.rotation), 0.5f,
-                "shelf sign does not billboard — rotation is camera-independent");
-            Assert.Less(Vector3.Distance(signPos, sign.position), 0.01f,
-                "shelf sign does not drift with the camera");
-            yield return RestoreCam();
+            // ---- 07 retired: shelves carry no department sign any more (goods tell the story).
+            Assert.IsNull(GameObject.Find("DeptSign")); Assert.IsNull(GameObject.Find("DeptSignBoard"));
 
             // ---- 08: open the store and let a crowd in.
             Assert.IsTrue(Sim.TryOpenStore(), "the blank canvas opens");

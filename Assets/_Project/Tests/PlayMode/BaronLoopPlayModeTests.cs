@@ -11,8 +11,8 @@ namespace RetailBaron.Tests.PlayMode
 {
     /// <summary>
     /// RB-2.7 (workstream 5, #9/#10) — the playable-Baron loop, live in the scene:
-    /// the Baron stands at the ENTRANCE (not in the checkout group), Baron mode
-    /// takes control of him, he walks to the warehouse, picks up a box (claim on
+    /// the Baron starts mid-floor (never at the door, not in the checkout group);
+    /// one order each way and he walks to the warehouse, picks up a box (claim on
     /// ready warehouse goods), walks it to a shelf and stocks it — the shelf's
     /// stock really increases through the sim's warehouse→shelf transfer.
     /// </summary>
@@ -40,15 +40,17 @@ namespace RetailBaron.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator BaronAtEntranceThenCarriesBoxFromWarehouseToShelf()
+        public IEnumerator BaronStartsInsideThenCarriesBoxFromWarehouseToShelf()
         {
             SaveService.Delete();
             yield return Boot();
 
-            // #9: at the entrance, and NOT a child of the checkout group (he used
+            // WO-04: inside the store, away from the door, and NOT a child of the checkout group (he used
             // to ride along inside RegisterGroup beside the till).
-            Assert.Less(Vector3.Distance(_view.BaronPosition, _view.BaronEntrancePos()), 0.05f,
-                "the Baron spawns at the store entrance");
+            var door = Sim.Layout.DoorPos(Sim.TierDef);
+            Assert.Greater(Vector2.Distance(new Vector2(_view.BaronPosition.x, _view.BaronPosition.z), new Vector2(door.x, Sim.Footprint.MaxZ)), 3f,
+                "the Baron never starts at the door");
+            Assert.Less(Vector3.Distance(_view.BaronPosition, _view.BaronHomePos()), 0.05f, "he starts at his home spot");
             Assert.AreNotSame(_view.Register.parent, _view.Baron.transform.parent,
                 "the Baron is not parented to the checkout group");
             Assert.AreEqual("Store", _view.Baron.transform.parent.name,
@@ -71,24 +73,24 @@ namespace RetailBaron.Tests.PlayMode
             shelf.Stock = 0; shelf.StockCost = 0;
             int readyBefore = s.Warehouse.Ready(product.id);
 
-            // Take control and walk the loop.
-            Assert.IsTrue(_view.EnterBaronMode(), "Baron mode engages");
+            // Two orders walk the loop; reaching the shelf stocks it.
             _view.BaronGoToWarehouse();
             yield return WaitFor(() => _view.BaronNearWarehouse, 25f, "the Baron to reach the warehouse");
             yield return WaitFor(() => _view.BaronBox.Carrying, 5f, "the default box to be picked up");
             Assert.AreEqual(product.id, _view.BaronBox.ProductId, "the default box is the emptiest shelf's product");
 
             _view.BaronGoToShelf(shelf);
-            yield return WaitFor(() => _view.BaronStockTarget() == shelf, 25f, "the Baron to reach the shelf with his box");
-            int stocked = _view.BaronStockIt();
-            Assert.Greater(stocked, 0, "STOCK IT moved goods");
+            yield return WaitFor(() => shelf.Stock > 0, 25f, "the Baron to reach the shelf and stock it");
+            int stocked = shelf.Stock;
             Assert.AreEqual(stocked, shelf.Stock, "the shelf's stock really increased");
             Assert.AreEqual(readyBefore - stocked, s.Warehouse.Ready(product.id),
                 "and the warehouse really gave them up — moved, not duplicated");
 
-            _view.ExitBaronMode();
-            Assert.IsFalse(_view.BaronMode, "exit leaves the mode");
-            Assert.IsFalse(_view.BaronBox.Carrying, "and drops the box claim");
+            _view.BaronDrop();
+            Assert.IsFalse(_view.BaronBox.Carrying, "putting the crate back clears the claim");
+            var stay = _view.BaronPosition;
+            yield return new WaitForSeconds(2f);
+            Assert.Less(Vector3.Distance(stay, _view.BaronPosition), 0.05f, "and he stays where he was sent");
         }
     }
 }

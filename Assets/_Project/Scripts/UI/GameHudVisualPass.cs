@@ -81,20 +81,20 @@ namespace RetailBaron.UI
                     _repDots[i] = dot;
                 }
 
-            // Camera reset + Front view: sleek, compact right-edge pills tucked out of the store floor.
+            // Camera reset + Front view: sleek, compact left-edge pills. The stockroom is on the right, and its door must stay tappable.
             var viewBtn = UiKit.Button("ResetView", _safe, "Reset", Palette.BurgundyDeep, () =>
             {
                 if (store != null) store.ResetCameraView();
                 AudioDirector.Instance?.Play(Sfx.Tap);
             }, 24);
-            ((RectTransform)viewBtn.transform).Anchor(new Vector2(1, 1), new Vector2(1, 1), new Vector2(1, 1), new Vector2(-18, -536), new Vector2(142, 60));
+            ((RectTransform)viewBtn.transform).Anchor(new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -536), new Vector2(142, 60));
 
             var frontBtn = UiKit.Button("FrontView", _safe, "Front", Palette.BurgundyBright, () =>
             {
                 if (store != null) store.ToggleExteriorView();
                 AudioDirector.Instance?.Play(Sfx.Tap);
             }, 24);
-            ((RectTransform)frontBtn.transform).Anchor(new Vector2(1, 1), new Vector2(1, 1), new Vector2(1, 1), new Vector2(-18, -468), new Vector2(142, 60));
+            ((RectTransform)frontBtn.transform).Anchor(new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -468), new Vector2(142, 60));
 
             // Dock additions: Build + Promote join row 2 (Decor lives in the Build tray now).
             var row2 = _dock.Find("Row2");
@@ -344,11 +344,8 @@ namespace RetailBaron.UI
         {
             if (store == null || game == null || game.Sim == null) return;
             if (_open != SheetKind.None) Toggle(SheetKind.None);
-            // RB-2.8.1 blank canvas: while the register is un-bought or
-            // un-placed, Build opens on the Checkout tab, where its card
-            // lives — the opening's first step is never buried in Tables.
-            // Once it is placed the player's own tab choice stands.
-            if (!game.Sim.RegisterPlaced) { _trayTab = 3; _traySeenKey = ""; }
+            // Build opens on the tab holding the opening's next purchase.
+            SteerOpeningTab(true);
             store.SetLayoutMode(true);
         }
 
@@ -670,9 +667,10 @@ namespace RetailBaron.UI
                 // RB-2.8.2 Phase 2: selectable expansion parcels. Tap a card
                 // (or the gold pad at the store edge) to preview the exact
                 // footprint outlined on the ground; tap again to confirm.
-                foreach (var secDef in ExpansionSections.Defs)
+                foreach (var secDef in ExpansionSections.ByPrice)
                 {
                     var id = secDef.id;
+                    if (s.SectionOutgrown(id)) continue; // the store already covers this little plot
                     bool owned = s.SectionOwned(id);
                     string block = s.SectionBlockReason(id);
                     var (gain, _, unlocks) = s.SectionPreview(id);

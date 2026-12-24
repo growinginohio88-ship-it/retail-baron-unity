@@ -44,6 +44,7 @@ namespace RetailBaron.Store
 
         // ---- for the juice layer, HUD and town view ----
         public event Action<Shelf, int> ShelfTapped;     // shelf, units added (0 = couldn't afford or full)
+        public event Action<Customer> CustomerTapped;    // HUD shows who they are and how they feel
         public event Action<bool> RegisterTapped;        // true if someone was scanned
         public PersonAnimator Baron => _baronAnim;
         public Transform Register => _register;
@@ -77,8 +78,9 @@ namespace RetailBaron.Store
             public PersonAnimator anim;
             public float bob;
             public int lookKey;
+            public SpriteRenderer reason;         // WO-08: why this shopper is unhappy
             public GameObject mask;               // RB-W4: the thief's mask stripe (toggled per customer)
-            public BoxCollider tapCollider;       // RB-W4: enabled only while this figure is a thief
+            public BoxCollider tapCollider;       // tap-to-catch a thief, tap-to-meet a shopper
         }
 
         // RB-W4 guards: one patrolling figure per hired guard.
@@ -266,6 +268,11 @@ namespace RetailBaron.Store
         /// </summary>
         bool DressingUnlocked281 => _sim != null && _sim.SetupDone;
 
+        /// <summary>WO-05: the bench, bin, ATM and plants stand on floor the layout grid thinks
+        /// is free. The corner plot has none to spare (they choked its front aisle), so
+        /// the small starter stays bare until the store ranks up.</summary>
+        bool FloorPropsUnlocked => DressingUnlocked281 && !(_sim.Tier == 1 && _sim.Sandbox.CornerPlot);
+
         // ------------------------------------------------------------------ building
         static Color Hex(string hex, Color fallback) => ColorUtility.TryParseHtmlString(hex, out var c) ? c : fallback;
 
@@ -361,29 +368,17 @@ namespace RetailBaron.Store
             _regGroup.SetParent(_root, false);
             RefreshRegisterTransform();
             var pos = Vector3.zero;
-            // LOWPOLY HOOK (2.7 workstream 2, fix #5): the checkout is a true low-poly
-            // counter with the register + card reader FIXED as its children — no
-            // FaceCameraYaw billboard, no StackShear (see LowPoly/CheckoutModel.cs).
-            _register = UseLowPoly
-                ? BuildLowPolyCheckout(_regGroup)
-                : (art != null && art.register != null)
-                    ? Spawn(art.register, _regGroup, pos, "Register").transform
-                    : Prim(PrimitiveType.Cube, _regGroup, pos + Vector3.up * 0.45f, new Vector3(1.6f, 0.9f, 0.7f), new Color(0.5f, 0.11f, 0.11f), "Register").transform;
-            EnsureCollider(_register.gameObject);
-            _register.gameObject.AddComponent<TapTarget>().kind = TapTarget.Kind.Register;
+            BuildRegisterModel(); // the counter + the till of the current tier (StoreViewAlpha.cs)
 
             // Queue zone: tapping anywhere on the line scans the front shopper.
             var q = Prim(PrimitiveType.Cube, _regGroup, new Vector3(-4.0f, 0.01f, 1.35f), new Vector3(5.6f, 0.02f, 1.6f), new Color(1, 1, 1, 0.05f), "QueueZone");
             q.GetComponent<Renderer>().enabled = false;
             q.AddComponent<TapTarget>().kind = TapTarget.Kind.Register;
 
-            // BARON HOOK (2.7 workstream 5, #9): the Baron no longer stands by the
-            // till — he spawns at the store ENTRANCE and greets from there, and he
-            // is parented to the store ROOT, not the checkout group, so moving the
-            // till in Build mode no longer drags him along. He is larger than life
-            // (1.15x) — he is the face of the store. His home position and the
-            // playable Baron loop live in StoreViewBaron.cs (BaronEntrancePos).
-            var baronPos = BaronEntrancePos();
+            // The Baron starts behind his till (or mid-floor before there is one).
+            // He hangs off the store ROOT, not the checkout group, so moving the
+            // till in Build mode doesn't drag him along. Orders: StoreViewBaron.cs.
+            var baronPos = BaronHomePos();
             // LOWPOLY HOOK (2.7 workstream 2, fixes #4/#15): the in-store Baron is a
             // true low-poly 3D model (LowPoly/BaronModel.cs), not a slice-stack puppet.
             // SmoothFigure is deliberately NOT run on it — welding would smooth away
@@ -416,9 +411,7 @@ namespace RetailBaron.Store
             baron.transform.localScale = baron.transform.localScale * (castBaron != null ? 1.06f : 1.15f);
             _baronAnim = baron.AddComponent<PersonAnimator>();
             _baronAnim.Play("BaronIdle");
-            // BARON HOOK (2.7 workstream 5, #9/#10): he greets from the entrance,
-            // and carries a collider so TapAt can spot a tap on the Baron himself
-            // (the entry into Baron mode — see StoreViewBaron.cs).
+            // The collider lets TapAt recognise (and look past) a tap on the Baron.
             EnsureCollider(baron);
             var baronFig = baron.GetComponent<LowPoly.LowPolyFigure>();
             if (baronFig != null) baronFig.SetPose(LowPoly.FigurePose.Wave, 1.6f);
@@ -499,7 +492,7 @@ namespace RetailBaron.Store
             // architecture and always stand; the Put() props below are
             // pre-placed dressing and wait for setup/opening
             // (DressingUnlocked281 — see its doc for the exact list).
-            if (!DressingUnlocked281) return;
+            if (!FloorPropsUnlocked) return;
             float wallX = rect.MaxX - 0.55f;
             // RB-2.8.1: no PlantTall in the back-left corner any more — the
             // warehouse closet (BuildStockroom) stands there, shelf against
@@ -854,7 +847,7 @@ namespace RetailBaron.Store
                 v.tapCollider.center = new Vector3(0, 0.75f, 0);
                 v.tapCollider.size = new Vector3(0.7f, 1.5f, 0.7f);
             }
-            v.tapCollider.enabled = c.IsThief;
+            v.tapCollider.enabled = true; // thieves are caught, shoppers introduced (TapCustomer)
             v.bob = (c.Look % 100) * 0.06f;
             _customers[c] = v;
         }
@@ -919,6 +912,7 @@ namespace RetailBaron.Store
             foreach (var kv in _customers)
             {
                 var c = kv.Key; var v = kv.Value;
+                if (v.root.activeSelf == c.InCar) v.root.SetActive(!c.InCar); // out of the car first
                 bool moving = c.Phase == CustomerPhase.Walk;
                 MovePerson(v, c.Position, c.Heading, moving, dt);
                 // Carrying shoppers alternate basket / paper bag / handbag by look, so a full
@@ -940,6 +934,7 @@ namespace RetailBaron.Store
                     v.moodYellow.SetActive(show && c.PatienceFrac >= 0.3f && c.PatienceFrac < 0.6f);
                     v.moodRed.SetActive((show && c.PatienceFrac < 0.3f) || c.Angry);
                 }
+                SyncReasonBadge(v, c);
                 if (v.mood != null)
                 {
                     v.mood.gameObject.SetActive(queued || c.Angry);
@@ -958,6 +953,8 @@ namespace RetailBaron.Store
                 if (v.anim != null) v.anim.Play(a.Phase == StockerPhase.Stock ? "Restock" : walking ? (a.CarryingBox ? "CarryBox" : "Walk") : "Idle");
             }
 
+            SyncRegisterTier();
+            SyncBaronStage();
             RefreshRegisterVisibility(); // RB-2.8.1: till model follows RegisterPlaced/ghost every frame
             for (int i = 0; i < _cashierFigures.Count; i++)
             {
@@ -978,10 +975,11 @@ namespace RetailBaron.Store
             ExpansionFrame();
             Expansion282Frame(dt); // RB-2.8.2: front-wall cutaway + build moment
             HandleInput();
-            BaronModeFrame(dt); // BARON HOOK (2.7 workstream 5, #10): playable-Baron loop tick (StoreViewBaron.cs)
+            BaronFrame(dt); // the Baron's orders, crate and till duty (StoreViewBaron.cs)
             Movement281Frame(dt); // MOVEMENT HOOK (2.8.1): route sanitising + collision for every walker (StoreViewMovement281.cs)
             VisualPassFrame(dt);
             ExteriorFrame(dt);
+            TickPadGlow();
             Phase3Frame(dt); // parties, messes, janitors, van, turn-aways
             TickLightingGrade(); // Phase 4: ambient/floor grading by coverage
             TickCeilingLightCutaway(); // RB-2.8.3: auto-cutaway overhead pendant domes during gameplay
@@ -1140,7 +1138,7 @@ namespace RetailBaron.Store
             // (waypoint 2, the pickup stand inside) and leaving it, instead of
             // clipping the front partition.
             {
-                float fs = _sim.TierDef.floorSize;
+                float fs = _sim.BaseFloorSize;
                 int lvl = _sim.Warehouse.Level;
                 var mp = new Vec2(_managerPos.x, _managerPos.z);
                 bool insideCloset = WarehouseState.ClosetContains(lvl, fs, mp);
@@ -1172,8 +1170,8 @@ namespace RetailBaron.Store
         Vector3 ManagerWaypointPos(int i)
         {
             var tier = _sim.TierDef;
-            float half = tier.floorSize / 2f;
-            float centreZ = -tier.floorSize * 0.25f + 1.5f;
+            float half = _sim.BaseFloorSize / 2f;
+            float centreZ = -_sim.BaseFloorSize * 0.25f + 1.5f;
             float frontZ = _sim.Footprint.MaxZ;
             switch (i)
             {
@@ -1189,7 +1187,7 @@ namespace RetailBaron.Store
                         // stand in front of the back shelf (see BuildStockroom).
                         // This is also BaronWarehousePos — the Baron walks in
                         // through the doorway to exactly this spot to pick up.
-                    var stand = WarehouseState.ClosetStandPoint(tier.floorSize);
+                    var stand = WarehouseState.ClosetStandPoint(_sim.BaseFloorSize);
                     return new Vector3(stand.x, 0, stand.z);
                 case 3:
                     var door = _sim.Layout.DoorPos(tier);
@@ -1219,24 +1217,62 @@ namespace RetailBaron.Store
             if (UiBlocks(screen)) return;
             if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) return;
             var ray = cam.ScreenPointToRay(screen);
-            if (!Physics.Raycast(ray, out var hit, 200f)) return;
-            // BARON HOOK (2.7 workstream 5, #10): a tap on the Baron himself is
-            // the "BE THE BARON" entry — it never falls through to a shelf.
-            if (_baronAnim != null && (hit.collider.gameObject == _baronAnim.gameObject || hit.collider.transform.IsChildOf(_baronAnim.transform)))
-            { BaronTapped?.Invoke(); return; }
-            var tap = hit.collider.GetComponentInParent<TapTarget>();
-            if (tap == null) return;
-            if (tap.kind == TapTarget.Kind.Shelf && tap.shelf != null) ShelfTapped?.Invoke(tap.shelf, _sim.RestockShelf(tap.shelf));
-            else if (tap.kind == TapTarget.Kind.Register) RegisterTapped?.Invoke(_sim.ManualScan());
-            // RB-W4: tap-to-catch — a tap on a thief calls the sim; the catch
-            // resolution (goods back, reward, sound + burst) rides OnThiefCaught.
-            else if (tap.kind == TapTarget.Kind.Customer && tap.customer != null) _sim.TryCatchThief(tap.customer);
-            // RB-2.8.2 Phase 2: an expansion pad previews its parcel and
-            // tells the HUD to open the confirm card.
-            else if (tap.kind == TapTarget.Kind.SectionPad)
-            { SetSectionPreview(tap.section); SectionPadTapped?.Invoke(tap.section); }
-            // RB-2.8.2 Phase 3: tap a mess — the Baron walks over and cleans it.
-            else if (tap.kind == TapTarget.Kind.Mess && tap.mess != null) BaronCleanMess(tap.mess);
+            var tap = TapTargetUnder(ray, out bool onBaron, out bool onQueueLine);
+            bool lineWaiting = _sim.Queue.Count > 0;
+            if (tap != null && !(onQueueLine && !lineWaiting))
+            {
+                switch (tap.kind)
+                {
+                    case TapTarget.Kind.Shelf when tap.shelf != null: BaronGoToShelf(tap.shelf); return;
+                    case TapTarget.Kind.Register: BaronGoToRegister(); return;
+                    case TapTarget.Kind.Customer when tap.customer != null: TapCustomer(tap.customer); return;
+                    // RB-2.8.2 Phase 2: an expansion pad previews its parcel and
+                    // tells the HUD to open the confirm card.
+                    case TapTarget.Kind.SectionPad:
+                        SetSectionPreview(tap.section); SectionPadTapped?.Invoke(tap.section); return;
+                    // RB-2.8.2 Phase 3: tap a mess — the Baron walks over and cleans it.
+                    case TapTarget.Kind.Mess when tap.mess != null: BaronCleanMess(tap.mess); return;
+                }
+            }
+            if (onBaron) { _baronAnim.React("Wave", 1.2f, 0f); return; }
+            if (OnStockroom(ray)) { BaronGoToWarehouse(); return; }
+            if (!FloorPoint(screen, out var wp)) return;
+            var target = new Vec2(wp.x, wp.z);
+            BaronWalkTo(target);
+        }
+
+        /// <summary>Anywhere on the stockroom counts: its walls, its sign, its doorway.</summary>
+        bool OnStockroom(Ray ray)
+        {
+            var o = WarehouseState.ClosetOrigin(_sim.BaseFloorSize);
+            float w = WarehouseState.ClosetWidthFor(_sim.Warehouse.Level), d = WarehouseState.ClosetDepthFor(_sim.Warehouse.Level), h = WarehouseState.ClosetWallHeight;
+            return new Bounds(new Vector3(o.x + w / 2f, h / 2f, o.z + d / 2f), new Vector3(w, h, d)).IntersectRay(ray);
+        }
+
+        /// <summary>The first tappable thing under the finger. The Baron himself is
+        /// looked past, so standing at a shelf or till never blocks its taps.</summary>
+        TapTarget TapTargetUnder(Ray ray, out bool onBaron, out bool onQueueLine)
+        {
+            onBaron = onQueueLine = false;
+            var hits = Physics.RaycastAll(ray, 200f);
+            Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+            foreach (var hit in hits)
+            {
+                if (_baronAnim != null && hit.collider.transform.IsChildOf(_baronAnim.transform)) { onBaron = true; continue; }
+                onQueueLine = hit.collider.name == "QueueZone";
+                return hit.collider.GetComponentInParent<TapTarget>();
+            }
+            return null;
+        }
+
+        /// <summary>A thief is caught; a shopper in line is rung up; anyone else
+        /// is introduced (WO-08: name, profile, mood, basket).</summary>
+        void TapCustomer(Customer c)
+        {
+            if (c.IsThief) { _sim.TryCatchThief(c); return; }
+            // Order first: a new order closes the last card, and this one should stay up.
+            if (c.Phase == CustomerPhase.Queued || c.Phase == CustomerPhase.Scanning) BaronGoToRegister();
+            CustomerTapped?.Invoke(c);
         }
 
         /// <summary>Extra check the HUD can set so taps on its panels don't also hit the store.</summary>
@@ -1272,7 +1308,9 @@ namespace RetailBaron.Store
             float d = Mathf.Max(size * (portrait ? 0.56f : 0.51f) / Mathf.Tan(hf / 2), size * (portrait ? 0.5f : 0.53f) / hudVerticalShare / Mathf.Tan(vf / 2));
             // Beauty pass: small stores frame TIGHTER than a full-floor fit (the starter
             // store reads rich, not sparse); zooming out to 0.55 reveals the room to grow.
-            if (size <= 11.5f) d *= 0.82f;
+            // WO-05: the 9 m corner plot is framed whole; tighter than this cut its side shelves off.
+            if (size <= 10f) d *= 1.0f;
+            else if (size <= 11.5f) d *= 0.82f;
             else if (size <= 13.5f) d *= 0.92f;
             _camBaseTarget = target;
             _camBasePos = target + dir * d;

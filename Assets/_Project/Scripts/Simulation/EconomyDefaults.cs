@@ -19,12 +19,14 @@ namespace RetailBaron.Simulation
             var e = new Economy();
 
             // ----- Tiers: identity + status -----
+            // WO-05: ten shelves fit the corner plot from day one; ranks 2-4 add one each and
+            // rank 5 on keeps its W5 step, so the long game's pacing holds (PacingTests).
             e.tiers.Add(new TierDef
             {
                 name = "Corner Market",
                 floorColorHex = "#2b3a52",
                 floorSize = 11.0f,
-                maxShelves = 3,
+                maxShelves = 10,
                 spawnInterval = 3.1f,
                 maxCustomers = 6,
                 expandCost = 0
@@ -34,7 +36,7 @@ namespace RetailBaron.Simulation
                 name = "Neighborhood Grocer",
                 floorColorHex = "#31415c",
                 floorSize = 12.5f,
-                maxShelves = 6,
+                maxShelves = 11,
                 spawnInterval = 2.55f,
                 maxCustomers = 8,
                 expandCost = 750
@@ -44,7 +46,7 @@ namespace RetailBaron.Simulation
                 name = "Baron's Emporium",
                 floorColorHex = "#4a3b2f",
                 floorSize = 14.0f,
-                maxShelves = 9,
+                maxShelves = 12,
                 spawnInterval = 2.05f,
                 maxCustomers = 11,
                 expandCost = 2800
@@ -54,7 +56,7 @@ namespace RetailBaron.Simulation
                 name = "Grand Marketplace",
                 floorColorHex = "#5a4532",
                 floorSize = 15.5f,
-                maxShelves = 12,
+                maxShelves = 13,
                 spawnInterval = 1.65f,
                 maxCustomers = 14,
                 expandCost = 9500
@@ -297,7 +299,7 @@ namespace RetailBaron.Simulation
             e.goals.Add(new GoalDef { text = "Hold 95 reputation",                    type = GoalType.Rep,       target = 95,     reward = 1100 });
             e.goals.Add(new GoalDef { text = "Open Baron's Reserve",                  type = GoalType.Tier,      target = 4,      reward = 1400 });
             e.goals.Add(new GoalDef { text = "Hire a second Stocker",                 type = GoalType.Stocker,   target = 2,      reward = 1600 });
-            e.goals.Add(new GoalDef { text = "Fill every shelf slot",                 type = GoalType.Shelves,   target = 12,     reward = 1900 });
+            e.goals.Add(new GoalDef { text = "Operate 12 shelves",                    type = GoalType.Shelves,   target = 12,     reward = 1900 });
             e.goals.Add(new GoalDef { text = "Earn $100,000 lifetime",                type = GoalType.Earned,    target = 100000, reward = 2500 });
             e.goals.Add(new GoalDef { text = "Reach the Imperial Retail Hall",        type = GoalType.Tier,      target = 5,      reward = 5000 });
             // RB-W5: the chain continues to Rank 8 — branch slots as they open,

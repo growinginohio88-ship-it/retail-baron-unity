@@ -19,7 +19,7 @@ namespace RetailBaron.EditorTools
         static readonly HashSet<string> KeepBig = new HashSet<string>
         {
             "RB_VP_Hero", "RB_VP_TownBackdrop",
-            "Baron_body", "Baron_body_normal", "Baron_body_mask"
+            "Baron_body" // the 2048 hero; his normal and mask maps ship at 1024 (WO-11)
         };
 
         public static void ApplySizePass()
@@ -42,7 +42,8 @@ namespace RetailBaron.EditorTools
                 string file = System.IO.Path.GetFileNameWithoutExtension(path);
                 bool smallCharTex = (path.Contains("/Cast282/Textures/") || path.Contains("/Characters/Incoming/"))
                     && !KeepBig.Contains(file);
-                int cap = smallCharTex ? 512 : 1024;
+                bool baronMap = file == "Baron_body_normal" || file == "Baron_body_mask";
+                int cap = smallCharTex && !baronMap ? 512 : 1024;
                 if (s.maxTextureSize > cap && !KeepBig.Contains(file))
                 {
                     s.maxTextureSize = cap;

@@ -108,7 +108,7 @@ namespace RetailBaron.Tests
         {
             var s = Fresh();
             int anchors = s.LightAnchorsFor(LightKind.Pendant).Count;
-            Assert.AreEqual(16, anchors, "starter ceiling grid 4x4, evenly spread");
+            Assert.AreEqual(9, anchors, "corner plot ceiling grid 3x3, evenly spread (WO-05)");
             for (int i = 0; i < anchors; i++) BuyPlaced(s, LightKind.Pendant, i);
             Assert.AreEqual(-1, s.FirstFreeLightAnchor(LightKind.Pendant));
             Assert.IsFalse(s.TryBuyLight(LightKind.Chandelier, out var why));
@@ -150,7 +150,7 @@ namespace RetailBaron.Tests
             Assert.AreEqual(1, s.LightingRepRating);
 
             int posts = s.LightAnchorsFor(LightKind.StreetLamp).Count;
-            Assert.AreEqual(3, posts, "starter sidewalk posts");
+            Assert.AreEqual(2, posts, "corner plot sidewalk posts (WO-05)");
             float covBefore = s.LightingCoverage01;
             int levelBefore = s.Sandbox.LightingLevel;
             BuyPlaced(s, LightKind.StreetLamp, 0);
@@ -178,6 +178,9 @@ namespace RetailBaron.Tests
                 "full lighting Rep tide = full decor support");
             Assert.Greater(s.RepDriftPerSec, darkDrift + 0.015f,
                 "the tide reaches the one Rep drift channel");
+            Assert.AreEqual(9, s.LightingRepRating, "a point per pendant; the corner plot holds nine (WO-05)");
+            Assert.IsTrue(s.TryBuySection(SectionId.EastWing, out var wing), wing);
+            for (int i; (i = s.FirstFreeLightAnchor(LightKind.Pendant)) >= 0;) BuyPlaced(s, LightKind.Pendant, i);
             Assert.AreEqual(12, s.LightingRepRating, "rating capped at 12");
 
             // Preview tells the same truth the sim will apply.
@@ -217,7 +220,7 @@ namespace RetailBaron.Tests
             BuyPlaced(s, LightKind.Pendant, 4);
             BuyPlaced(s, LightKind.Chandelier, 0);
             BuyPlaced(s, LightKind.Sconce, 1);
-            BuyPlaced(s, LightKind.StreetLamp, 2);
+            BuyPlaced(s, LightKind.StreetLamp, 1);
             Assert.IsTrue(s.TryBuyLight(LightKind.Pendant, out _), "one stays in the tray");
             int level = s.Sandbox.LightingLevel;
             float cov = s.LightingCoverage01;

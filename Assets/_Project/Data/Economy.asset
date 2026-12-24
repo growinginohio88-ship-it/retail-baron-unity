@@ -51,28 +51,28 @@ MonoBehaviour:
     - name: Corner Market
       floorColorHex: '#2b3a52'
       floorSize: 11
-      maxShelves: 3
+      maxShelves: 10
       spawnInterval: 3.1
       maxCustomers: 6
       expandCost: 0
     - name: Neighborhood Grocer
       floorColorHex: '#31415c'
       floorSize: 12.5
-      maxShelves: 6
+      maxShelves: 11
       spawnInterval: 2.55
       maxCustomers: 8
       expandCost: 750
     - name: Baron's Emporium
       floorColorHex: '#4a3b2f'
       floorSize: 14
-      maxShelves: 9
+      maxShelves: 12
       spawnInterval: 2.05
       maxCustomers: 11
       expandCost: 2800
     - name: Grand Marketplace
       floorColorHex: '#5a4532'
       floorSize: 15.5
-      maxShelves: 12
+      maxShelves: 13
       spawnInterval: 1.65
       maxCustomers: 14
       expandCost: 9500
@@ -614,7 +614,7 @@ MonoBehaviour:
       type: 4
       target: 2
       reward: 1600
-    - text: Fill every shelf slot
+    - text: Operate 12 shelves
       type: 2
       target: 12
       reward: 1900

@@ -20,6 +20,7 @@ namespace RetailBaron.Store
                 _portrait28 = go.AddComponent<BaronPortraitStage28>();
             }
             _portrait28.Sync(BaronAgeNow, BaronOutfitNow);
+            _portrait28.SetStage(BaronStageNow);
         }
 
         /// <summary>mood: 1 delighted, 2 worried, anything else = welcome.</summary>

@@ -93,9 +93,9 @@ namespace RetailBaron.Tests.PlayMode
             yield return new WaitForSecondsRealtime(0.8f);
 
             // Pads stand at the edge for the next parcel each direction.
-            Assert.IsNotNull(GameObject.Find("SectionPad_WestNook"), "west pad");
-            Assert.IsNotNull(GameObject.Find("SectionPad_BackHall"), "back pad");
-            Assert.IsNotNull(GameObject.Find("SectionPad_EastWing"), "east pad");
+            Assert.IsNotNull(GameObject.Find("SectionPad_SideBay"), "west pad");
+            Assert.IsNotNull(GameObject.Find("SectionPad_BackRoom"), "back pad");
+            Assert.IsNotNull(GameObject.Find("SectionPad_EastBay"), "east pad");
             Assert.IsNull(GameObject.Find("SectionPad_EastWingII"), "east II pad waits for east I");
 
             // ---- beta_10: preview the East Wing, zoomed out a touch so the
@@ -115,7 +115,7 @@ namespace RetailBaron.Tests.PlayMode
             yield return new WaitForSecondsRealtime(0.4f);
             Assert.IsTrue(Sim.TryBuySection(SectionId.BackHall, out why), why);
             yield return new WaitForSecondsRealtime(1.4f); // build moment settles
-            Assert.IsNull(GameObject.Find("SectionPad_EastWing"), "bought pad gone");
+            Assert.IsNull(GameObject.Find("SectionPad_EastBay"), "outgrown pad gone");
             Assert.IsNotNull(GameObject.Find("SectionPad_EastWingII"), "next east pad appears");
 
             // A shelf placed deep in the new wing proves immediate placeability.

@@ -297,6 +297,9 @@ namespace RetailBaron.Store
             {
                 var c = kv.Key;
                 var pv = EnsureParty(c);
+                foreach (var p in pv.passengers) if (p.root.activeSelf == c.InCar) p.root.SetActive(!c.InCar);
+                if (pv.prop != null) pv.prop.SetActive(!c.Outside); // baskets are picked up at the door
+                if (pv.vipTag != null) pv.vipTag.SetActive(!c.InCar);
                 bool moving = c.Phase == CustomerPhase.Walk;
                 float sin = Mathf.Sin(c.Heading), cos = Mathf.Cos(c.Heading);
                 for (int i = 0; i < pv.passengers.Count; i++)
@@ -441,10 +444,11 @@ namespace RetailBaron.Store
         }
 
         /// <summary>Tap-a-mess: the Baron walks over and cleans it himself.
-        /// Works from the normal view and Baron mode alike.</summary>
+        /// </summary>
         public void BaronCleanMess(Mess m)
         {
             if (m == null || _sim == null) return;
+            NewBaronOrder(BaronOrder.None, null, new Vec2(m.x, m.z));
             _baronCleanTarget = m;
             _baronCleanT = 0f;
             RouteBaronTo(new Vec2(m.x, m.z));

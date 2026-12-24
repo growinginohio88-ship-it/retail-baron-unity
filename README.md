@@ -3,9 +3,8 @@
 Mobile retail tycoon for Android and iOS, built in **Unity 6.3 LTS (6000.3.30f1) with URP**. Portrait,
 one-handed. This repo is the port of the v5 browser prototype, which stays the design reference for feel.
 
-> Status: **pre-alpha, on hold for release** until it has been compiled in Unity, played on a real phone,
-> and profiled. What has and hasn't been checked is in [`Docs/VERIFICATION_LOG.md`](Docs/VERIFICATION_LOG.md).
-> The latest full review is [`Docs/REVIEW_2026-12-12_MERGED.md`](Docs/REVIEW_2026-12-12_MERGED.md).
+> Status: **2.9.1 (code 20), internal alpha candidate**. Passes its editor tests; not yet played on a phone.
+> What is done, what is not and how to rebuild it: [`Docs/ALPHA_REVIEW_2026-12-24.md`](Docs/ALPHA_REVIEW_2026-12-24.md).
 
 ## Open the project
 

@@ -34,6 +34,7 @@ namespace RetailBaron.EditorTools
                 PlayerSettings.Android.keyaliasPass = Environment.GetEnvironmentVariable("RB_KEY_PASS") ?? "";
                 Debug.Log("RB_BUILD customKeystore=enabled alias=" + PlayerSettings.Android.keyaliasName);
             }
+            else Debug.LogWarning("RB_BUILD no RB_KEYSTORE_PATH: this APK gets the machine's own debug key and will NOT install over earlier builds.");
             Debug.Log("RB_BUILD output=" + output);
             Debug.Log("RB_BUILD package=" + PlayerSettings.applicationIdentifier);
             Debug.Log("RB_BUILD scriptingBackend=" + PlayerSettings.GetScriptingBackend(UnityEditor.Build.NamedBuildTarget.Android));
@@ -49,7 +50,17 @@ namespace RetailBaron.EditorTools
                 target = BuildTarget.Android,
                 options = BuildOptions.None,
             };
-            BuildReport report = BuildPipeline.BuildPlayer(options);
+            BuildReport report;
+            try { report = BuildPipeline.BuildPlayer(options); }
+            finally
+            {
+                // The signing key belongs to the machine that builds, never to the
+                // project: leave no path, alias or password behind in ProjectSettings.
+                PlayerSettings.Android.useCustomKeystore = false;
+                PlayerSettings.Android.keystoreName = PlayerSettings.Android.keyaliasName = "";
+                PlayerSettings.Android.keystorePass = PlayerSettings.Android.keyaliasPass = "";
+                AssetDatabase.SaveAssets();
+            }
             try
             {
                 string csv = Environment.GetEnvironmentVariable("RB_PACKED_CSV");

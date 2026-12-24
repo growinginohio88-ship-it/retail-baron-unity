@@ -251,6 +251,7 @@ namespace RetailBaron.UI
             "Place your first shelf!",
             "Pick what it sells!",
             "Fill it up — tap Restock!",
+            "Now place your cash register!",
             "Open the doors!",
             "Here comes a customer!",
         };
@@ -291,7 +292,7 @@ namespace RetailBaron.UI
             RebuildDock27();
             // 2.8.1: loading + title are one screen, built in BuildMenu21.
             BuildTutorial27();
-            BuildBaron27(); // BARON HOOK (2.7 workstream 5, #10): BE THE BARON button + carry bar (GameHudBaron27.cs)
+            BuildAlphaCards(); // shelf, price, shopper and crate cards (GameHudAlpha.cs)
         }
 
         // ------------------------------------------------------------------ #2/#3 top bar + goal lane
@@ -523,7 +524,8 @@ namespace RetailBaron.UI
             // of vertical viewport and eliminates duplicate full-lot messaging.
             bool showBn = !string.IsNullOrEmpty(_bnShown)
                 && (!_bnShownOk || (sim != null && sim.Rushing))
-                && !redundantLot;
+                && !redundantLot
+                && (sim == null || sim.SetupDone); // until then the opening has one teacher
             if (_bnBg != null && _bnBg.gameObject.activeSelf != showBn)
                 _bnBg.gameObject.SetActive(showBn);
 
@@ -565,7 +567,7 @@ namespace RetailBaron.UI
             string next = s.Tier >= s.E.tiers.Count ? "Top rank — the Empire is yours."
                 : $"Next rank: {s.E.tiers[s.Tier].name}. Goals and growth get you there.";
             OpenExplain("The Baron",
-                $"Rank: {s.TierDef.name}.\nOutfit: {s.BaronOutfit}.\n{next}\nThe Baron ages as he ranks up — same moustache, grander coat.");
+                $"Rank: {s.TierDef.name}.\nOutfit: {s.BaronOutfit}.\n{next}\nHe dresses for his rank: apron, waistcoat, jacket, tailcoat, then the full Baron.");
         }
 
         void OpenRepBreakdown27()
@@ -579,8 +581,10 @@ namespace RetailBaron.UI
             string clean = $"{Word(s.Cleanliness / 100f)} — store {s.Cleanliness:0}% tidy";
             string pretty = s.PlacedDecor.Count >= 4 ? "Happy — the store looks grand" : s.PlacedDecor.Count > 0 ? "Okay — a little more decor helps" : "Sad — no decor placed yet";
             string roomy = s.Shelves.Count >= s.MaxShelvesNow ? "Okay — the floor is full; Expand for room" : "Happy — room to grow";
+            var movers = s.RepMovers();
+            if (movers.Count > 4) movers.RemoveRange(4, movers.Count - 4);
             OpenExplain("Reputation",
-                $"Full Shelves: {full}\nClean: {clean}\nPretty: {pretty}\nRoomy: {roomy}\nHappy shoppers tell the town — Reputation brings more of them, with bigger baskets.");
+                (movers.Count > 0 ? "What's moving it now:\n" + string.Join("\n", movers) + "\n\n" : "") + $"Full Shelves: {full}\nClean: {clean}\nPretty: {pretty}\nRoomy: {roomy}\nHappy shoppers tell the town — Reputation brings more of them, with bigger baskets.");
         }
 
         // ------------------------------------------------------------------ #7/#8 kid bar
@@ -893,12 +897,13 @@ namespace RetailBaron.UI
                 case 1: return _layoutBar;
                 case 2: return _picker21;
                 case 3: return _picker21;
-                case 4: return _layDone != null ? (RectTransform)_layDone.transform : null;
+                case 4: return _layoutBar;
+                case 5: return _layDone != null ? (RectTransform)_layDone.transform : null;
                 default: return _topBar27;
             }
         }
 
-        static readonly string[] TutIcons27 = { "B", "S", "P", "R", "O", "$" };
+        static readonly string[] TutIcons27 = { "B", "S", "P", "R", "T", "O", "$" };
 
         void UpdateTutorial27(StoreSimulation s, float dt)
         {
@@ -925,8 +930,9 @@ namespace RetailBaron.UI
                 step == 1 ? placed :
                 step == 2 ? assigned :
                 step == 3 ? stocked :
-                step == 4 ? s.StoreOpen :
-                /* step 5 */ s.Served > 0;
+                step == 4 ? s.RegisterPlaced :
+                step == 5 ? s.StoreOpen :
+                /* step 6 */ s.Served > 0;
             if (done)
             {
                 step++;
@@ -948,9 +954,9 @@ namespace RetailBaron.UI
             _tutCaption27.text = HudLayout27.TutorialCaptions[step];
             _tutIcon27.text = TutIcons27[Mathf.Clamp(step, 0, TutIcons27.Length - 1)];
 
-            // RB-2.8 (#21): step 5 pulses an ACTUAL CUSTOMER in the world —
+            // RB-2.8 (#21): the last step pulses an ACTUAL CUSTOMER in the world —
             // the ring sits on the first live shopper, not on a UI panel.
-            if (step == 5 && store != null && store.cam != null && store.FirstCustomerWorld28(out var custWorld))
+            if (step == 6 && store != null && store.cam != null && store.FirstCustomerWorld28(out var custWorld))
             {
                 Vector3 sp = store.cam.WorldToScreenPoint(custWorld);
                 if (sp.z > 0 && RectTransformUtility.ScreenPointToLocalPointInRectangle(_popups, new Vector2(sp.x, sp.y), null, out var lp2))
@@ -991,7 +997,7 @@ namespace RetailBaron.UI
             LayoutNotices27();
             UpdateBadges27(s);
             UpdateTutorial27(s, dt);
-            UpdateBaron27(s, dt); // BARON HOOK (2.7 workstream 5, #10): Baron-mode bar state (GameHudBaron27.cs)
+            UpdateAlpha(s, dt);
             if (_rankChip27 != null)
                 _rankChip27.text = "\u265A " + s.TierDef.name + (s.Franchises > 0 ? $"  ·  Franchise #{s.Franchises}" : ""); // crown + rank name
             if (_goalMore27 != null)
@@ -1005,9 +1011,10 @@ namespace RetailBaron.UI
             // While the Build tray owns the bottom lane, the tour card rides above it.
             if (_tutCard27 != null && _tutStep27 >= 0)
             {
-                // In Layout mode the goods picker rides at 560..960; the tour card
-                // sits above it there, and above the dock in the open store.
-                float want = store != null && store.LayoutMode ? 984f : 236f;
+                // In Layout mode the tour card takes the checklist's slot under the goal
+                // lane, clear of the floor, the Baron and the goods picker, and above the dock in the open store.
+                float want = store != null && store.LayoutMode && _safe.rect.height > 1200f
+                    ? _safe.rect.height + HudLayout27.GoalLaneBottom - 200f : store != null && store.LayoutMode ? 984f : 236f;
                 var ap = _tutCard27.anchoredPosition;
                 if (!Mathf.Approximately(ap.y, want)) _tutCard27.anchoredPosition = new Vector2(ap.x, want);
             }

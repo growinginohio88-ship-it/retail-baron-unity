@@ -155,7 +155,7 @@ namespace RetailBaron.Tests.PlayMode
             Snap("beta_17_messes_janitor");
 
             // ---- beta_18: department fixtures stocked.
-            Sim.Tier = 6; // staging: departments open for the frame
+            Sim.Tier = 6; Sim.RefreshGridFloor(); // staging: departments open for the frame
             Assert.IsTrue(Sim.TryBuySection(SectionId.WestNook, out why), why);
             var deptFixtures = new[]
             {

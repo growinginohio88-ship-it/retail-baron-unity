@@ -543,7 +543,7 @@ namespace RetailBaron.UI
         // Short strip labels in OpeningStep order (Done excluded). The
         // order itself is the sim's — this only names its steps.
         static readonly string[] OpeningStepLabels21 =
-            { "Register", "Place it", "Shelf", "Goods", "Order", "Carry", "Open" };
+            { "Shelf", "Goods", "Order", "Carry", "Till", "Place it", "Open" };
 
         string OpeningStrip21(OpeningStep current)
         {
@@ -631,7 +631,7 @@ namespace RetailBaron.UI
             // Setup checklist: only while the first opening is still ahead. RB-U07: it
             // stays visible in Build/Layout mode too — that is where the player is
             // actually doing the steps it lists (deep-scan A5).
-            bool showSetup = !s.SetupDone && _startCardDismissed
+            bool showSetup = !s.SetupDone && _startCardDismissed && _tutStep27 < 0 // the tour says it better
                 && _open == SheetKind.None && (_menu21 == null || !_menu21.gameObject.activeSelf);
             if (_setupCard != null && _setupCard.gameObject.activeSelf != showSetup)
                 _setupCard.gameObject.SetActive(showSetup);
