@@ -238,6 +238,7 @@ namespace RetailBaron.Tests.PlayMode
             for (int i = 0; i < 8; i++) Sim.SpawnShopperNow();
             yield return new WaitForSecondsRealtime(1.2f);
             _loop.timeScale = 1f;
+            for (int i = 0; i < 4; i++) Sim.SpawnShopperNow(); // trips are short in the corner store: top the crowd up for the shot
             yield return new WaitForSecondsRealtime(1.0f);
             Assert.GreaterOrEqual(Sim.Customers.Count, 3, "crowd in store");
             SnapCam(_view.cam, "polish2_08_store_crowd");

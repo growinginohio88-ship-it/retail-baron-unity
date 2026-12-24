@@ -103,7 +103,7 @@ namespace RetailBaron.Tests.PlayMode
 
             // Stage a trading store through sim verbs.
             Sim.Cash = 60000;
-            Sim.Tier = 6; // staging: department fixtures open for the frames
+            Sim.Tier = 6; Sim.RefreshGridFloor(); // staging: department fixtures open for the frames
             Assert.IsTrue(Sim.TryBuyRegister(out var why), why);
             bool tillPlaced = false;
             for (int cx = 0; cx < LayoutGrid.Width && !tillPlaced; cx++)

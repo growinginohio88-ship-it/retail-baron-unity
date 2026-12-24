@@ -249,7 +249,7 @@ namespace RetailBaron.Simulation
             var r = Footprint;
             float x = Math.Max(r.MinX + 0.6f, Math.Min(r.MaxX - 0.6f, at.x));
             float z = Math.Max(r.MinZ + 0.6f, Math.Min(r.MaxZ - 0.6f, at.z));
-            if (WarehouseState.ClosetContains(Warehouse.Level, TierDef.floorSize, new Vec2(x, z))) return null;
+            if (WarehouseState.ClosetContains(Warehouse.Level, BaseFloorSize, new Vec2(x, z))) return null;
             while (Messes.Exists(o => o.id == _nextMessId + 1)) _nextMessId++;
             var m = new Mess
             {

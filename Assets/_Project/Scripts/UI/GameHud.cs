@@ -774,7 +774,7 @@ namespace RetailBaron.UI
             foreach (Transform c in _sheetContent) Destroy(c.gameObject);
             _sheetRefresh.Clear();
             var s = game.Sim;
-            if (k == SheetKind.Upgrades) { _sheetTitle.text = "Upgrades"; foreach (var u in s.E.upgrades) UpgradeCard(u); StaffCards(); TeamRosterCards(s); TillCards(); }
+            if (k == SheetKind.Upgrades) { _sheetTitle.text = "Upgrades"; foreach (var u in s.E.upgrades) UpgradeCard(u); StaffCards(); TeamRosterCards(s); RegisterTierCard(); TillCards(); }
             else if (k == SheetKind.Town) { _sheetTitle.text = "Town"; MarketCards(); foreach (var r in s.E.rivals) RivalCard(r); }
             else if (k == SheetKind.Prices) { _sheetTitle.text = "Prices"; PricesCards(); }
             else if (k == SheetKind.Goals) { _sheetTitle.text = "Goals"; GoalsCards(); }
@@ -794,7 +794,7 @@ namespace RetailBaron.UI
 
         void ExplainCard()
         {
-            var card = Card(430);
+            var card = Card(_explainBody.Length > 420 ? 760 : 430);
             var body = UiKit.Label("Body", card, _explainBody, 34, Palette.InkNavy);
             body.rectTransform.Stretch(32, 32, 20, 20);
         }
@@ -833,6 +833,7 @@ namespace RetailBaron.UI
                 "Set each department's prices. Higher prices mean more profit per sale but fewer shoppers; lower prices pull crowds in but thin your margin. List price is 100%.",
                 29, Palette.InkNavySoft);
             line.rectTransform.Stretch(28, 28, 12, 12);
+            ManagerPricingCard();
             for (int d = 0; d < s.E.departments.Count; d++) PriceCard(d);
             ProductPriceCards();
         }
@@ -1067,7 +1068,7 @@ namespace RetailBaron.UI
                 else store.SetLayoutMode(false);
                 return;
             }
-            if (store != null && store.BaronMode) { store.ExitBaronMode(); return; }
+            if (_cardShelf != null || _priceProduct != null || _cardShopper != null) { CloseCards(); return; }
             if (_visiting != null) { EndVisit(); return; }
             if (game != null && game.VisitingBranch) { game.VisitBranch(game.Flagship); return; }
             if (_menu21 != null && _menu21.gameObject.activeSelf) { Application.Quit(); return; }
@@ -1171,9 +1172,7 @@ namespace RetailBaron.UI
             // the new doors (see RebuildDock27): _shelfBtn=BUILD, _restockBtn=STOCK,
             // _upgradesBtn=STAFF, _expandBtn=SHOP.
             bool visiting = _visiting != null;
-            // BARON HOOK (2.7 workstream 5, #10): in Baron mode the carry bar
-            // (GameHudBaron27.cs) owns the bottom lane instead of the dock.
-            _dock.gameObject.SetActive(!visiting && _open == SheetKind.None && (store == null || (!store.LayoutMode && !store.BaronMode)));
+            _dock.gameObject.SetActive(!visiting && _open == SheetKind.None && (store == null || !store.LayoutMode));
             bool floorFull = s.Shelves.Count >= s.MaxShelvesNow;
             _shelfBtn.interactable = true;
             _shelfBtn.Highlight = !floorFull && s.E.fixtures.Exists(f => s.Cash >= s.FixtureCost(f.kind));

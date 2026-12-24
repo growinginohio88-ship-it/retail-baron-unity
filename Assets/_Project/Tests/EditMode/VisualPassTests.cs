@@ -162,7 +162,7 @@ namespace RetailBaron.Tests
             // RB-2.8.1: was (-4.5, -5.5) — that cell is inside the warehouse
             // closet now, where decor placement is refused. Same back-of-store
             // spot, just in front of the closet partition.
-            var d = new PlacedDecor { DecorId = "plant_round", GridX = LayoutGrid.CellX(-4.5f), GridZ = LayoutGrid.CellZ(-3.5f) };
+            var d = new PlacedDecor { DecorId = "plant_round", GridX = LayoutGrid.CellX(-2.5f), GridZ = LayoutGrid.CellZ(-3.5f) };
             Assert.IsTrue(s.TryPlaceDecor(d, out var reason), reason);
             Assert.Greater(s.DecorRating, 0);
             Assert.Greater(s.RepDriftPerSec, empty);

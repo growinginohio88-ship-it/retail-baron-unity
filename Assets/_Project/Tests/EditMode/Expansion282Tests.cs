@@ -28,7 +28,7 @@ namespace RetailBaron.Tests
             var before = s.Footprint;
             int fixtures = s.MaxShelvesNow, customers = s.MaxCustomersNow;
             Assert.IsTrue(s.TryBuySection(SectionId.EastWing, out var why), why);
-            Assert.AreEqual(before.MaxX + 3f, s.Footprint.MaxX, 0.001f, "east edge +3 m");
+            Assert.AreEqual(before.MaxX + 4f, s.Footprint.MaxX, 0.001f, "east edge from the corner plot (WO-05) to its land line");
             Assert.AreEqual(before.MinX, s.Footprint.MinX, 0.001f);
             Assert.AreEqual(before.MinZ, s.Footprint.MinZ, 0.001f);
             Assert.AreEqual(before.MaxZ, s.Footprint.MaxZ, 0.001f, "front/street line never moves");
@@ -206,7 +206,8 @@ namespace RetailBaron.Tests
                 "but it lands before the first rank-up ($750)");
             // Monotone ladder, aspirational top, all below the final rank.
             int prev = 0;
-            foreach (var d in ExpansionSections.Defs)
+            Assert.Greater(ExpansionSections.ByPrice[0].cost, e.startingCash, "even the smallest parcel is earned, not bought with the opening stake");
+            foreach (var d in ExpansionSections.ByPrice)
             {
                 Assert.Greater(d.cost, prev, d.name);
                 prev = d.cost;

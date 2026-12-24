@@ -37,7 +37,7 @@ namespace RetailBaron.Tests.PlayMode
             for (int i = 0; i < tiles; i++) Assert.IsTrue(s.TryBuyFloorTile(out _));
             view.RebuildFloor28();
             yield return null; yield return null;
-            Assert.IsTrue(view.EnterBaronMode()); view.BaronGoToWarehouse();
+            view.BaronGoToWarehouse();
             for (float t = 0; t < 25f && !view.BaronBox.Carrying; t += Time.deltaTime) yield return null;
             Assert.IsTrue(view.BaronBox.Carrying, $"the Baron never got a box; he stands at {view.BaronPosition}");
         }

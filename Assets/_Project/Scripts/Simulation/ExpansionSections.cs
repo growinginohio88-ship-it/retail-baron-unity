@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace RetailBaron.Simulation
 {
@@ -7,7 +8,8 @@ namespace RetailBaron.Simulation
     /// RB-2.8.2 Phase 2 — selectable store expansion (Mark: mirror Supermarket
     /// Tycoon's layout logic in original Baron Deco art; no copied assets).
     ///
-    /// The plot around the starter store is five named land parcels. The player
+    /// The plot around the starter store is nine named land parcels: four small
+    /// ones for the corner plot, then five large ones (WO-05). The player
     /// CHOOSES which parcel to buy next (build tray card or the gold pad at the
     /// store edge), previews its exact footprint outlined on the ground, sees
     /// the cost and unlocks, confirms, and the walls/floor extend into it —
@@ -24,8 +26,8 @@ namespace RetailBaron.Simulation
     ///    parcel then adds no more floor (the preview says so plainly) but its
     ///    fixture/customer unlocks are permanent. Buying early buys the space
     ///    when it matters; nothing ever shrinks and no fixture is stranded.
-    ///  • The front edge never moves: the storefront, sidewalk and parking lot
-    ///    keep their street line at every size (the facade widens instead).
+    ///  • The front edge moves only for the Front Porch, one metre; the storefront,
+    ///    sidewalk and parking lot all follow the footprint's street line.
     ///  • The west side is the delivery side (warehouse closet + delivery
     ///    door), so the west parcel is a shallow nook; the open land is east,
     ///    which is why the grand halls run that way. The grid was widened
@@ -36,12 +38,14 @@ namespace RetailBaron.Simulation
     /// ~$163, rank 2 at $750): the West Nook at $450 lands after a few good
     /// days; Back Hall $650 and East Wing $900 bracket the first rank-up;
     /// East II $3,500 sits between ranks 3–4; the Grand East Hall $12,000 is
-    /// aspirational, between ranks 4–5. Every parcel also grants +2 fixture
-    /// slots and +2 customer capacity, permanently.
+    /// aspirational, between ranks 4–5. Every large parcel also grants +2
+    /// fixture slots and +2 customers, permanently; the small ones ($280-$340) +1 each.
     ///
     /// Pure C# — EditMode tested (Expansion282Tests).
     /// </summary>
-    public enum SectionId { WestNook = 0, BackHall = 1, EastWing = 2, EastWingII = 3, GrandEastHall = 4 }
+    public enum SectionId { WestNook = 0, BackHall = 1, EastWing = 2, EastWingII = 3, GrandEastHall = 4,
+        // WO-05: the small parcels around the corner plot. Values are save bits: only append.
+        SideBay = 5, BackRoom = 6, EastBay = 7, FrontPorch = 8 }
 
     public sealed class SectionDef
     {
@@ -51,10 +55,13 @@ namespace RetailBaron.Simulation
         public int cost;
         public SectionId? prerequisite;
         /// <summary>Which footprint edge this parcel pushes, and to what fixed land line.</summary>
-        public char edge;        // 'W' minX, 'E' maxX, 'B' minZ (back)
+        public char edge;        // 'W' minX, 'E' maxX, 'B' minZ (back), 'F' maxZ (street)
         public float edgeLine;
         public int fixtureBonus = 2;
         public int customerBonus = 2;
+        /// <summary>A starter parcel, no longer offered once the store outgrows its line.</summary>
+        public bool small;
+        public string Perks => $"+{fixtureBonus} fixture slot{(fixtureBonus == 1 ? "" : "s")} · +{customerBonus} customer{(customerBonus == 1 ? "" : "s")}";
     }
 
     /// <summary>The store footprint rectangle in world metres. The one shape
@@ -76,7 +83,7 @@ namespace RetailBaron.Simulation
 
     public static class ExpansionSections
     {
-        public const int Count = 5;
+        public const int Count = 9;
 
         public static readonly SectionDef[] Defs =
         {
@@ -95,9 +102,24 @@ namespace RetailBaron.Simulation
             new SectionDef { id = SectionId.GrandEastHall, name = "Grand East Hall", cost = 12000,
                 blurb = "The whole east plot: a grand hall worthy of the Baron.",
                 edge = 'E', edgeLine = 14.5f, prerequisite = SectionId.EastWingII },
+            new SectionDef { id = SectionId.SideBay, name = "Side Bay", cost = 320, small = true, fixtureBonus = 1, customerBonus = 1,
+                blurb = "Two metres on the west side: room for one more aisle.",
+                edge = 'W', edgeLine = -6.5f },
+            new SectionDef { id = SectionId.BackRoom, name = "Back Room", cost = 300, small = true, fixtureBonus = 1, customerBonus = 1,
+                blurb = "Two metres off the back: a new row of shelves.",
+                edge = 'B', edgeLine = -7.25f },
+            new SectionDef { id = SectionId.EastBay, name = "East Bay", cost = 340, small = true, fixtureBonus = 1, customerBonus = 1,
+                blurb = "Two metres to the east, toward the open land.",
+                edge = 'E', edgeLine = 6.5f },
+            new SectionDef { id = SectionId.FrontPorch, name = "Front Porch", cost = 280, small = true, fixtureBonus = 1, customerBonus = 1,
+                blurb = "Bring the shopfront forward for a roomier entrance.",
+                edge = 'F', edgeLine = 4.75f },
         };
 
         public static SectionDef Def(SectionId id) => Defs[(int)id];
+        /// <summary>Every parcel, cheapest first: the order players are offered them.</summary>
+        public static readonly SectionDef[] ByPrice = Defs.OrderBy(d => d.cost).ToArray();
+        public static IEnumerable<SectionDef> OwnedDefs(int mask) => Defs.Where(d => Owned(mask, d.id));
         public static bool Owned(int mask, SectionId id) => (mask & (1 << (int)id)) != 0;
         public static int OwnedCount(int mask)
         { int n = 0; for (int i = 0; i < Count; i++) if (Owned(mask, (SectionId)i)) n++; return n; }
@@ -124,6 +146,7 @@ namespace RetailBaron.Simulation
                 var d = Defs[i];
                 if (d.edge == 'W') r.MinX = Math.Min(r.MinX, d.edgeLine);
                 else if (d.edge == 'E') r.MaxX = Math.Max(r.MaxX, d.edgeLine);
+                else if (d.edge == 'F') r.MaxZ = Math.Max(r.MaxZ, d.edgeLine);
                 else r.MinZ = Math.Min(r.MinZ, d.edgeLine);
             }
             return r;
@@ -138,6 +161,7 @@ namespace RetailBaron.Simulation
             var next = RectFor(effectiveFloorSize, mask | (1 << (int)id));
             if (next.MinX < now.MinX) return new FootprintRect(next.MinX, now.MinX, next.MinZ, next.MaxZ);
             if (next.MaxX > now.MaxX) return new FootprintRect(now.MaxX, next.MaxX, next.MinZ, next.MaxZ);
+            if (next.MaxZ > now.MaxZ) return new FootprintRect(next.MinX, next.MaxX, now.MaxZ, next.MaxZ);
             if (next.MinZ < now.MinZ) return new FootprintRect(next.MinX, next.MaxX, next.MinZ, now.MinZ);
             return new FootprintRect(now.MaxX, now.MaxX, now.MinZ, now.MaxZ); // zero area
         }

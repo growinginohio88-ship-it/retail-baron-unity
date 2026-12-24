@@ -379,7 +379,7 @@ namespace RetailBaron.Store
 
             // Closet anchored to the tier corner, NOT the rect: buying the
             // West Nook / Back Hall grows floor around it, never moves it.
-            BuildStockroom(-tier.floorSize * 0.75f + 1.5f, tier.floorSize / 2f);
+            BuildStockroom(-_sim.BaseFloorSize * 0.75f + 1.5f, _sim.BaseFloorSize / 2f);
 
             RefreshDecorViews();
             ApplyStaffDressing();
@@ -1263,13 +1263,30 @@ namespace RetailBaron.Store
             return car;
         }
 
+        const float CarSpeed = 10f;
+        public Transform CarOf(Customer c) => _cars.TryGetValue(c, out var e) && e.car != null ? e.car.transform : null;
+
         void OnCustomerArrivedView(Customer c)
         {
             if (_root == null || _sim == null) return;
             // Phase 3: the SIM allocated the bay (or none — a walk-in from
             // the sidewalk/crosswalk). The view never invents capacity; a
             // full lot already turned the car away in the sim.
-            if (!c.ArrivedByCar || c.BayIndex < 0) return;
+            float front = _sim.Footprint.MaxZ;
+            float door = _sim.Layout.DoorPos(_sim.TierDef).x;
+            if (!c.ArrivedByCar || c.BayIndex < 0)
+            {
+                // Neighbours come up the pavement from either side.
+                float side = c.Look % 2 == 0 ? 1f : -1f;
+                float paveX = _sim.Footprint.CentreX + side * (_sim.Footprint.Width / 2f + 3.2f);
+                c.WalkInFrom(0f, new Vec2(paveX, front + 8.5f), new Vec2(paveX, front + 2.9f), new Vec2(door, front + 2.9f));
+                return;
+            }
+            // Stay in the car until it has parked, step out beside it, then round its nose to the door.
+            float bayX = BayX(c.BayIndex);
+            float drive = (new Vector2(13.5f - bayX, 2.2f).magnitude + 2.7f) / CarSpeed + 0.4f;
+            c.WalkInFrom(drive, new Vec2(bayX + 1.1f, front + 6.9f), new Vec2(bayX + 0.9f, front + 4.9f),
+                new Vec2(bayX + 0.4f, front + 3.4f), new Vec2(door, front + 2.9f));
             var car = MakeCar(c.Look);
             if (c.IsVip)
             {
@@ -1315,7 +1332,7 @@ namespace RetailBaron.Store
                     var target = car.transform.localPosition.z > frontZ + 9.7f
                         && Mathf.Abs(car.transform.localPosition.x - BayX(bay)) > 0.4f ? mouth : bayPos;
                     var before = car.transform.localPosition;
-                    car.transform.localPosition = Vector3.MoveTowards(before, target, dt * 7f);
+                    car.transform.localPosition = Vector3.MoveTowards(before, target, dt * CarSpeed);
                     FaceMove(car, car.transform.localPosition - before);
                     if (Vector3.Distance(car.transform.localPosition, bayPos) < 0.05f)
                     {
@@ -1383,6 +1400,13 @@ namespace RetailBaron.Store
         void DressShelf(Shelf s, ShelfView v)
         {
             if (art == null) return;
+            // Goods tell the story: the low-poly shelf carries no sign, name plate or
+            // filler produce in front of its stock. What you see is what is on it.
+            if (UseLowPoly)
+            {
+                BlobShadow(v.root.transform, new Vector3(0, 0.012f, 0), 2.15f, 1.05f);
+                return;
+            }
             // Hanging department sign over the shelf (moves and turns with it).
             // Match the assigned product's actual department when stocked so
             // Electronics / Household / Garden shelves never display Fresh Market produce signs.

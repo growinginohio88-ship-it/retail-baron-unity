@@ -820,6 +820,9 @@ namespace RetailBaron.Simulation
             reason = null;
             if (HasRegister) { reason = "You already have a cash register — move it in Build, or add another till at Rank 2."; return false; }
             int cost = FixtureCost(FixtureKind.CashRegister);
+            // The first till can never lock a new player out: having spent the
+            // opening stake on shelves and stock, they pay what they have left.
+            if (!SetupDone) cost = (int)Math.Min(cost, Math.Floor(Math.Max(0, Cash)));
             if (Cash < cost) { reason = "Not enough cash for a Cash Register ($" + cost + ")."; return false; }
             double before = Cash;
             Cash = RoundMoney(Cash - cost);
@@ -931,6 +934,8 @@ namespace RetailBaron.Simulation
         {
             var s = new StoreSimulation(e, rng);
             s.SetupDone = false;
+            s.Sandbox.CornerPlot = true; // WO-05: a small shop with land to grow into
+            s.RefreshGridFloor();
             s.HasRegister = false;
             s.RegisterPlaced = false;
             s.StoreOpen = false;
@@ -1174,11 +1179,12 @@ namespace RetailBaron.Simulation
         void TickReputation(float dt)
         {
             Rep = Math.Max(0, Math.Min(100, Rep + RepDriftPerSec * dt));
+            FadeRepMemory(dt);
             _repClock += dt;
             if (_repClock >= 5f) { RepTrend = Rep - _repSnapshot; _repSnapshot = Rep; _repClock = 0; }
         }
         public int MaxCustomersNow => TierDef.maxCustomers + SectionCustomerBonus + (Rushing ? E.rush.extraCustomers : 0); // + parcels (Phase 2)
-        public float ScanTime => E.cashierScanTime / (1 + E.trainingSpeedStep * Upg[UpgradeId.Training]);
+        public float ScanTime => E.cashierScanTime / (1 + E.trainingSpeedStep * Upg[UpgradeId.Training]) / RegisterSpeed;
         float RepMult => E.repTrafficFloor + (1 - E.repTrafficFloor) * (Rep / 100f);
         /// <summary>RB-2.8.2 Phase 3: seconds between arrival ATTEMPTS, from
         /// the one demand curve (DemandNow) — parking capacity then decides
@@ -1299,15 +1305,17 @@ namespace RetailBaron.Simulation
 
             if (StoreOpen) TickReputation(dt);
 
+            TickBaronTill(dt);
             UpdateCashiers(dt);
             UpdateStockers(dt);
             UpdateCustomers(dt);
+            TickMoods(dt);
             TickRivals(dt);
 
             // RB-W3: staff life (shift XP, morale, quality decay) and the manager's
             // automations run on open-store time, after the staff have done their work
             // (CleaningStockers is final for this tick, so cleaning never double-counts).
-            if (StoreOpen) { TickStaff(dt); TickManager(dt); }
+            if (StoreOpen) { TickStaff(dt); TickManager(dt); TickManagerPricing(dt); }
             TickPhase3(dt); // janitors patrol/clean; milestones pay out
 
             // RB-U04: warehouse deliveries advance on the flagship's clock only; operating
@@ -1652,9 +1660,9 @@ namespace RetailBaron.Simulation
         /// doorway either) but stays walkable in BlockedGrid, so BFS routes
         /// through the 1.1 m doorway instead of through the partitions.
         /// </summary>
-        internal List<(int, int)> ClosetCells()
+        public List<(int, int)> ClosetCells()
         {
-            float fs = TierDef.floorSize;
+            float fs = BaseFloorSize;
             var origin = WarehouseState.ClosetOrigin(fs);
             float x1 = origin.x + WarehouseState.ClosetWidthFor(Warehouse.Level);
             float z1 = origin.z + WarehouseState.ClosetDepthFor(Warehouse.Level);
@@ -1669,8 +1677,13 @@ namespace RetailBaron.Simulation
 
         /// <summary>The grid column the closet doorway opens through.</summary>
         internal int ClosetDoorColumn() =>
-            LayoutGrid.CellX(WarehouseState.ClosetOrigin(TierDef.floorSize).x + WarehouseState.ClosetDoorCentreU);
+            LayoutGrid.CellX(WarehouseState.ClosetOrigin(BaseFloorSize).x + WarehouseState.ClosetDoorCentreU);
 
+        /// <summary>The one cell in front of the stockroom doorway. Nothing may stand on it and
+        /// it must stay reachable: walled in, the Baron could never fetch stock again (WO-05).</summary>
+        public (int, int) ClosetDoorstep() => (ClosetDoorColumn(), ClosetCells().Max(c => c.Item2) + 1);
+
+        const string DoorstepPlacementReason = "That blocks the stockroom door.";
         const string ClosetPlacementReason = "That spot is inside the warehouse closet.";
 
         /// <summary>Player-facing refusal when a candidate footprint touches the
@@ -1680,8 +1693,10 @@ namespace RetailBaron.Simulation
         {
             var closet = ClosetCells();
             if (closet.Count == 0) return null;
+            var doorstep = ClosetDoorstep();
             foreach (var c in candidateCells)
                 if (closet.Contains(c)) return ClosetPlacementReason;
+                else if (c == doorstep) return DoorstepPlacementReason;
             return null;
         }
 
@@ -1708,7 +1723,7 @@ namespace RetailBaron.Simulation
 
         List<(int, int)> AllStandCells(Shelf extra = null, Shelf exclude = null)
         {
-            var list = new List<(int, int)>();
+            var list = new List<(int, int)> { ClosetDoorstep() };
             foreach (var s in Shelves)
             {
                 if (s == exclude) continue;
@@ -1813,16 +1828,12 @@ namespace RetailBaron.Simulation
 
         /// <summary>Why the store can't open yet, or null when it can.
         /// RB-2.8.1: ONE opening order, the same order OpeningFlow teaches —
-        /// register, then shelf, then goods, then stock, then open. The
-        /// register leads because its queue band shapes the whole floor
-        /// (shelves placed first can wall off the till line), and because
-        /// without it nothing can be sold. Mark's #19 ruling (a shelf must be
+        /// shelf, then goods, then stock, then the register, then open (WO-03:
+        /// the shelf comes first, because filling one is what the game is about). Mark's #19 ruling (a shelf must be
         /// placed before it can be restocked) is preserved inside the order:
         /// stock still only ever lands on a placed shelf.</summary>
         public string OpenBlockReason()
         {
-            if (!HasRegister) return "Buy a cash register in Build first — shoppers need somewhere to pay.";
-            if (!RegisterPlaced) return "Place your cash register where you want it (Build) before opening.";
             if (!SetupDone)
             {
                 // Guided sandbox setup: at least one fixture placed, stocked with
@@ -1836,6 +1847,8 @@ namespace RetailBaron.Simulation
                         ? "Carry stock from the warehouse closet to your shelf."
                         : "Order stock for your shelf — it arrives on the warehouse closet's back shelf.";
             }
+            if (!HasRegister) return "Buy a cash register in Build first — shoppers need somewhere to pay.";
+            if (!RegisterPlaced) return "Place your cash register where you want it (Build) before opening.";
             if (Shelves.Any(s => !s.Placed)) return "Every shelf needs a spot on the floor first.";
             return ValidateLayout();
         }
@@ -1886,11 +1899,16 @@ namespace RetailBaron.Simulation
             return _blocked;
         }
 
-        /// <summary>Where a shopper stands to use this shelf (centre of its stand cells).</summary>
+        /// <summary>Where a shopper stands to use this shelf: the centre of its open stand
+        /// cells. A neighbour may cover one of the two; nobody is sent into its side.</summary>
         public Vec2 StandPos(Shelf s)
         {
             float x = 0, z = 0; int n = 0;
-            foreach (var c in LayoutGrid.StandCells(s.GridX, s.GridZ, s.Rot)) { x += LayoutGrid.CentreX(c.Item1); z += LayoutGrid.CentreZ(c.Item2); n++; }
+            var blocked = BlockedGrid();
+            foreach (var c in LayoutGrid.StandCells(s.GridX, s.GridZ, s.Rot))
+                if (Layout.Grid.Walkable(blocked, c.Item1, c.Item2)) { x += LayoutGrid.CentreX(c.Item1); z += LayoutGrid.CentreZ(c.Item2); n++; }
+            if (n == 0)
+                foreach (var c in LayoutGrid.StandCells(s.GridX, s.GridZ, s.Rot)) { x += LayoutGrid.CentreX(c.Item1); z += LayoutGrid.CentreZ(c.Item2); n++; }
             return n == 0 ? s.Position : new Vec2(x / n, z / n);
         }
 
@@ -2092,7 +2110,7 @@ namespace RetailBaron.Simulation
         /// tray, still owned and still stocked). Everything else stays put.</summary>
         internal void ClearStockroomGround()
         {
-            var room = new HashSet<(int, int)>(ClosetCells());
+            var room = new HashSet<(int, int)>(ClosetCells()) { ClosetDoorstep() };
             foreach (var s in Shelves)
                 if (s.Placed && LayoutGrid.Footprint(s.GridX, s.GridZ, s.Rot).Any(room.Contains)
                     && !MoveToNearest(s.GridX, s.GridZ, (x, z) => TryPlaceShelf(s, x, z, s.Rot, out _))) UnplaceShelf(s);
@@ -2527,7 +2545,8 @@ namespace RetailBaron.Simulation
             // archetype from the pinned weights.
             bool thief = forceThief || (ThiefEligible && _rng.Next() < ThiefChance);
             if (thief) c.IsThief = true;
-            else c.Archetype = ArchetypeForRoll(_rng.Next());
+            else c.Archetype = ProfileForRoll(_rng.Next());
+            c.Mood = 65f + Rep * 0.15f; // a loved store starts people off happier
 
             // Phase 3: arrival mode + party. A car party parks (bay held
             // until they leave); driver + passengers shop together, so a
@@ -2583,6 +2602,8 @@ namespace RetailBaron.Simulation
                 case ShopperArchetype.Family: c.SpeedMult = 0.9f; c.PatienceMult = 1.3f; cap = BasketCapacity + 1; break;
                 case ShopperArchetype.Hurried: c.SpeedMult = 1.35f; c.PatienceMult = 0.6f; cap = Math.Min(2, BasketCapacity); break;
                 case ShopperArchetype.BigSpender: c.SpeedMult = 1.0f; c.PatienceMult = 1.2f; cap = BasketCapacity; break;
+                case ShopperArchetype.BargainHunter: c.PatienceMult = 1.1f; cap = BasketCapacity + (FootfallDemand >= 1f ? 1 : 0); break;
+                case ShopperArchetype.Picky: c.SpeedMult = 0.9f; break;
             }
             cap += (c.PartySize - 1) + (c.IsVip ? 2 : 0); // Phase 3: parties and VIPs shop bigger
             int maxItems = Math.Min(cap, placed.Count);
@@ -2659,7 +2680,7 @@ namespace RetailBaron.Simulation
         /// instead of the empty route reading as instant arrival.</summary>
         bool SendTo(Customer c, Vec2 pos, CustomerNext next)
         {
-            c.Route = Layout.Route(BlockedGrid(), c.Position, pos);
+            c.Route = Layout.Route(BlockedGrid(), c.Outside ? c.Approach[c.Approach.Count - 1] : c.Position, pos); // outdoors: plan from the door
             c.Phase = CustomerPhase.Walk;
             c.Next = next;
             return c.Route.Count > 0;
@@ -2669,6 +2690,7 @@ namespace RetailBaron.Simulation
         {
             // RB-2.8.1: an unreachable shelf is skipped, not walked through —
             // try the rest of the list, then queue/leave/flee as usual.
+            ShortenListIfUnhappy(c);
             while (c.Targets.Count > 0)
             {
                 c.Current = c.Targets[0];
@@ -2682,7 +2704,11 @@ namespace RetailBaron.Simulation
                 if (!SendTo(c, Layout.QueueSlotPosFromCheckout(Queue.Count - 1), CustomerNext.Queue))
                     Walkout(c); // the till line is sealed off: give up like a patience walkout (loss + Rep booked)
             }
-            else Leave(c);
+            else
+            {
+                if (BandFor(c) >= MoodBand.Annoyed) MoveRep(-0.5f, RepCause.EmptyHanded);
+                Leave(c);
+            }
         }
 
         void Leave(Customer c)
@@ -2693,6 +2719,7 @@ namespace RetailBaron.Simulation
             MaybeMessFromVisit(c); // Phase 3: sometimes that mess is a visible one on the floor
             Queue.Remove(c);
             foreach (var job in CashierJobs) if (job.Customer == c) { job.Customer = null; job.T = 0; }
+            if (_baronJob.Customer == c) { _baronJob.Customer = null; _baronJob.T = 0; }
             // RB-2.8.1: no route to the door (layout sealed around them) —
             // despawn rather than stall in the store forever. Sale/loss
             // accounting already happened in Checkout/Walkout before Leave.
@@ -2718,11 +2745,20 @@ namespace RetailBaron.Simulation
             return false;
         }
 
+        /// <summary>Brisk outside: parking bays are scarce, so the walk in should not cost the store trade.</summary>
+        public const float OutdoorPace = 1.35f;
+
         void UpdateCustomers(float dt)
         {
             for (int i = Customers.Count - 1; i >= 0; i--)
             {
                 var c = Customers[i];
+                if (c.Outside)
+                {
+                    if (c.InCar) c.ApproachWait -= dt;
+                    else if (WalkStep(ref c.Position, ref c.Heading, c.Approach, E.walkSpeed * OutdoorPace, dt)) c.Approach = null;
+                    continue;
+                }
                 switch (c.Phase)
                 {
                     case CustomerPhase.Walk:
@@ -2761,11 +2797,14 @@ namespace RetailBaron.Simulation
                         {
                             var s = c.Current;
                             if (!s.Placed || s.Product == null) { NextTarget(c); break; } // shelf was lifted into the tray mid-visit
+                            if (s.Stock > 0 && BalksAtPrice(c, s)) { NextTarget(c); break; }
                             if (s.Stock > 0)
                             {
                                 double beforeCost = c.BagCost;
                                 c.BagCost = RoundMoney(c.BagCost + s.TakeOne());
                                 c.Items++;
+                                NotePicked(s.Product);
+                                Please(c, c.Archetype == ShopperArchetype.Picky && s.Fill >= 0.6f ? 8f : 3f);
                                 c.BagValue += PriceOf(s.Product);
                                 // RB-W4: a thief's grab is remembered per shelf, so a catch can put it back.
                                 c.Loot.Add((s, s.Product.id, RoundMoney(c.BagCost - beforeCost)));
@@ -2774,7 +2813,7 @@ namespace RetailBaron.Simulation
                             }
                             else
                             {
-                                Rep = Math.Max(0, Rep - E.repLossEmptyShelf);
+                                if (!c.IsThief) { MoveRep(-E.repLossEmptyShelf, RepCause.EmptyShelf); Sour(c, EmptyShelfSting(c.Archetype), MoodReason.EmptyShelf); }
                                 Stats.Soldouts++;
                                 OnSoldOut?.Invoke(c, s);
                             }
@@ -2806,7 +2845,8 @@ namespace RetailBaron.Simulation
         {
             Operations.RecordStockLoss(c.BagCost); // the goods in the bag leave unpaid
             c.Loot.Clear(); // Resolved goods must not be returned by a later save.
-            Rep = Math.Max(0, Rep - E.repLossWalkout);
+            MoveRep(-E.repLossWalkout, RepCause.Walkout);
+            c.Reason = MoodReason.Wait;
             Stats.Walkouts++;
             c.Angry = true;
             OnWalkout?.Invoke(c);
@@ -2822,13 +2862,16 @@ namespace RetailBaron.Simulation
                 ComboTimer = E.comboWindow;
                 earned = (int)Math.Round(c.BagValue * Combo);
             }
+            // WO-08: a picky shopper who found everything just so pays a little over.
+            if (c.Archetype == ShopperArchetype.Picky && c.Mood >= 80f) earned = (int)Math.Round(earned * 1.1);
             Cash += earned;
             Earned += earned;
             Operations.RecordSale(earned, c.BagCost);
             c.Loot.Clear(); // The customer owns these goods after checkout.
             Served++;
-            if (c.IsVip) { VipServed++; Rep = Math.Min(100, Rep + 1f); } // a happy VIP tells the town
-            Rep = Math.Min(100, Rep + E.repGainPerCheckout);
+            if (c.IsVip) { VipServed++; MoveRep(1f, RepCause.Vip); } // a happy VIP tells the town
+            // Annoyed shoppers pay, but have nothing nice to say.
+            MoveRep(c.Mood >= 45f ? E.repGainPerCheckout : 0f, RepCause.HappySale);
             OnSale?.Invoke(c, earned, manual);
             Leave(c);
             AdvanceGoals();

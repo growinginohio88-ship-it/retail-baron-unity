@@ -138,7 +138,7 @@ namespace RetailBaron.Tests.PlayMode
 
             // ---- Stage a believable mid-game store through sim verbs.
             Sim.Cash = 80000;
-            Sim.Tier = 6;
+            Sim.Tier = 6; Sim.RefreshGridFloor();
             Assert.IsTrue(Sim.TryBuyRegister(out var why), why);
             bool tillPlaced = false;
             for (int cx = 0; cx < LayoutGrid.Width && !tillPlaced; cx++)

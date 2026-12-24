@@ -25,7 +25,7 @@ namespace RetailBaron.Store
         public float CameraZoom => _zoomTarget;
         public Vector2 CameraPan => _panTarget;
 
-        public void ResetCameraView() { _panTarget = Vector2.zero; _zoomTarget = 1f; ExteriorView = false; } // front wall fades by zoom (Phase 2)
+        public void ResetCameraView() { _cameraFollows = false; _panTarget = Vector2.zero; _zoomTarget = 1f; ExteriorView = false; } // front wall fades by zoom (Phase 2)
 
         // Exterior (Front) view: a fixed framing of the storefront, parking lot and sign.
         public bool ExteriorView { get; private set; }
@@ -87,21 +87,12 @@ namespace RetailBaron.Store
         {
             if (CameraLocked || !_camBaseSet) return;
             if (ExteriorView) { ApplyExteriorCamera(); return; }
-            // RB-2.8.1 (movement): Baron-mode follow is a DEAD ZONE, not a
-            // re-centre. FollowBaronCamera (StoreViewBaron.cs) pins the pan
-            // target to the Baron every frame, so while dragging him the floor
-            // point under a held finger kept shifting as the camera chased
-            // him — he walked toward a moving target and the input felt like
-            // it was fighting back. Here the target is recomputed from the
-            // CURRENT pan: the camera only moves once the Baron (plus a small
-            // heading lead) leaves a central box, and then only by the excess.
-            // A held finger therefore keeps pointing at the same floor spot,
-            // nearby shelves stay framed, and the player's zoom is untouched.
-            // (StepRig runs before BaronModeFrame in Update, so this target
-            // is the one that gets stepped; FollowBaronCamera's value is
-            // overwritten here next frame before use.)
-            float rate = 11f;
-            if (BaronMode && _sim != null && _baronAnim != null)
+            // The camera follows a walking Baron through a DEAD ZONE: it only
+            // moves once he leaves a central box, and then only by the excess.
+            // At the default framing the whole floor is in view, so it stays
+            // still; a player pan hands the camera back until the next order.
+            const float rate = 11f;
+            if (_cameraFollows && _zoomTarget > 1.05f && _sim != null && _baronAnim != null && !LayoutMode)
             {
                 var bp = BaronPosition;
                 var lead = Vector2.zero;
@@ -109,7 +100,6 @@ namespace RetailBaron.Store
                     lead = new Vector2(Mathf.Sin(_baronHeading), Mathf.Cos(_baronHeading)) * 0.45f;
                 _panTarget = BaronFollowPan(_pan, new Vector2(bp.x, bp.z) + lead,
                     new Vector2(_camBaseTarget.x, _camBaseTarget.z), _zoomTarget, Mathf.Max(_sim.Footprint.Width, _sim.Footprint.Depth));
-                rate = 11f; // RB-2.8.2: same rate as the normal rig — the dead zone absorbs jitter, a slower glide only added perceived lag once he left the box
             }
             float k = 1f - Mathf.Exp(-rate * Time.deltaTime);
             var np = Vector2.Lerp(_pan, _panTarget, k);
@@ -190,7 +180,7 @@ namespace RetailBaron.Store
         public void SetLayoutMode(bool on)
         {
             LayoutMode = on;
-            if (!on) { CancelGhost(); SelectedShelf = null; _dragShelf = null; }
+            if (!on) { CancelGhost(); SelectedShelf = null; _dragShelf = null; SetSectionPreview(null); }
             RefreshGridOverlay();
             LayoutVersion++;
         }
@@ -614,11 +604,6 @@ namespace RetailBaron.Store
         void HandleInput()
         {
             StepRig();
-            // BARON HOOK (2.7 workstream 5, #10): in Baron mode the pointer belongs
-            // to the Baron (drag = walk, tap = go/stock — StoreViewBaron.cs polls it
-            // in BaronModeFrame). The camera rig above still steps, so the follow
-            // camera glides; normal pan/tap handling resumes on exit.
-            if (BaronMode) return;
             if (cam == null || _sim == null) return;
             if (!InputEnabled || CameraLocked || ExteriorView) { _pressActive = false; return; }
             var pointer = Pointer.current;
@@ -653,7 +638,9 @@ namespace RetailBaron.Store
                 _pressShelf = null;
                 if (!_pressOverUi)
                 {
-                    if (Time.unscaledTime - _lastTapTime < 0.35f && Vector2.Distance(pos, _lastTapPos) < 60f)
+                    // Double-tap reset is a Build gesture: on the shop floor quick
+                    // taps are orders (ringing up a line), never swallowed.
+                    if (LayoutMode && Time.unscaledTime - _lastTapTime < 0.35f && Vector2.Distance(pos, _lastTapPos) < 60f)
                     { ResetCameraView(); _pressConsumed = true; }
                     else if (LayoutMode) _pressShelf = RaycastShelf(pos);
                 }
@@ -699,6 +686,7 @@ namespace RetailBaron.Store
                     }
                     else
                     {
+                        _cameraFollows = false; // the player has the camera
                         var delta = pos - _lastPos;
                         float dist = Vector3.Distance(cam.transform.position, _camBaseTarget);
                         float wpp = 2f * dist * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad) / Mathf.Max(1, Screen.height);

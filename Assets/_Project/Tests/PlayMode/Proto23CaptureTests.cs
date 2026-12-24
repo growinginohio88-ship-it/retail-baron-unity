@@ -113,7 +113,7 @@ namespace RetailBaron.Tests.PlayMode
             Sim.TryBuyFixture(FixtureKind.CashRegister, out _); // RB-2.8.1: register first (blank canvas)
             BuyAssign(FixtureKind.ProduceTable, "apples");
             BuyAssign(FixtureKind.Fridge, "berries");
-            if (Sim.Tier < 2) Sim.Tier = 2; // RB-2.6 acceptance fix: Frozen Foods (freezer goods) unlocks at Tier 2
+            if (Sim.Tier < 2) { Sim.Tier = 2; Sim.RefreshGridFloor(); } // RB-2.6 acceptance fix: Frozen Foods (freezer goods) unlocks at Tier 2
             BuyAssign(FixtureKind.Fridge, "icecream");
             Assert.IsTrue(Sim.QuickLayout(), "fixtures placed");
             foreach (var sh in Sim.Shelves) if (sh.Placed) Sim.RestockShelf(sh);
@@ -212,7 +212,7 @@ namespace RetailBaron.Tests.PlayMode
             Sim.TryBuyFixture(FixtureKind.CashRegister, out _); // RB-2.8.1: register first (blank canvas)
             BuyAssign(FixtureKind.ProduceTable, "apples");
             BuyAssign(FixtureKind.Fridge, "berries");
-            if (Sim.Tier < 2) Sim.Tier = 2; // RB-2.6 acceptance fix: Frozen Foods (freezer goods) unlocks at Tier 2
+            if (Sim.Tier < 2) { Sim.Tier = 2; Sim.RefreshGridFloor(); } // RB-2.6 acceptance fix: Frozen Foods (freezer goods) unlocks at Tier 2
             BuyAssign(FixtureKind.Fridge, "icecream");
             Assert.IsTrue(Sim.QuickLayout());
             foreach (var sh in Sim.Shelves) if (sh.Placed) Sim.RestockShelf(sh);

@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 
 namespace RetailBaron.Simulation
 {
@@ -18,7 +19,15 @@ namespace RetailBaron.Simulation
         public const int MaxFloorTiles = 12;
         public const double FloorTileBaseCost = 120;
 
-        public float EffectiveFloorSize => TierDef.floorSize + Sandbox.FloorTiles * 0.5f;
+        /// <summary>WO-05: the corner plot a new game opens on, 9 x 9 m. Ten shelves, a
+        /// till and the closet fit at a squeeze; six to eight are comfortable.</summary>
+        public const float CornerPlotSize = 9f;
+
+        /// <summary>The floor this rank comes with, before tiles and parcels. The stockroom
+        /// stands in this square's corner, so everything placing it must read this.</summary>
+        public float BaseFloorSize => Tier == 1 && Sandbox.CornerPlot ? CornerPlotSize : TierDef.floorSize;
+
+        public float EffectiveFloorSize => BaseFloorSize + Sandbox.FloorTiles * 0.5f;
 
         public double FloorTileCost => Sandbox.FloorTiles >= MaxFloorTiles ? 0
             : Math.Round(FloorTileBaseCost * Math.Pow(1.6, Sandbox.FloorTiles));
@@ -58,8 +67,13 @@ namespace RetailBaron.Simulation
         public FootprintRect Footprint => ExpansionSections.RectFor(EffectiveFloorSize, Sandbox.SectionsMask);
         public int SectionsOwned => ExpansionSections.OwnedCount(Sandbox.SectionsMask);
         public bool SectionOwned(SectionId id) => ExpansionSections.Owned(Sandbox.SectionsMask, id);
-        public int SectionFixtureBonus => SectionsOwned * 2;
-        public int SectionCustomerBonus => SectionsOwned * 2;
+        public int SectionFixtureBonus => ExpansionSections.OwnedDefs(Sandbox.SectionsMask).Sum(d => d.fixtureBonus);
+        public int SectionCustomerBonus => ExpansionSections.OwnedDefs(Sandbox.SectionsMask).Sum(d => d.customerBonus);
+
+        /// <summary>A small starter parcel the store has already outgrown: buying it would
+        /// add next to no floor, so it is not offered or sold.</summary>
+        public bool SectionOutgrown(SectionId id) => !SectionOwned(id) && ExpansionSections.Def(id).small
+            && ExpansionSections.GainArea(EffectiveFloorSize, Sandbox.SectionsMask, id) < 5f;
 
         /// <summary>Fired the beat a parcel is bought (view build moment + juice).</summary>
         public event System.Action<SectionId> OnSectionBuilt;
@@ -71,6 +85,7 @@ namespace RetailBaron.Simulation
         {
             var def = ExpansionSections.Def(id);
             if (SectionOwned(id)) return def.name + " is already yours.";
+            if (SectionOutgrown(id)) return "Your store already covers the " + def.name + ".";
             if (def.prerequisite.HasValue && !SectionOwned(def.prerequisite.Value))
                 return "Buy the " + ExpansionSections.Def(def.prerequisite.Value).name + " first — this plot builds onto it.";
             if (Cash < def.cost)
@@ -87,8 +102,8 @@ namespace RetailBaron.Simulation
             float gain = ExpansionSections.GainArea(EffectiveFloorSize, Sandbox.SectionsMask, id);
             var strip = ExpansionSections.GainStrip(EffectiveFloorSize, Sandbox.SectionsMask, id);
             string unlocks = gain > 0.05f
-                ? $"+{gain:0} m² of shop floor · +{def.fixtureBonus} fixture slots · +{def.customerBonus} customers"
-                : $"Your rank already covers this plot · still +{def.fixtureBonus} fixture slots · +{def.customerBonus} customers";
+                ? $"+{gain:0} m² of shop floor · {def.Perks}"
+                : $"Your rank already covers this plot · still {def.Perks}";
             return (gain, strip, unlocks);
         }
 

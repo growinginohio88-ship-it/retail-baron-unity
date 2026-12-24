@@ -43,7 +43,13 @@ namespace RetailBaron.Store.LowPoly
         public static Bounds LocalBounds =>
             new Bounds(new Vector3(0f, Height / 2f, 0f), new Vector3(Width, Height, Depth));
 
-        public static GameObject Build(out Transform register, out Transform cardReader)
+        /// <summary>The Brass Register (tier 1), the shape the fixture is known by.</summary>
+        public static GameObject Build(out Transform register, out Transform cardReader) => Build(1, out register, out cardReader);
+
+        /// <summary>One footprint, three tills (WO-07): 0 = cream mechanical till with
+        /// black keys, 1 = brass and candy-apple red with a receipt printer,
+        /// 2 = the gold-emblem Baron Deluxe.</summary>
+        public static GameObject Build(int tier, out Transform register, out Transform cardReader)
         {
             var root = new GameObject("CheckoutLowPoly");
             var t = root.transform;
@@ -58,9 +64,12 @@ namespace RetailBaron.Store.LowPoly
             var brassLight = LowPolyPalette.Mat(new Color(0.910f, 0.769f, 0.463f)); // #E8C476
             var cream = LowPolyPalette.Mat(new Color(0.953f, 0.898f, 0.784f));      // #F3E5C8
             var walnut = LowPolyPalette.Mat(new Color(0.353f, 0.220f, 0.125f));     // warm walnut
-            var deepGreen = LowPolyPalette.Mat(new Color(0.118f, 0.302f, 0.231f));  // #1E4D3B
-            var deepGreenDark = LowPolyPalette.Mat(new Color(0.071f, 0.196f, 0.149f));
             var charcoal = LowPolyPalette.Mat(LowPolyPalette.Charcoal);
+            bool plain = tier <= 0, deluxe = tier >= 2;
+            // The till's own enamel: cream, candy-apple red, or black under gold.
+            var body = LowPolyPalette.Mat(plain ? new Color(0.90f, 0.84f, 0.70f) : deluxe ? new Color(0.10f, 0.08f, 0.09f) : new Color(0.76f, 0.06f, 0.10f));
+            var bodyDark = LowPolyPalette.Mat(plain ? new Color(0.60f, 0.52f, 0.40f) : deluxe ? new Color(0.17f, 0.05f, 0.07f) : new Color(0.36f, 0.04f, 0.07f));
+            if (plain) brassLight = LowPolyPalette.Mat(new Color(0.80f, 0.76f, 0.66f));
 
             // ---------------- counter ----------------
             // Burgundy body + burgundy top (NOT cream: a pale top is what made
@@ -77,7 +86,7 @@ namespace RetailBaron.Store.LowPoly
                 LowPolyKit.BoxPart(t, "CounterPanelTrim", gold, new Vector3(sx, 0.47f, 0.408f), new Vector3(0.44f, 0.48f, 0.012f));
                 LowPolyKit.BoxPart(t, "CounterPanelInner", maroon, new Vector3(sx, 0.47f, 0.416f), new Vector3(0.38f, 0.42f, 0.012f));
             }
-            LowPolyKit.CrownedCart(t, "CounterCrest", new Vector3(0f, 0.42f, 0.40f), 1.15f, gold);
+            if (!plain) LowPolyKit.CrownedCart(t, "CounterCrest", new Vector3(0f, 0.42f, 0.40f), 1.15f, gold);
             // Baron Deco stepped trim: three brass steps climbing each front corner
             foreach (float sx in new[] { -1f, 1f })
                 for (int i = 0; i < 3; i++)
@@ -85,14 +94,17 @@ namespace RetailBaron.Store.LowPoly
                         new Vector3(sx * (0.92f - i * 0.055f), 0.70f + i * 0.055f, 0.40f),
                         new Vector3(0.05f, 0.045f, 0.02f));
 
-            // conveyor belt on the left half of the top: dark belt, gold rails,
+            // conveyor belt on the left half (a bare wooden counter at tier 0) of the top: dark belt, gold rails,
             // roller bars — goods travel left-to-right toward the register.
-            LowPolyKit.BoxPart(t, "ConveyorBelt", deepGreenDark, new Vector3(-0.60f, 0.962f, 0.02f), new Vector3(0.74f, 0.025f, 0.54f));
-            foreach (float sz in new[] { -0.26f, 0.30f })
-                LowPolyKit.BoxPart(t, "ConveyorRail", gold, new Vector3(-0.60f, 0.975f, sz), new Vector3(0.74f, 0.04f, 0.03f));
-            for (int i = 0; i < 4; i++)
-                SmoothCylPart(t, "ConveyorRoller", LowPolyPalette.Mat(LowPolyPalette.Steel),
-                    new Vector3(-0.88f + i * 0.19f, 0.978f, 0.02f), 0.018f, 0.018f, 0.50f, 8, new Vector3(90f, 0f, 0f));
+            if (!plain)
+            {
+                LowPolyKit.BoxPart(t, "ConveyorBelt", bodyDark, new Vector3(-0.60f, 0.962f, 0.02f), new Vector3(0.74f, 0.025f, 0.54f));
+                foreach (float sz in new[] { -0.26f, 0.30f })
+                    LowPolyKit.BoxPart(t, "ConveyorRail", gold, new Vector3(-0.60f, 0.975f, sz), new Vector3(0.74f, 0.04f, 0.03f));
+                for (int i = 0; i < 4; i++)
+                    SmoothCylPart(t, "ConveyorRoller", LowPolyPalette.Mat(LowPolyPalette.Steel),
+                        new Vector3(-0.88f + i * 0.19f, 0.978f, 0.02f), 0.018f, 0.018f, 0.50f, 8, new Vector3(90f, 0f, 0f));
+            }
             // a paper bag waiting at the bagging end (left rear corner)
             RBoxPart(t, "PaperBag", LowPolyPalette.Mat(LowPolyPalette.WoodLight),
                 new Vector3(-0.84f, 1.09f, -0.28f), new Vector3(0.24f, 0.28f, 0.18f), 0.30f, 2);
@@ -115,7 +127,7 @@ namespace RetailBaron.Store.LowPoly
 
             // cash-drawer base: burgundy body, cream drawer front facing the
             // queue (+Z), gold pull handle, coin slots, keyhole.
-            RBoxPart(rt, "RegisterBase", deepGreen, new Vector3(0f, 0.13f, 0f), new Vector3(0.92f, 0.26f, 0.58f), 0.22f, 3);
+            RBoxPart(rt, "RegisterBase", body, new Vector3(0f, 0.13f, 0f), new Vector3(0.92f, 0.26f, 0.58f), 0.22f, 3);
             RBoxPart(rt, "DrawerFront", gold, new Vector3(0f, 0.125f, 0.29f), new Vector3(0.78f, 0.18f, 0.035f), 0.40f, 2);
             LowPolyKit.BoxPart(rt, "DrawerSlot", LowPolyPalette.BlackMat, new Vector3(0f, 0.228f, 0.298f), new Vector3(0.78f, 0.018f, 0.014f));
             foreach (float cx in new[] { -0.24f, 0f, 0.24f })
@@ -132,7 +144,7 @@ namespace RetailBaron.Store.LowPoly
 
             // side cheeks carrying the key deck + printer housing
             foreach (float sx in new[] { -0.43f, 0.43f })
-                RBoxPart(rt, "RegisterCheek", deepGreenDark, new Vector3(sx, 0.40f, -0.04f), new Vector3(0.07f, 0.34f, 0.52f), 0.35f, 2);
+                RBoxPart(rt, "RegisterCheek", bodyDark, new Vector3(sx, 0.40f, -0.04f), new Vector3(0.07f, 0.34f, 0.52f), 0.35f, 2);
 
             // sloped key deck: rises toward the cashier (-Z), so the chunky
             // keys face up/front and read from the high camera. 5 x 4 keys,
@@ -147,7 +159,8 @@ namespace RetailBaron.Store.LowPoly
                 for (int c = 0; c < 5; c++)
                 {
                     Material keyMat = gold;                                      // brass keys
-                    if (c == 4) keyMat = cream;                                  // TOTAL column
+                    if (plain) keyMat = c == 4 ? maroonLight : charcoal;         // black keys, red TOTAL
+                    else if (c == 4) keyMat = cream;                                  // TOTAL column
                     else if (r == 0 && c == 0) keyMat = maroonLight;             // clear
                     else if (r == 0 && c == 3) keyMat = brassLight;              // card
                     RBoxPart(dt, "Key", keyMat,
@@ -156,34 +169,37 @@ namespace RetailBaron.Store.LowPoly
                 }
 
             // printer housing behind the deck + receipt slot on top
-            RBoxPart(rt, "PrinterHousing", deepGreen, new Vector3(0f, 0.47f, -0.20f), new Vector3(0.84f, 0.28f, 0.18f), 0.25f, 3);
+            RBoxPart(rt, "PrinterHousing", body, new Vector3(0f, 0.47f, -0.20f), new Vector3(0.84f, 0.28f, 0.18f), 0.25f, 3);
             LowPolyKit.BoxPart(rt, "ReceiptSlot", LowPolyPalette.BlackMat, new Vector3(-0.22f, 0.615f, -0.20f), new Vector3(0.26f, 0.015f, 0.05f));
             // gold coin stack + a banknote beside the slot (till dressing)
             for (int i = 0; i < 3; i++)
                 SmoothCylPart(rt, "CoinStack", gold, new Vector3(0.28f, 0.618f + i * 0.014f, -0.20f), 0.045f, 0.045f, 0.013f, 12);
 
-            // receipt paper curling out of the slot: a chain of thin white
-            // strips whose pitch eases over, so it arcs up and flops forward.
-            var receipt = new GameObject("Receipt");
-            receipt.transform.SetParent(rt, false);
-            receipt.transform.localPosition = new Vector3(-0.22f, 0.615f, -0.20f);
-            Vector3 p = Vector3.zero;
-            float[] pitch = { -50f, -28f, -6f, 20f };   // degrees from vertical, curling toward +Z
-            for (int i = 0; i < pitch.Length; i++)
+            if (!plain)
             {
-                float rad = pitch[i] * Mathf.Deg2Rad;
-                var dir = new Vector3(0f, Mathf.Cos(rad), Mathf.Sin(rad));
-                var centre = p + dir * 0.033f;
-                LowPolyKit.BoxPart(receipt.transform, "ReceiptStrip", LowPolyPalette.WhiteMat,
-                    centre, new Vector3(0.20f, 0.07f, 0.008f), new Vector3(pitch[i], 0f, 0f));
-                if (i == 1) // printed lines on the flattest strip
-                    for (int l = 0; l < 3; l++)
-                        LowPolyKit.BoxPart(receipt.transform, "ReceiptLine", LowPolyPalette.Mat(LowPolyPalette.Steel),
-                            centre + new Vector3(0f, -0.02f + l * 0.02f, 0.006f),
-                            new Vector3(0.15f, 0.012f, 0.004f), new Vector3(pitch[i], 0f, 0f));
-                p += dir * 0.065f;
-            }
+                // receipt paper curling out of the slot: a chain of thin white
+                // strips whose pitch eases over, so it arcs up and flops forward.
+                var receipt = new GameObject("Receipt");
+                receipt.transform.SetParent(rt, false);
+                receipt.transform.localPosition = new Vector3(-0.22f, 0.615f, -0.20f);
+                Vector3 p = Vector3.zero;
+                float[] pitch = { -50f, -28f, -6f, 20f };   // degrees from vertical, curling toward +Z
+                for (int i = 0; i < pitch.Length; i++)
+                {
+                    float rad = pitch[i] * Mathf.Deg2Rad;
+                    var dir = new Vector3(0f, Mathf.Cos(rad), Mathf.Sin(rad));
+                    var centre = p + dir * 0.033f;
+                    LowPolyKit.BoxPart(receipt.transform, "ReceiptStrip", LowPolyPalette.WhiteMat,
+                        centre, new Vector3(0.20f, 0.07f, 0.008f), new Vector3(pitch[i], 0f, 0f));
+                    if (i == 1) // printed lines on the flattest strip
+                        for (int l = 0; l < 3; l++)
+                            LowPolyKit.BoxPart(receipt.transform, "ReceiptLine", LowPolyPalette.Mat(LowPolyPalette.Steel),
+                                centre + new Vector3(0f, -0.02f + l * 0.02f, 0.006f),
+                                new Vector3(0.15f, 0.012f, 0.004f), new Vector3(pitch[i], 0f, 0f));
+                    p += dir * 0.065f;
+                }
 
+            }
             // customer display: wide screen on the housing, face toward the
             // queue (+Z), showing a segmented gold total "$12.50".
             var screen = new GameObject("Screen");
@@ -192,7 +208,7 @@ namespace RetailBaron.Store.LowPoly
             screen.transform.localRotation = Quaternion.Euler(-10f, 0f, 0f);
             var st = screen.transform;
             RBoxPart(st, "ScreenFrame", walnut, new Vector3(0f, 0f, 0f), new Vector3(0.72f, 0.30f, 0.065f), 0.30f, 3);
-            LowPolyKit.BoxPart(st, "ScreenFace", deepGreenDark, new Vector3(0f, 0f, 0.033f), new Vector3(0.63f, 0.21f, 0.012f));
+            LowPolyKit.BoxPart(st, "ScreenFace", bodyDark, new Vector3(0f, 0f, 0.033f), new Vector3(0.63f, 0.21f, 0.012f));
             // 2.8.1 QA (frame rb281_05): the total read "02.5" from the
             // queue. The display face points +Z, and a viewer on the +Z
             // side sees local +X on their LEFT — so a left-to-right total
@@ -206,6 +222,17 @@ namespace RetailBaron.Store.LowPoly
             Digit(st, '5', -0.13f, brassLight);
             Digit(st, '0', -0.25f, brassLight);
             register = reg.transform;
+            if (deluxe)
+            {
+                // The Baron's emblem crowns the display, between gold finials.
+                LowPolyKit.CrownedCart(st, "DeluxeEmblem", new Vector3(0f, 0.19f, 0f), 0.55f, gold);
+                RBoxPart(rt, "DeluxeCap", gold, new Vector3(0f, 0.615f, -0.20f), new Vector3(0.88f, 0.03f, 0.20f), 0.3f, 2);
+                foreach (float fx in new[] { -0.41f, 0.41f })
+                    LowPolyKit.Part(rt, "DeluxeFinial", SmoothSphere(0.045f, 10, 6), gold, new Vector3(fx, 0.66f, -0.20f));
+            }
+
+            cardReader = null;
+            if (plain) return root; // cash only
 
             // ---------------- card reader ----------------
             // Front-right corner, facing the queue, card inserted in the top.
@@ -215,7 +242,7 @@ namespace RetailBaron.Store.LowPoly
             reader.transform.localRotation = Quaternion.Euler(0f, 14f, 0f);
             var ct = reader.transform;
             LowPolyKit.BoxPart(ct, "ReaderStand", charcoal, new Vector3(0f, 0.05f, 0f), new Vector3(0.08f, 0.10f, 0.08f));
-            RBoxPart(ct, "ReaderBody", deepGreen, new Vector3(0f, 0.20f, 0f), new Vector3(0.21f, 0.27f, 0.07f), 0.35f, 2, new Vector3(-16f, 0f, 0f));
+            RBoxPart(ct, "ReaderBody", body, new Vector3(0f, 0.20f, 0f), new Vector3(0.21f, 0.27f, 0.07f), 0.35f, 2, new Vector3(-16f, 0f, 0f));
             LowPolyKit.BoxPart(ct, "ReaderScreen", brassLight, new Vector3(0f, 0.245f, 0.040f), new Vector3(0.15f, 0.10f, 0.012f), new Vector3(-16f, 0f, 0f));
             for (int r = 0; r < 2; r++)
                 for (int c = 0; c < 3; c++)

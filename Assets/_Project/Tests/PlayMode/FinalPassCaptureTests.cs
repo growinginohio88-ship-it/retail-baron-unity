@@ -140,7 +140,7 @@ namespace RetailBaron.Tests.PlayMode
             // RB-2.6 acceptance fix: freezer goods now live in the Frozen Foods
             // department (Tier 2), so the stocked-store setup starts at Tier 2;
             // the warehouse is still T1, which is what the stockroom checks pin.
-            Sim.Tier = 2;
+            Sim.Tier = 2; Sim.RefreshGridFloor();
             Sim.Cash = 9000;
             Sim.TryBuyFixture(FixtureKind.CashRegister, out _); // RB-2.8.1: register first (blank canvas)
             BuyAssign(FixtureKind.ProduceTable, "apples");
@@ -179,6 +179,7 @@ namespace RetailBaron.Tests.PlayMode
             Assert.IsNotNull(tidy, "the Tidy pill exists in the HUD (FINAL-2.5 VFX-1)");
             var tidyLabel = tidy.transform.Find("Label")?.GetComponent<Text>(); // the first Text in the pill is its icon
             Assert.IsNotNull(tidyLabel);
+            Sim.Messes.Clear(); // the pill counts real floor messes too, and shoppers drop them at random
             Sim.Cleanliness = 95f;
             yield return new WaitForSecondsRealtime(0.4f);
             StringAssert.StartsWith("Tidy", tidyLabel.text, "a tidy store reads Tidy");

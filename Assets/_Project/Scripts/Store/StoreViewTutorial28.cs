@@ -69,7 +69,7 @@ namespace RetailBaron.Store
                 Ghostify(_ghostBaron28, _ghostBaronMat28);
             }
             // Where the step happens.
-            Vector3 spot = BaronEntrancePos();
+            Vector3 spot = BaronHomePos();
             Shelf firstPlaced = null, firstTray = null;
             foreach (var sh in s.Shelves)
             {
@@ -79,8 +79,8 @@ namespace RetailBaron.Store
             bool wantShelf = false;
             if (step == 1 && firstTray != null) { spot = World(firstTray.Position); wantShelf = true; }
             else if ((step == 2 || step == 3) && firstPlaced != null) spot = World(firstPlaced.Position);
-            else if (step == 4 && _register != null) spot = _register.position;
-            else if (step == 5 && FirstCustomerWorld28(out var cw)) spot = cw;
+            else if ((step == 4 || step == 5) && _register != null) spot = _register.position;
+            else if (step == 6 && FirstCustomerWorld28(out var cw)) spot = cw;
             else if (firstPlaced != null) spot = World(firstPlaced.Position);
 
             _ghostBaron28.SetActive(true);

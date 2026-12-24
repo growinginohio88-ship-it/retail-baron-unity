@@ -86,7 +86,7 @@ namespace RetailBaron.Tests
         [Test]
         public void TutorialCaptionsAreSixWordsOrFewer()
         {
-            Assert.AreEqual(6, HudLayout27.TutorialCaptions.Length, "place → pick → fill → open → first sale, plus the welcome beat");
+            Assert.AreEqual(7, HudLayout27.TutorialCaptions.Length, "place → pick → fill → open → first sale, plus the welcome beat");
             foreach (var caption in HudLayout27.TutorialCaptions)
                 Assert.LessOrEqual(HudLayout27.WordCount(caption), 6, $"caption too wordy: {caption}");
         }
