@@ -1,0 +1,125 @@
+{
+  "project": "Retail Baron",
+  "source_archive": "Full polished package.zip",
+  "source_archive_bytes": 75358528,
+  "source_archive_sha256": "c1c09a45f78b43a27a8826fa97d430f0e014c695e433f9dc4e7096a1eb67983f",
+  "source_package_files": 1079,
+  "unity_asset_files_hashed": 4591,
+  "package_to_unity_status_counts": {
+    "TEXT_METADATA_DRIFT": 10,
+    "EXACT_SHA256_MATCH": 857,
+    "NOT_IN_UNITY_ASSETS": 212
+  },
+  "by_extension": {
+    ".csv": {
+      "total": 10,
+      "match": 0,
+      "text_drift": 10,
+      "missing": 0,
+      "binary_mismatch": 0
+    },
+    ".json": {
+      "total": 25,
+      "match": 25,
+      "text_drift": 0,
+      "missing": 0,
+      "binary_mismatch": 0
+    },
+    ".md": {
+      "total": 14,
+      "match": 14,
+      "text_drift": 0,
+      "missing": 0,
+      "binary_mismatch": 0
+    },
+    ".png": {
+      "total": 470,
+      "match": 386,
+      "text_drift": 0,
+      "missing": 84,
+      "binary_mismatch": 0
+    },
+    ".glb": {
+      "total": 277,
+      "match": 277,
+      "text_drift": 0,
+      "missing": 0,
+      "binary_mismatch": 0
+    },
+    ".py": {
+      "total": 63,
+      "match": 0,
+      "text_drift": 0,
+      "missing": 63,
+      "binary_mismatch": 0
+    },
+    ".html": {
+      "total": 2,
+      "match": 0,
+      "text_drift": 0,
+      "missing": 2,
+      "binary_mismatch": 0
+    },
+    ".ttf": {
+      "total": 10,
+      "match": 10,
+      "text_drift": 0,
+      "missing": 0,
+      "binary_mismatch": 0
+    },
+    ".txt": {
+      "total": 7,
+      "match": 7,
+      "text_drift": 0,
+      "missing": 0,
+      "binary_mismatch": 0
+    },
+    ".svg": {
+      "total": 101,
+      "match": 101,
+      "text_drift": 0,
+      "missing": 0,
+      "binary_mismatch": 0
+    },
+    ".gif": {
+      "total": 9,
+      "match": 0,
+      "text_drift": 0,
+      "missing": 9,
+      "binary_mismatch": 0
+    },
+    ".mp4": {
+      "total": 9,
+      "match": 0,
+      "text_drift": 0,
+      "missing": 9,
+      "binary_mismatch": 0
+    },
+    ".js": {
+      "total": 2,
+      "match": 2,
+      "text_drift": 0,
+      "missing": 0,
+      "binary_mismatch": 0
+    },
+    ".m4a": {
+      "total": 35,
+      "match": 0,
+      "text_drift": 0,
+      "missing": 35,
+      "binary_mismatch": 0
+    },
+    ".ogg": {
+      "total": 45,
+      "match": 35,
+      "text_drift": 0,
+      "missing": 10,
+      "binary_mismatch": 0
+    }
+  },
+  "binary_sha256_mismatches": 0,
+  "exact_sha256_matches": 857,
+  "text_metadata_drift": 10,
+  "package_files_not_in_unity": 212,
+  "note": "This compares each file in the source ZIP to the exact Unity Assets path formed by prefixing Assets/_Project/Art/Drive/. Missing entries are mostly source scripts, previews, test media and alternate audio formats; they are not automatically missing runtime assets."
+}
