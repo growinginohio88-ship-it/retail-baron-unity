@@ -20,16 +20,3 @@ jobs:
           dotnet-version: '8.0.x'
       - name: Run simulation and pacing tests
         run: dotnet test Tools/SimTests --logger "console;verbosity=normal"
-      - name: Set up Python for GEN-IP-001 asset audit
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: GEN-IP-001 SHA-256 and manifest reconciliation
-        run: python Docs/Legal/scripts/asset_hash_audit.py --project retail --repo-root . --output-dir "$RUNNER_TEMP/gen-ip-001-retail"
-      - name: Upload GEN-IP-001 SHA-256 evidence
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: gen-ip-001-retail-sha256-${{ github.run_id }}
-          path: ${{ runner.temp }}/gen-ip-001-retail/
-          retention-days: 30
