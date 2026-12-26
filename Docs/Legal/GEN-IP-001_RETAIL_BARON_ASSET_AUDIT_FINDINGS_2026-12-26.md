@@ -31,7 +31,7 @@ Notable content counts: 1,029 PNG, 277 GLB, 238 MAT, 186 C#, 113 prefab, 101 SVG
 | WO-08 UI kit | 351 file references | 350 files matched; one `mockups/` directory entry is not a file | Readme claims original vector work. No per-file creator/assignment record is included. |
 | WO-07 rival stores | Current work-order folder inventoried | Present in repository | Readme describes original procedural designs and Python sources; individual ownership transfer is not evidenced. |
 | WO-09 effects | Current work-order folder inventoried | Present in repository | Readme describes original procedural effects and source scripts; individual ownership transfer is not evidenced. |
-| WO-10 audio | README says 35 sounds × OGG/M4A plus WAV masters | Current tree has 39 OGG and 5 WAV in WO-10; no M4A files | README claims original synthesis/no samples, but the tracked file set does not match the described deliverable set. |
+| WO-10 audio | 35 runtime sounds, OGG/M4A versions and separate masters | All 35 package OGG runtime files match Unity; 35 M4A alternates are not imported; 35 FLAC masters are listed but absent from the ZIP. Unity also has four extra 281-named OGG files and five WAV files to reconcile. | The README describes WAV masters, while the handoff/master manifest describe separate FLAC masters. Resolve the format and file-set discrepancy; the 10 extra package OGG files are preview/test reels. |
 | B035Audio | 11 OGG files | 11 present | No per-file source/license register was located in the current repository review. |
 | Cast282 manifest | 34 character records; 60 texture names | 0 of 60 texture filenames matched the current tree | The manifest is not reconciled to the actual committed character assets. |
 | Mixamo placeholders | — | 47 `.fbx.meta` files; 0 actual `.fbx` files | Pipeline notes say raw Mixamo FBX and extracted textures are gitignored. The source is intentionally not redistributed, but the project depends on external downloads and terms evidence. |
@@ -67,7 +67,7 @@ The repository has **12 TTF font files**. All 10 TTF files in the Full polished 
 
 1. **1,143 content files** in the ledger still lack a per-file source or license record. Group-level work-order/source documentation exists for some of these files, but it is not a signed assignment or complete file-level chain of title.
 2. **246 character-pipeline files** need exact source lineage and Mixamo/MPFB terms review. The missing FBX/textures are an intentional non-redistribution boundary, but the project still needs a reproducible and auditable source record.
-3. **44 WO-10 audio files** have a broad original-synthesis claim, but the README and current file set do not reconcile. **11 B035Audio OGG files** lack a source/license register.
+3. WO-10 still needs reconciliation: four 281-named OGG variants and five WAV files in Unity are outside the 35-file runtime set; the 35 FLAC masters listed in the manifest were not found; the README says WAV masters while the handoff says FLAC. **11 B035Audio OGG files** lack a source/license register.
 4. **350 WO-08 UI files** have an original-vector claim, not a signed creator assignment.
 5. **83 WO-07/WO-09 files** have original/procedural claims and source scripts, but no contributor assignment schedule.
 6. The 1,112-row POLISH_AAA manifest is now reconciled to the Drive source ZIP and Unity tree. The 10 text metadata differences need a canonical-version decision; the 212 excluded source/preview/alternate-format files should remain documented as non-runtime exclusions. The 35 FLAC masters need to be located and hashed separately.
@@ -80,7 +80,7 @@ The repository has **12 TTF font files**. All 10 TTF files in the Full polished 
 - Locate the 35 separate FLAC masters, calculate SHA-256, and store them with the source package; if they no longer exist, document that fact and retain the OGG runtime masters.
 - Preserve the Full polished package archive checksum and per-file SHA-256 inventory. Add the 63 generator scripts to a versioned source location if they are still needed for reproducibility; they are not Unity runtime files.
 - Create one current source/license record for each runtime asset and link each file to the exact source script, creator, acquisition/creation date, provider terms or third-party license.
-- Reconcile the 39 WO-10 OGG and 5 WAV files against the stated 35-sound deliverable; identify the 4 alternate versions and determine whether M4A files are missing or intentionally not shipped.
+- Reconcile the 35 runtime OGG files, four extra 281-named OGG variants, five WAV files, 35 M4A alternates and 35 separately listed FLAC masters; confirm which master format is authoritative and retain source masters.
 - Create a separate provenance/license register for all 11 B035Audio files.
 - Reconcile all 34 Cast282 records and 60 texture references to actual committed files; retain official Mixamo terms and download evidence without redistributing prohibited source downloads.
 - Verify all font versions and bundled OFL notices.
