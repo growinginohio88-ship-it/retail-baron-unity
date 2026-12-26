@@ -46,7 +46,7 @@ Notable content counts: 1,029 PNG, 277 GLB, 238 MAT, 186 C#, 113 prefab, 101 SVG
 
 ## Audio
 
-- The WO-10 README states that 35 sounds were synthesized from scratch, with OGG and M4A versions plus 24-bit WAV masters. The current repository contains **39 OGG and 5 WAV** in the WO-10 folder, and no M4A. There are also **11 separate OGG files** under `Assets/_Project/Resources/B035Audio/`.
+- The WO-10 README states that 35 sounds were synthesized from scratch, with OGG and M4A versions plus 24-bit WAV masters. The current Unity Assets tree contains **39 OGG and 5 WAV** in the WO-10 folder, and no M4A. There are also **11 separate OGG files** under `Assets/_Project/Resources/B035Audio/`.
 - Four extra OGGs in WO-10 appear to be alternate/281-named versions; the README and runtime file set need one current, authoritative track list.
 - B035Audio has no per-file source/license schedule in the current repository. Do not assume the WO-10 “no samples” statement covers this separate folder.
 - For WO-10, preserve the source scripts, fixed random seeds, generator dependencies and original masters. Confirm who authored the compositions and scripts and obtain the appropriate written assignments.
