@@ -108,7 +108,7 @@ def main() -> int:
     def check(manifest: str, entry: str, candidates: list[str],
               expected_sha256: str = "", expected_md5: str = "",
               expected_git_sha1: str = "", expected_bytes: str = "",
-              note: str = "", prefix: str | None = None):
+              note: str = "", prefix: str | None = None, text_drift_ok: bool = False):
         path, match = find_path(inventory, candidates, prefix)
         actual = inventory.get(path) if path else None
         status = match
@@ -129,7 +129,7 @@ def main() -> int:
             if actual["git_lfs_pointer"]:
                 status = "LFS_POINTER_NOT_BINARY"
             elif hash_tests and not all(hash_tests):
-                status = "HASH_MISMATCH"
+                status = "TEXT_HASH_MISMATCH" if text_drift_ok else "HASH_MISMATCH"
             elif size_test is False:
                 status = "SIZE_MISMATCH"
             elif hash_tests or size_test is True:
@@ -327,6 +327,29 @@ def main() -> int:
                   expected_bytes=r.get("bytes", ""),
                   note=note)
 
+        # Compare the actual Unity Assets files to the SHA-256 inventory of the
+        # separately retained Full polished package.zip source package.
+        package_hash_path = "Docs/Legal/source/RETAIL_BARON_FULL_POLISHED_PACKAGE_SHA256_2026-12-26.csv"
+        for r in csv_rows(root / package_hash_path):
+            package_path = r.get("package_path", "")
+            ext = Path(package_path).suffix.lower()
+            category = "runtime-or-support"
+            if "/previews/" in package_path or "/preview/" in package_path or ext in {".gif", ".mp4", ".html"}:
+                category = "preview-or-test-only"
+            elif ext == ".py":
+                category = "generator-source-not-Unity-runtime"
+            elif ext == ".m4a":
+                category = "alternate-audio-format"
+            elif ext == ".flac":
+                category = "audio-master"
+            note = "Package category: " + category + ". Compares exact SHA-256 and byte size to the Full polished package source archive."
+            check("Full polished package SHA256 inventory", package_path,
+                  ["Assets/_Project/Art/Drive/" + package_path],
+                  expected_sha256=r.get("sha256", ""),
+                  expected_bytes=r.get("bytes", ""),
+                  note=note,
+                  text_drift_ok=ext in {".csv", ".md"})
+
     inv_fields = ["repo_path", "file_class", "bytes", "sha256", "md5", "git_blob_sha1", "git_lfs_pointer"]
     with (out / "sha256_file_inventory.csv").open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=inv_fields)
@@ -350,7 +373,14 @@ def main() -> int:
         "manifest_checks": len(manifest_rows),
         "manifest_status_counts": dict(Counter(r["status"] for r in manifest_rows)),
         "hash_mismatches": sum(1 for r in manifest_rows if r["status"] == "HASH_MISMATCH"),
+        "text_metadata_mismatches": sum(1 for r in manifest_rows if r["status"] == "TEXT_HASH_MISMATCH"),
         "size_mismatches": sum(1 for r in manifest_rows if r["status"] == "SIZE_MISMATCH"),
+        "package_sha256_checks": sum(1 for r in manifest_rows if r["manifest"] == "Full polished package SHA256 inventory"),
+        "package_sha256_matches": sum(1 for r in manifest_rows if r["manifest"] == "Full polished package SHA256 inventory" and r["status"] == "PASS"),
+        "package_sha256_text_drift": sum(1 for r in manifest_rows if r["manifest"] == "Full polished package SHA256 inventory" and r["status"] == "TEXT_HASH_MISMATCH"),
+        "package_sha256_missing": sum(1 for r in manifest_rows if r["manifest"] == "Full polished package SHA256 inventory" and r["status"] == "MISSING"),
+        "package_archive_bytes": 75358528,
+        "package_archive_sha256": "c1c09a45f78b43a27a8826fa97d430f0e014c695e433f9dc4e7096a1eb67983f",
         "missing_manifest_paths": sum(1 for r in manifest_rows if r["status"] in {"MISSING", "AMBIGUOUS_SUFFIX", "AMBIGUOUS_EXACT"}),
         "missing_by_file_type": dict(Counter(
             (r["entry"].rsplit(".", 1)[-1].lower() if "." in r["entry"] else "(none)")
