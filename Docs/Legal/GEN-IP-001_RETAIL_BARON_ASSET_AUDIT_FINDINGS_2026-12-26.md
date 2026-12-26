@@ -43,7 +43,7 @@ Notable content counts: 1,029 PNG, 277 GLB, 238 MAT, 186 C#, 113 prefab, 101 SVG
 - WO-07 and WO-09 readmes describe original procedural art/effects with rebuild scripts. Retain the exact scripts, generator dependencies, build outputs and contribution history. A statement that art is original does not replace a signed assignment.
 - WO-08 lists 351 file references; 350 actual files were found. Its README says the UI art is original vector work. Fredoka and Nunito font notices are included under SIL OFL 1.1.
 - The `RB_MasterManifest.csv` is a 1,112-entry package manifest. The matching Drive `Full polished package.zip` was downloaded and passed ZIP integrity testing. Archive SHA-256: `c1c09a45f78b43a27a8826fa97d430f0e014c695e433f9dc4e7096a1eb67983f` (75,358,528 bytes). After removing the manifest's `deliverables/` prefix, 1,077 manifest rows resolve inside the ZIP: 1,076 byte-size matches and one text-size mismatch (`PROJECT_STATUS.md`, 2,070 expected vs 2,244 actual). The 35 absent rows are all FLAC masters; the handoff says those masters are separate, but they were not located in the audited active Retail Baron Asset Hub folders.
-- A SHA-256 comparison between the ZIP and current Unity `Assets/` tree found **857 exact matches**, **10 text/count-manifest differences**, **212 package files not imported into Unity**, and **zero binary SHA-256 mismatches**. The 212 exclusions are generator source scripts, previews/contact sheets, test reels, alternate M4A audio and related support files. The 10 differences are CSV/Markdown metadata/count files, not art/audio binaries.
+- A SHA-256 comparison between the ZIP and current Unity `Assets/` tree found **857 exact matches**, **10 text/count-manifest differences**, **212 package files not imported into Unity**, and **zero binary SHA-256 mismatches**. The 212 exclusions are generator source scripts, previews/contact sheets, test reels, alternate M4A audio and related support files. The 10 differences are CSV metadata/count files, not art/audio binaries. The differing files are the current copies of the RB master manifest, integration matrix, outlined/model count sheets, WO-08 UI manifest and WO-10 loop/loudness reports; retain both versions until the current canonical versions are approved.
 
 ## Audio
 
@@ -61,7 +61,7 @@ Notable content counts: 1,029 PNG, 277 GLB, 238 MAT, 186 C#, 113 prefab, 101 SVG
 
 ## Fonts
 
-The repository has **12 TTF font files**. OFL 1.1 texts are included for the identified families (Baloo 2, Nunito, Pacifico, Playfair Display and Fredoka). Confirm exact upstream font versions, reserved-name restrictions and that the correct notices are included in the shipped package. Some families have multiple copies/weights in separate work-order folders; maintain one versioned source/notice record per family.
+The repository has **12 TTF font files**. All 10 TTF files in the Full polished package match Unity byte-for-byte. The two additional Unity copies of Baloo 2 and Nunito are exact duplicates of the packaged versions. OFL 1.1 texts are included for the identified families (Baloo 2, Nunito, Pacifico, Playfair Display and Fredoka). Confirm exact upstream font versions, reserved-name restrictions and that the correct notices are included in the shipped package. Maintain one versioned source/notice record per family.
 
 ## Primary legal gaps
 
