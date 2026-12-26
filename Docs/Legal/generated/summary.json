@@ -1,0 +1,27 @@
+{
+  "project": "retail",
+  "tracked_asset_files_hashed": 4591,
+  "lfs_pointer_files": 0,
+  "manifest_checks": 1728,
+  "manifest_status_counts": {
+    "PASS": 1060,
+    "PRESENT_NO_EXPECTED_HASH": 350,
+    "DIRECTORY_REFERENCE": 1,
+    "MISSING": 307,
+    "SIZE_MISMATCH": 10
+  },
+  "hash_mismatches": 0,
+  "size_mismatches": 10,
+  "missing_manifest_paths": 307,
+  "missing_by_file_type": {
+    "png": 144,
+    "html": 2,
+    "py": 63,
+    "gif": 9,
+    "mp4": 9,
+    "m4a": 35,
+    "ogg": 10,
+    "flac": 35
+  },
+  "scope_note": "Hashes identify the checked-out Git commit's files. They do not prove copyright ownership or prove that the same files are inside a published APK/AAB."
+}
