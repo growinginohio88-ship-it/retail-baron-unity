@@ -5,6 +5,7 @@ compile, test, or play the game. Include the date, commit, who/what checked it, 
 
 | Date | Commit | Check | How | Result |
 |---|---|---|---|---|
+| 2026-12-27 | fix/android-ci-build-method | Android startup compatibility review | Source inspection: Activity entry, GLES3, manifest, haptics bridge, CI build method | Source corrections prepared; Unity build and physical-device launch still required |
 | 2026-12-12 | this branch | Simulation + EditMode tests | `dotnet test Tools/SimTests` (.NET 8, no Unity) | 24/24 pass, pacing within 10% |
 | 2026-12-12 | this branch | C# compiles (game, editor) | .NET compile against UnityEngine 2021.3 reference assemblies + uGUI/Input System/URP API stubs | Compiles. Not a substitute for a Unity 6.3 compile. |
 | 2026-12-12 | 6b771f1 (`main`) | C# compiles | same method | **Fails**: `TownView.cs` uses `ArtCatalog.Rival`, `StoreView.CameraLocked`, `StoreView.InputEnabled`, which that commit removed |
