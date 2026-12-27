@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Android;
 
 namespace RetailBaron.Feel
 {
@@ -75,8 +76,10 @@ namespace RetailBaron.Feel
             {
                 var t = Timings(p, comboStep);
                 var amps = Amps(p, t.Length, comboStep);
-                using (var player = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
-                using (var activity = player.GetStatic<AndroidJavaObject>("currentActivity"))
+                // Use Unity's activity bridge rather than the legacy UnityPlayer.currentActivity
+                // field. This remains valid if the Android entry point changes in a future build.
+                var activity = AndroidApplication.currentActivity;
+                if (activity == null) return;
                 using (var vib = activity.Call<AndroidJavaObject>("getSystemService", "vibrator"))
                 {
                     if (vib == null) return;
