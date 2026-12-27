@@ -3,6 +3,7 @@ using System.IO;
 using UnityEditor;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace RetailBaron.EditorTools
 {
@@ -19,6 +20,11 @@ namespace RetailBaron.EditorTools
 
             EditorUserBuildSettings.buildAppBundle = false;
             EditorUserBuildSettings.androidBuildType = AndroidBuildType.Debug;
+            PlayerSettings.Android.applicationEntry = AndroidApplicationEntry.Activity;
+            // Use the broadly supported GLES 3 path for the first stable Android release.
+            // The previous automatic setting preferred Vulkan, which had not been device-tested.
+            PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, false);
+            PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { GraphicsDeviceType.OpenGLES3 });
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
             // Pin target SDK to API 36 when available; fall back to highest installed.
             PlayerSettings.Android.targetSdkVersion = AndroidSdkVersions.AndroidApiLevel36;
@@ -39,6 +45,8 @@ namespace RetailBaron.EditorTools
             Debug.Log("RB_BUILD package=" + PlayerSettings.applicationIdentifier);
             Debug.Log("RB_BUILD scriptingBackend=" + PlayerSettings.GetScriptingBackend(UnityEditor.Build.NamedBuildTarget.Android));
             Debug.Log("RB_BUILD arch=" + PlayerSettings.Android.targetArchitectures);
+            Debug.Log("RB_BUILD androidEntry=" + PlayerSettings.Android.applicationEntry);
+            Debug.Log("RB_BUILD graphics=" + string.Join(",", PlayerSettings.GetGraphicsAPIs(BuildTarget.Android)));
 
             // 2026-12-17 revamp: no Development flag (smaller, faster), still the Debug
             // build type so the APK stays debug-signed and installable without a keystore.
