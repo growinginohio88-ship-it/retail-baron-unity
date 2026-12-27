@@ -53,14 +53,15 @@ jobs:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          RB_APK_OUTPUT: ${{ github.workspace }}/Builds/Retail_Baron_Beta.apk
         with:
           unityVersion: 6000.3.30f1
           targetPlatform: Android
-          buildMethod: RetailBaron.EditorTools.AndroidBuild.Build
+          buildMethod: RetailBaron.EditorTools.PrototypeBuild.BuildAndroidApk
           buildsPath: Builds
           androidExportType: androidPackage
       - uses: actions/upload-artifact@v4
         with:
           name: RetailBaron-beta-apk
-          path: Builds/**/*.apk
+          path: Builds/*.apk
           if-no-files-found: error
