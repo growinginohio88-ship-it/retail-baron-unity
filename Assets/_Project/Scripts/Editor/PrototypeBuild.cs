@@ -13,8 +13,13 @@ namespace RetailBaron.EditorTools
         public static void BuildAndroidApk()
         {
             string output = Environment.GetEnvironmentVariable("RB_APK_OUTPUT");
+            string[] args = Environment.GetCommandLineArgs();
+            for (int i = 0; i + 1 < args.Length; i++)
+                if (args[i] == "-rbApkOutput") { output = args[i + 1]; break; }
+            string projectRoot = Directory.GetParent(Application.dataPath).FullName;
             if (string.IsNullOrEmpty(output))
-                output = Path.Combine(Directory.GetParent(Application.dataPath).FullName, "..", "Retail_Baron_Prototype.apk");
+                output = Path.Combine(projectRoot, "..", "Retail_Baron_Prototype.apk");
+            if (!Path.IsPathRooted(output)) output = Path.Combine(projectRoot, output);
             output = Path.GetFullPath(output);
             Directory.CreateDirectory(Path.GetDirectoryName(output));
 

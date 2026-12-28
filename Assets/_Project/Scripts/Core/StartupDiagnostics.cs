@@ -13,12 +13,20 @@ namespace RetailBaron.Core
     {
         static readonly object Gate = new object();
         static bool _installed;
+        static string _logPath;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Install()
         {
             if (_installed) return;
             _installed = true;
+            try
+            {
+                _logPath = Path.Combine(Application.persistentDataPath, "RetailBaron-startup.log");
+                if (File.Exists(_logPath) && new FileInfo(_logPath).Length > 256 * 1024)
+                    File.Delete(_logPath);
+            }
+            catch { }
             Application.logMessageReceivedThreaded += OnLog;
             AppDomain.CurrentDomain.UnhandledException += OnUnhandledException;
             Write("BOOT",
@@ -49,8 +57,8 @@ namespace RetailBaron.Core
             {
                 lock (Gate)
                 {
-                    var path = Path.Combine(Application.persistentDataPath, "RetailBaron-startup.log");
-                    File.AppendAllText(path, DateTime.UtcNow.ToString("O") + " [" + category + "] " + message + Environment.NewLine);
+                    if (string.IsNullOrEmpty(_logPath)) return;
+                    File.AppendAllText(_logPath, DateTime.UtcNow.ToString("O") + " [" + category + "] " + message + Environment.NewLine);
                 }
             }
             catch
