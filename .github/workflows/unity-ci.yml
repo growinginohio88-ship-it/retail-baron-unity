@@ -1,5 +1,8 @@
 name: Unity CI
 on:
+  push:
+    branches: [fix/android-ci-build-method]
+    paths: ['.github/workflows/unity-ci.yml']
   workflow_dispatch:
     inputs:
       build_android:
@@ -37,7 +40,7 @@ jobs:
         with: { name: test-results, path: test-results }
   build-android:
     name: Android APK
-    if: ${{ inputs.build_android == true }}
+    if: ${{ github.event_name == 'push' || inputs.build_android == true }}
     needs: test
     runs-on: ubuntu-latest
     steps:
@@ -56,11 +59,53 @@ jobs:
         with:
           unityVersion: 6000.3.30f1
           targetPlatform: Android
-          buildMethod: RetailBaron.EditorTools.AndroidBuild.Build
+          buildMethod: RetailBaron.EditorTools.PrototypeBuild.BuildAndroidApk
           buildsPath: Builds
+          versioning: None
           androidExportType: androidPackage
+          customParameters: -rbApkOutput Builds/Android/Retail_Baron_Beta_2.0.1.apk
+      - name: Validate APK identity and signature
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK=Builds/Android/Retail_Baron_Beta_2.0.1.apk
+          test -s "$APK"
+          unzip -tq "$APK"
+          TOOLS=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)
+          "$TOOLS/apksigner" verify --verbose "$APK"
+          "$TOOLS/aapt" dump badging "$APK" > Builds/Android/apk-badging.txt
+          grep -E "^package: name='com.genesisentertainment.retailbaron' versionCode='22' versionName='3.0.1'" Builds/Android/apk-badging.txt
+          unzip -l "$APK" | grep 'lib/arm64-v8a/libunity.so'
+          sha256sum "$APK" > Builds/Android/SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: RetailBaron-beta-apk
-          path: Builds/**/*.apk
+          name: RetailBaron-beta-2.0.1-apk
+          path: |
+            Builds/Android/Retail_Baron_Beta_2.0.1.apk
+            Builds/Android/SHA256SUMS.txt
+            Builds/Android/apk-badging.txt
           if-no-files-found: error
+  prerelease:
+    name: Publish internal-test candidate
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/fix/android-ci-build-method' }}
+    needs: build-android
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: RetailBaron-beta-2.0.1-apk
+          path: candidate
+      - name: Publish GitHub prerelease (not Google Play)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK=$(find candidate -name Retail_Baron_Beta_2.0.1.apk -type f -print -quit)
+          test -s "$APK"
+          SUM=$(sha256sum "$APK" | cut -d' ' -f1)
+          gh release create v3.0.1-beta.2.1 "$APK" --target "$GITHUB_SHA" --prerelease --title "Retail Baron Beta 2.0.1 - Android launch recovery candidate" --notes "Internal-test candidate. Android startup and graphics compatibility changes; Unity EditMode and APK package validation passed. Physical-device launch is NOT verified. Debug signing may differ from prior APKs; preserve existing saves before replacing an installation. Not a production or Google Play release. SHA-256: $SUM."
+
